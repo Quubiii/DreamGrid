@@ -1,0 +1,84 @@
+# ==========================
+# .NET
+# ==========================
+**/bin/
+**/obj/
+**/publish/
+**/TestResults/
+*.user
+*.suo
+*.userprefs
+*.nupkg
+*.snupkg
+artifacts/
+
+# ==========================
+# JetBrains Rider
+# ==========================
+.idea/
+*.sln.iml
+_ReSharper.Caches/
+
+# ==========================
+# React / Node.js / Vite
+# ==========================
+**/node_modules/
+**/dist/
+**/dist-ssr/
+**/.vite/
+**/coverage/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# ==========================
+# Environment / Secrets
+# ==========================
+.env
+.env.*
+!.env.example
+
+appsettings.Local.json
+appsettings.*.Local.json
+
+*.pfx
+*.pem
+*.key
+
+# ==========================
+# DreamGrid runtime data
+# ==========================
+/data/
+/storage/
+/backups/
+/logs/
+
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# ==========================
+# Operating systems
+# ==========================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+
+# ==========================
+# Temporary files
+# ==========================
+*.tmp
+*.log
+*.bak
