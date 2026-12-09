@@ -84,7 +84,7 @@ public sealed class Scene
         return AddVisibilityZone(name, vertices);
     }
 
-    public VisibilityZone GetVisibilityZone(Guid zoneId)
+    private VisibilityZone GetVisibilityZone(Guid zoneId)
     {
         return _visibilityZones.FirstOrDefault(zone => zone.Id == zoneId) ?? throw new KeyNotFoundException($"Visibility zone {zoneId} not found.");
     }

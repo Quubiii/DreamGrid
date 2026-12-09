@@ -14,7 +14,7 @@ public sealed class MapAsset
     public MapAsset(string name, string originalFileName, int width, int height)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        ArgumentNullException.ThrowIfNullOrWhiteSpace(originalFileName);
+        ArgumentException.ThrowIfNullOrWhiteSpace(originalFileName);
 
         if (width <= 0)
         {
