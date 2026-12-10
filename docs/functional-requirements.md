@@ -1,4 +1,4 @@
-# DREAM//GRID — Functional Requirements
+# DREAM//GRID - Functional Requirements
 
 **Status:** Draft
 **Version:** 0.2.0
@@ -288,22 +288,33 @@ the underlying scene state.
 
 ### 5.7. Fog of War (FOG)
 
-| ID | Requirement |
-| --- | --- |
-| FR-FOG-001 | The GM shall be able to enable or disable fog of war for compatible scenes. |
-| FR-FOG-002 | Fog of war shall be supported in Battlemap and World Map modes. |
-| FR-FOG-003 | The GM shall be able to reveal and conceal selected areas using an adjustable brush. |
-| FR-FOG-004 | The GM shall be able to reveal or conceal the entire map. |
-| FR-FOG-005 | The GM shall be able to view the complete map while editing its visibility mask. |
-| FR-FOG-006 | Players shall see only revealed map areas when fog of war is enabled. |
+| ID         | Requirement                                                                                                                    |
+|------------|--------------------------------------------------------------------------------------------------------------------------------|
+| FR-FOG-001 | The GM shall be able to enable or disable fog of war for compatible scenes.                                                    |
+| FR-FOG-002 | Fog of war shall be supported in Battlemap and World Map modes.                                                                |
+| FR-FOG-003 | The GM shall be able to define named visibility zones using polygon and rectangle tools.                                       |
+| FR-FOG-004 | The GM shall be able to reveal or conceal all defined visibility zones.                                                        |
+| FR-FOG-005 | The GM shall be able to view the complete map while editing its visibility mask.                                               |
+| FR-FOG-006 | Players shall see only revealed map areas when fog of war is enabled.                                                          |
 | FR-FOG-007 | Visibility masks shall remain aligned with the source image when its position, scale, rotation, or display resolution changes. |
-| FR-FOG-008 | Fog-of-war state shall be stored independently for each scene within a game session. |
-| FR-FOG-009 | Switching between scenes shall not remove previously configured visibility masks. |
-| FR-FOG-010 | The GM shall be able to undo the most recent fog-of-war editing operation. |
-| FR-FOG-011 | Fog-of-war adjustments applied to a live scene shall be reflected on the tabletop display in real time. |
-| FR-FOG-012 | Editing the visibility mask of an unpublished scene shall not affect the live display. |
-| FR-FOG-013 | Fog-of-war operations shall not permanently modify the original image asset. |
-| FR-FOG-014 | The saved fog-of-war state shall be recoverable after a device restart. |
+| FR-FOG-008 | Fog-of-war state shall be stored independently for each scene within a game session.                                           |
+| FR-FOG-009 | Switching between scenes shall not remove previously configured visibility masks.                                              |
+| FR-FOG-010 | The GM shall be able to undo the most recent fog-of-war editing operation.                                                     |
+| FR-FOG-011 | Fog-of-war adjustments applied to a live scene shall be reflected on the tabletop display in real time.                        |
+| FR-FOG-012 | Editing the visibility mask of an unpublished scene shall not affect the live display.                                         |
+| FR-FOG-013 | Fog-of-war operations shall not permanently modify the original image asset.                                                   |
+| FR-FOG-014 | The saved fog-of-war state shall be recoverable after a device restart.                                                        |
+| FR-FOG-015 | The GM shall be able to reveal and conceal individual visibility zones.                                                        |
+| FR-FOG-016 | Visibility zones shall be defined independently of display resolution.                                                         |
+| FR-FOG-017 | Areas outside reveales visibility zones shall remain concealed while Reveal Zones mode is active.                              |
+| FR-FOG-018 | The GM shall be able to create and modify visibility zones before and during a game session.                                   |
+| FR-FOG-019 | Changing the fog of war mode shall preserve the visibility state of individual zones.                                          |
+| FR-FOG-020 | Visibility zone boundaries and names shall be visible exclusively within the administration panel.                             |
+| FR-FOG-021 | The system shall support Disabled, Conceal Zones and Reveal Zones fog of war modes.                                            |
+| FR-FOG-022 | Fog of war shall be disabled by default for newly created scenes.                                                              |
+| FR-FOG-023 | While Conceal Zones mode is active, only concealed visibility zones shall be hidden.                                           |
+| FR-FOG-024 | The GM shall be able to create and modify visibility zones regardless of the active fog of war mode.                           |
+| FR-FOG-025 | Changing the fog of war mode shall preserve all defined visibility zones and their geometry.                                   |     
 
 ### 5.8. Network Management (NET)
 
