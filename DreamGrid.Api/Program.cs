@@ -1,7 +1,14 @@
+using DreamGrid.Api.Endpoints;
+using DreamGrid.Api.Infrastructure.Repositories;
+using DreamGrid.Api.Infrastructure.Storage;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 builder.Services.AddSignalR();
+
+builder.Services.AddSingleton<ISceneRepository, InMemorySceneRepository>();
+builder.Services.AddSingleton<InMemoryMapStorage>();
 
 var app = builder.Build();
 
@@ -16,5 +23,8 @@ app.MapGet("/api/health", () => new
     Status = "Online",
     Version = "0.1.0"
 });
+
+app.MapSceneEndpoints();
+app.MapMapEndpoints();
 
 app.Run();
