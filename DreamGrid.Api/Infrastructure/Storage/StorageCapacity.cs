@@ -11,6 +11,7 @@ public sealed class StorageCapacity
     private readonly string _uploadTemporaryPath;
 
     public long MinimumFreeBytes { get; }
+    public long LowStorageWarningBytes { get; }
 
     public StorageCapacity(
         AssetStorage storage,
@@ -27,6 +28,18 @@ public sealed class StorageCapacity
             "Storage:MinimumFreeBytes",
             512L * 1024 * 1024
         );
+        
+        var warningBytes = configuration.GetValue<long>(
+            "Storage:LowStorageWarningBytes",
+            1024L * 1024 * 1024
+        );
+
+        ArgumentOutOfRangeException.ThrowIfNegative(warningBytes);
+
+        LowStorageWarningBytes = Math.Max(
+            MinimumFreeBytes,
+            warningBytes
+        );
 
         ArgumentOutOfRangeException.ThrowIfNegative(
             MinimumFreeBytes
@@ -36,6 +49,12 @@ public sealed class StorageCapacity
     public long GetAvailableBytes()
     {
         return GetDriveInfo(_storage.RootPath)
+            .AvailableFreeSpace;
+    }
+    
+    public long GetUploadAvailableBytes()
+    {
+        return GetDriveInfo(_uploadTemporaryPath)
             .AvailableFreeSpace;
     }
 

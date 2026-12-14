@@ -446,3 +446,254 @@ GET {{host}}/api/assets/00000000-0000-0000-0000-000000000000/thumbnail
         client.assert(response.status === 404);
     });
 %}
+
+### 29. Update asset metadata
+PUT {{host}}/api/assets/{{assetId}}
+Content-Type: application/json
+
+{
+  "name": "Żółta Twierdza {{assetId}}",
+  "category": "WorldMap"
+}
+
+> {%
+    client.test("Asset metadata updated", function () {
+        client.assert(response.status === 200);
+        client.assert(
+            response.body.id === client.global.get("assetId")
+        );
+        client.assert(
+            response.body.name.startsWith("Żółta Twierdza")
+        );
+        client.assert(response.body.category === "WorldMap");
+        client.assert(response.body.originalFileName === "map.png");
+        client.assert(response.body.width === 705);
+        client.assert(response.body.height === 705);
+    });
+%}
+
+
+### 30. Search assets with Polish characters
+GET {{host}}/api/assets?search=%C5%BC%C3%B3%C5%82ta%20twierdza%20{{assetId}}
+
+> {%
+    client.test("Case-insensitive asset search works", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.length === 1);
+        client.assert(
+            response.body[0].id === client.global.get("assetId")
+        );
+    });
+%}
+
+
+### 31. Filter assets by category
+GET {{host}}/api/assets?category=WorldMap
+
+> {%
+    client.test("Asset category filtering works", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.length > 0);
+        client.assert(
+            response.body.every(asset =>
+                asset.category === "WorldMap"
+            )
+        );
+    });
+%}
+
+
+### 32. Sort assets by size
+GET {{host}}/api/assets?sort=size&direction=desc
+
+> {%
+    client.test("Assets sorted by size", function () {
+        client.assert(response.status === 200);
+
+        const assets = response.body;
+
+        for (let i = 1; i < assets.length; i++) {
+            client.assert(
+                assets[i - 1].totalSize >= assets[i].totalSize
+            );
+        }
+    });
+%}
+
+
+### 33. Invalid sort option
+GET {{host}}/api/assets?sort=unknown
+
+> {%
+    client.test("Invalid sort rejected", function () {
+        client.assert(response.status === 400);
+    });
+%}
+
+
+### 34. Invalid category filter
+GET {{host}}/api/assets?category=Unknown
+
+> {%
+    client.test("Invalid category filter rejected", function () {
+        client.assert(response.status === 400);
+    });
+%}
+
+
+### 35. Invalid metadata update
+PUT {{host}}/api/assets/{{assetId}}
+Content-Type: application/json
+
+{
+  "name": "",
+  "category": "Battlemap"
+}
+
+> {%
+    client.test("Invalid metadata rejected", function () {
+        client.assert(response.status === 400);
+    });
+%}
+
+
+### 36. Update nonexistent asset
+PUT {{host}}/api/assets/00000000-0000-0000-0000-000000000000
+Content-Type: application/json
+
+{
+  "name": "Missing Asset",
+  "category": "Battlemap"
+}
+
+> {%
+    client.test("Missing asset update rejected", function () {
+        client.assert(response.status === 404);
+    });
+%}
+
+
+### 37. Download original asset
+GET {{host}}/api/assets/{{assetId}}/download
+
+> {%
+    client.test("Original asset downloaded", function () {
+        client.assert(response.status === 200);
+
+        client.assert(
+            response.headers.valueOf("Content-Type") === "image/png"
+        );
+
+        const disposition =
+            response.headers.valueOf("Content-Disposition");
+
+        client.assert(disposition != null);
+        client.assert(disposition.includes("attachment"));
+        client.assert(disposition.includes("map.png"));
+    });
+%}
+
+
+### 38. Download nonexistent asset
+GET {{host}}/api/assets/00000000-0000-0000-0000-000000000000/download
+
+> {%
+    client.test("Missing download rejected", function () {
+        client.assert(response.status === 404);
+    });
+%}
+
+
+### 39. Restore original test asset metadata
+PUT {{host}}/api/assets/{{assetId}}
+Content-Type: application/json
+
+{
+  "name": "Warehouse",
+  "category": "Battlemap"
+}
+
+> {%
+    client.test("Original test metadata restored", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.name === "Warehouse");
+        client.assert(response.body.category === "Battlemap");
+    });
+%}
+
+### 40. Get storage report
+GET {{host}}/api/storage
+Accept: application/json
+
+> {%
+    client.test("Storage report returned", function () {
+        client.assert(response.status === 200);
+
+        const disk = response.body.disk;
+        const usage = response.body.usage;
+        const integrity = response.body.integrity;
+
+        client.assert(disk.totalBytes > 0);
+        client.assert(disk.usedBytes >= 0);
+        client.assert(disk.availableBytes >= 0);
+        client.assert(disk.availableBytes <= disk.totalBytes);
+
+        client.assert(
+            ["Healthy", "Warning", "Critical"].includes(disk.status)
+        );
+
+        client.assert(usage.assetCount >= 0);
+        client.assert(usage.originalBytes >= 0);
+        client.assert(usage.thumbnailBytes >= 0);
+        client.assert(usage.temporaryBytes >= 0);
+        client.assert(usage.databaseBytes > 0);
+
+        client.assert(
+            usage.totalBytes ===
+            usage.originalBytes +
+            usage.thumbnailBytes +
+            usage.temporaryBytes +
+            usage.databaseBytes +
+            usage.otherDataBytes
+        );
+
+        client.assert(integrity.issueCount >= 0);
+
+        client.assert(
+            integrity.isConsistent ===
+            (integrity.issueCount === 0)
+        );
+
+        client.assert(integrity.issues.length <= 100);
+    });
+%}
+
+
+### 41. Verify clean asset storage
+GET {{host}}/api/storage
+Accept: application/json
+
+> {%
+    client.test("Asset storage is consistent", function () {
+        client.assert(response.status === 200);
+
+        const usage = response.body.usage;
+        const integrity = response.body.integrity;
+
+        client.assert(usage.assetCount > 0);
+
+        client.assert(
+            usage.registeredOriginalBytes === usage.originalBytes,
+            "Original file size mismatch"
+        );
+
+        client.assert(
+            usage.registeredThumbnailBytes === usage.thumbnailBytes,
+            "Thumbnail file size mismatch"
+        );
+
+        client.assert(usage.temporaryBytes === 0);
+        client.assert(integrity.isConsistent === true);
+        client.assert(integrity.issueCount === 0);
+    });
+%}

@@ -53,12 +53,18 @@ builder.Services.AddSingleton<IAssetRepository, SqliteAssetRepository>();
 builder.Services.AddSingleton<ImageProcessor>();
 builder.Services.AddSingleton<StorageCapacity>();
 builder.Services.AddSingleton<AssetService>();
+builder.Services.AddSingleton<StorageManagementService>();
 
 var app = builder.Build();
 
 var database = app.Services.GetRequiredService<DreamGridDatabase>();
 
 database.Initialize();
+
+var storageManagement = app.Services
+    .GetRequiredService<StorageManagementService>();
+
+storageManagement.CleanupInterruptedUploads();
 
 if (app.Environment.IsDevelopment())
 {
@@ -79,5 +85,6 @@ app.MapGet("/api/health", () => new
 app.MapSceneEndpoints();
 app.MapMapEndpoints();
 app.MapAssetEndpoints();
+app.MapStorageEndpoints();
 
 app.Run();

@@ -9,11 +9,8 @@ namespace DreamGrid.Api.Endpoints;
 public static class AssetEndpoints
 {
     private const int DefaultPageSize = 30;
-
     private const int MaxPageSize = 100;
-
     private const int MaxNameLength = 120;
-
     private const int MaxFileNameLength = 255;
 
     public static IEndpointRouteBuilder MapAssetEndpoints(
@@ -23,24 +20,30 @@ public static class AssetEndpoints
             .WithTags("Assets");
 
         group.MapGet("/", GetAssets);
-
         group.MapGet("/{id:guid}", GetAssetById);
-
         group.MapGet("/{id:guid}/image", GetImage);
-
         group.MapGet("/{id:guid}/thumbnail", GetThumbnail);
+        group.MapGet("/{id:guid}/download", DownloadAsset);
 
         group.MapPost("/upload", UploadAsset)
             .RequireRateLimiting("asset-upload")
             .DisableAntiforgery();
 
+        group.MapPut("/{id:guid}", UpdateAsset);
+
         return app;
     }
+
+    // Read operations
 
     private static IResult GetAssets(
         IAssetRepository repository,
         int offset = 0,
-        int limit = DefaultPageSize)
+        int limit = DefaultPageSize,
+        string? search = null,
+        string? category = null,
+        string sort = "createdAt",
+        string direction = "desc")
     {
         if (offset < 0 ||
             limit < 1 ||
@@ -52,9 +55,71 @@ public static class AssetEndpoints
             });
         }
 
+        if (search is not null && search.Length > MaxNameLength)
+        {
+            return Results.BadRequest(new
+            {
+                Error = "Search query is too long."
+            });
+        }
+
+        AssetCategory? categoryFilter = null;
+
+        if (!string.IsNullOrWhiteSpace(category))
+        {
+            if (!TryParseCategory(category, out var parsedCategory))
+            {
+                return Results.BadRequest(new
+                {
+                    Error = "Invalid asset category."
+                });
+            }
+
+            categoryFilter = parsedCategory;
+        }
+
+        if (!Enum.TryParse<AssetSort>(
+                sort,
+                ignoreCase: true,
+                out var sortValue) ||
+            !string.Equals(
+                Enum.GetName(sortValue),
+                sort,
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return Results.BadRequest(new
+            {
+                Error = "Invalid asset sort option."
+            });
+        }
+
+        var ascending = string.Equals(
+            direction,
+            "asc",
+            StringComparison.OrdinalIgnoreCase
+        );
+
+        var descending = string.Equals(
+            direction,
+            "desc",
+            StringComparison.OrdinalIgnoreCase
+        );
+
+        if (!ascending && !descending)
+        {
+            return Results.BadRequest(new
+            {
+                Error = "Invalid sort direction."
+            });
+        }
+
         var assets = repository.GetPage(
             offset,
-            limit
+            limit,
+            search,
+            categoryFilter,
+            sortValue,
+            descending
         );
 
         var response = assets
@@ -78,9 +143,7 @@ public static class AssetEndpoints
             });
         }
 
-        return Results.Ok(
-            AssetResponse.FromAsset(asset)
-        );
+        return Results.Ok(AssetResponse.FromAsset(asset));
     }
 
     private static IResult GetImage(
@@ -141,6 +204,46 @@ public static class AssetEndpoints
         return Results.File(path, "image/png");
     }
 
+    private static IResult DownloadAsset(
+        Guid id,
+        IAssetRepository repository,
+        AssetStorage storage)
+    {
+        var asset = repository.GetById(id);
+
+        if (asset is null)
+        {
+            return Results.NotFound(new
+            {
+                Error = "Asset not found."
+            });
+        }
+
+        var path = storage.GetOriginalPath(id);
+
+        if (!File.Exists(path))
+        {
+            return Results.NotFound(new
+            {
+                Error = "Asset image not found."
+            });
+        }
+
+        var fileName = GetDownloadFileName(
+            asset.OriginalFileName,
+            asset.ContentType
+        );
+
+        return Results.File(
+            path,
+            asset.ContentType,
+            fileDownloadName: fileName,
+            enableRangeProcessing: true
+        );
+    }
+
+    // Write operations
+
     private static async Task<IResult> UploadAsset(
         HttpRequest request,
         AssetService service,
@@ -158,8 +261,7 @@ public static class AssetEndpoints
             });
         }
 
-        if (request.ContentLength >
-            StorageCapacity.MaxRequestSize)
+        if (request.ContentLength > StorageCapacity.MaxRequestSize)
         {
             return Results.StatusCode(
                 StatusCodes.Status413PayloadTooLarge
@@ -178,15 +280,11 @@ public static class AssetEndpoints
 
         try
         {
-            form = await request.ReadFormAsync(
-                cancellationToken
-            );
+            form = await request.ReadFormAsync(cancellationToken);
         }
         catch (BadHttpRequestException exception)
         {
-            return Results.StatusCode(
-                exception.StatusCode
-            );
+            return Results.StatusCode(exception.StatusCode);
         }
         catch (InvalidDataException)
         {
@@ -197,9 +295,7 @@ public static class AssetEndpoints
         }
 
         var name = form["name"].ToString().Trim();
-
-        var categoryValue =
-            form["category"].ToString().Trim();
+        var categoryValue = form["category"].ToString().Trim();
 
         if (string.IsNullOrWhiteSpace(name) ||
             name.Length > MaxNameLength ||
@@ -212,14 +308,7 @@ public static class AssetEndpoints
         }
 
         if (form["category"].Count != 1 ||
-            !Enum.TryParse<AssetCategory>(
-                categoryValue,
-                ignoreCase: true,
-                out var category) ||
-            !string.Equals(
-                Enum.GetName(category),
-                categoryValue,
-                StringComparison.OrdinalIgnoreCase))
+            !TryParseCategory(categoryValue, out var category))
         {
             return Results.BadRequest(new
             {
@@ -291,5 +380,117 @@ public static class AssetEndpoints
                 Error = exception.Message
             });
         }
+    }
+
+    private static IResult UpdateAsset(
+        Guid id,
+        UpdateAssetRequest request,
+        AssetService service)
+    {
+        var name = request.Name?.Trim();
+
+        if (string.IsNullOrWhiteSpace(name) ||
+            name.Length > MaxNameLength)
+        {
+            return Results.BadRequest(new
+            {
+                Error = "Invalid asset name."
+            });
+        }
+
+        if (!TryParseCategory(request.Category, out var category))
+        {
+            return Results.BadRequest(new
+            {
+                Error = "Invalid asset category."
+            });
+        }
+
+        var asset = service.UpdateMetadata(id, name, category);
+
+        if (asset is null)
+        {
+            return Results.NotFound(new
+            {
+                Error = "Asset not found."
+            });
+        }
+
+        return Results.Ok(AssetResponse.FromAsset(asset));
+    }
+
+    // Helper methods
+
+    private static bool TryParseCategory(
+        string? value,
+        out AssetCategory category)
+    {
+        return Enum.TryParse(
+                   value,
+                   ignoreCase: true,
+                   out category
+               ) &&
+               string.Equals(
+                   Enum.GetName(category),
+                   value,
+                   StringComparison.OrdinalIgnoreCase
+               );
+    }
+
+    private static string GetDownloadFileName(
+        string originalFileName,
+        string contentType)
+    {
+        var fileName = Path.GetFileName(
+            originalFileName.Replace('\\', '/')
+        );
+
+        fileName = string.Concat(
+            fileName.Select(character =>
+                char.IsControl(character) ||
+                "<>:\"/\\|?*".Contains(character)
+                    ? '_'
+                    : character)
+        ).Trim(' ', '.');
+
+        var extension = Path.GetExtension(fileName);
+
+        var expectedExtension = contentType switch
+        {
+            "image/png" => ".png",
+            "image/jpeg" => ".jpg",
+            "image/webp" => ".webp",
+
+            _ => throw new InvalidOperationException(
+                "Unsupported image content type."
+            )
+        };
+
+        var validExtension =
+            string.Equals(
+                extension,
+                expectedExtension,
+                StringComparison.OrdinalIgnoreCase
+            ) ||
+            (contentType == "image/jpeg" &&
+             string.Equals(
+                 extension,
+                 ".jpeg",
+                 StringComparison.OrdinalIgnoreCase
+             ));
+
+        if (validExtension)
+        {
+            return fileName;
+        }
+
+        var name = Path.GetFileNameWithoutExtension(fileName);
+
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            name = "asset";
+        }
+
+        return name + expectedExtension;
     }
 }

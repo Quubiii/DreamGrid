@@ -138,4 +138,33 @@ public sealed class AssetService
             );
         }
     }
+    
+    public Asset? UpdateMetadata(
+        Guid id,
+        string name,
+        AssetCategory category)
+    {
+        var asset = _repository.GetById(id);
+
+        if (asset is null)
+        {
+            return null;
+        }
+
+        asset.Rename(name);
+
+        asset.ChangeCategory(category);
+
+        if (!_repository.Update(asset))
+        {
+            return null;
+        }
+
+        _logger.LogInformation(
+            "Metadata updated for asset {AssetId}.",
+            asset.Id
+        );
+
+        return asset;
+    }
 }
