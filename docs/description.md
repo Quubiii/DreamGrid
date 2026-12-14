@@ -1,75 +1,304 @@
-# DREAM//GRID — Project Description
+
+# DREAM//GRID - Project Description
 
 ## Overview
 
-DREAM//GRID is a standalone, offline-first tabletop display system designed to support physical tabletop role-playing game (TTRPG) sessions. It combines a dedicated display, a compact computer, and a web-based control panel that allows the Game Master to manage the visual environment of a game in real time.
+DREAM//GRID is a standalone, offline-first tabletop support system
+designed to enhance physical tabletop role-playing game (TTRPG)
+sessions.
 
-The project is inspired by **Wrocław Dream 2137**, a custom cyberpunk TTRPG setting, but is designed to remain system-agnostic and suitable for other tabletop role-playing games.
+It combines a dedicated display, a compact computer, and a web-based
+administration panel that allows the Game Master to prepare scenes,
+manage visual materials, and control the presentation environment
+in real time.
+
+The system is designed to support the complete tabletop session
+workflow, including preparation, live gameplay, and post-session
+documentation.
+
+Optional player-facing features allow participants to manage digital
+character sheets, track character resources and inventory, and
+access shared session reports without replacing traditional
+tabletop gameplay.
+
+The project is inspired by **Wrocław Dream 2137**, a custom
+cyberpunk TTRPG setting, but is designed to remain system-agnostic
+and suitable for other tabletop role-playing games.
 
 ## Project Goal
 
-The goal of DREAM//GRID is to enhance traditional tabletop sessions by replacing printed maps with an interactive digital display, while preserving the use of physical dice, miniatures, character sheets, and other tabletop accessories.
+The goal of DREAM//GRID is to enhance traditional tabletop sessions
+by providing a flexible digital presentation environment while
+preserving physical dice, miniatures, character sheets, and other
+tabletop accessories.
 
-The device should provide a simple and reliable experience without requiring technical knowledge, an internet connection, or external infrastructure.
+The system should support the Game Master's storytelling,
+reduce repetitive administrative tasks, and simplify the
+preparation and documentation of game sessions.
+
+The device should provide a simple, responsive, and reliable
+experience without requiring technical knowledge, an internet
+connection, or external infrastructure.
+
+Players should remain free to choose between traditional
+paper-based gameplay and optional digital assistance.
 
 ## Target Users
 
-- **Game Master (GM):** Manages maps, controls their visibility, prepares scenes, and configures the device through a web-based administration panel.
-- **Players:** Interact with physical miniatures and accessories while viewing the content presented on the tabletop display.
+- **Game Master (GM):** Prepares scenes, manages visual assets,
+  controls the tabletop display, configures the device, manages
+  optional player participation, and prepares session documentation.
+
+- **Players:** Participate in physical tabletop gameplay using
+  miniatures, dice, and other traditional accessories. Players may
+  optionally access a web-based player panel to manage their
+  character information.
 
 ## Core Features
 
-### Map Management
+### Asset Library and Storage Management
 
-- Upload, browse, rename, and delete static image maps.
-- Store maps and their thumbnails locally on the device.
+- Upload, browse, preview, categorize, rename, and delete visual
+  assets.
+- Support static maps, illustrations, handouts, and backgrounds.
+- Store original images and thumbnails locally on the device.
+- Reuse visual assets across multiple scenes without duplicating
+  source files.
 - Monitor disk usage and available storage capacity.
+- Identify unused assets and their storage requirements.
+- Remove unnecessary assets individually or in groups.
+- Prevent accidental deletion of assets referenced by retained
+  scenes, sessions, reports, or device configuration.
+- Protect the device against insufficient storage capacity.
 
-### Live Session Control
+### Scene Management and Live Presentation
 
-- Select and display maps in real time.
-- Preview maps privately before presenting them to players.
-- Adjust map position, scale, and rotation.
+- Create, prepare, edit, duplicate, and organize scenes.
+- Support Battlemap, World Map, Scene Illustration, Handout,
+  and Ambient presentation modes.
+- Preview prepared scenes privately before publishing them.
+- Adjust image position, scale, rotation, and fitting.
 - Reveal or conceal selected map areas using fog of war.
-- Configure the digital frame and grid, or temporarily hide the displayed map.
-- Add points with action.
+- Define named visibility zones using rectangle and polygon tools.
+- Configure digital frames and grid settings.
+- Temporarily hide displayed content using blackout.
+- Preserve the current presentation when the GM temporarily
+  loses connection.
+
+### Physical Grid and Miniature Calibration
+
+- Provide configurable tactical grids for battlemap presentation.
+- Display a circular calibration reference on the tabletop screen.
+- Allow the GM to place a physical miniature on the displayed
+  reference and adjust its diameter to match the miniature base.
+- Calculate an appropriate grid cell size from the confirmed
+  calibration reference.
+- Allow additional spacing between miniature bases.
+- Preserve calibration settings across device restarts.
+- Keep physical grid calibration independent of individual
+  image transformations.
+
+### Game Session Management
+
+- Create, prepare, start, pause, resume, and end game sessions.
+- Organize multiple scenes within a game session.
+- Preserve recoverable session and presentation state.
+- Support flexible, non-linear gameplay without imposing a
+  predefined narrative sequence.
+- Allow the GM to prepare additional scenes during gameplay.
+- Allow sessions to be conducted without tactical maps.
 
 ### Device Access and Networking
 
-- Provide access to the administration panel from a phone, tablet, or computer through a web browser.
-- Support both a dedicated Wi-Fi hotspot and an existing local network.
-- Display the current connection address and dynamically generated login credentials on the device's startup screen.
-- Automatically transition to a welcome screen after successful authentication.
-- Restore the dedicated hotspot when a configured network is unavailable or a network change fails.
+- Provide access to the administration panel from a phone,
+  tablet, or computer through a web browser.
+- Support both a dedicated Wi-Fi hotspot and an existing
+  local network.
+- Display the current connection address and dynamically
+  generated login credentials on the device's startup screen.
+- Automatically transition to a welcome screen after successful
+  authentication.
+- Restore the dedicated hotspot when a configured network
+  is unavailable or a network change fails.
+- Separate administrative, player, and tabletop display access.
 
 ### Visual Customization
 
 - Provide two visual themes: Neutral and Cyberpunk.
-- Allow customization of the welcome screen and digital display frame.
-- Preserve the original appearance of maps regardless of the selected interface theme.
+- Allow customization of the welcome screen and digital
+  display frame.
+- Preserve the original appearance of visual assets regardless
+  of the selected interface theme.
+
+## Planned Extensions
+
+The following features extend the core tabletop presentation
+system and are planned for development after the initial release.
+
+### Optional Player Access
+
+- Allow the GM to enable or disable digital player participation.
+- Allow players to join a game session through a local
+  web-based player panel.
+- Allow the GM to approve, manage, and revoke player access.
+- Preserve player and character data independently of temporary
+  browser connections.
+- Allow players to participate without installing an application,
+  creating an external account, or accessing the internet.
+- Preserve full support for traditional paper-based gameplay.
+
+### Character Management
+
+- Provide optional digital character sheets.
+- Support configurable, system-agnostic character sheet templates.
+- Allow players to manage their own character statistics,
+  health, resources, inventory, and notes.
+- Allow the GM to manage participating characters.
+- Synchronize authorized character updates during gameplay.
+- Preserve character information across game sessions.
+- Record meaningful changes to character state for session
+  documentation.
+
+### Session Journal
+
+- Automatically record selected gameplay and presentation events.
+- Maintain a chronological timeline of recorded session events.
+- Record character resource and inventory changes when digital
+  character management is used.
+- Allow the GM to add narrative notes and comments during
+  or after gameplay.
+- Support manual entries for events that occur outside the
+  digital system.
+- Preserve recorded session information for later review.
+
+### Session Reports and PDF Export
+
+- Create an editable report draft from recorded session events
+  and GM journal entries.
+- Allow the GM to edit event descriptions, exclude events,
+  and add custom narrative content.
+- Support custom report sections, summaries, comments, and
+  optional session statistics.
+- Allow the GM to preview and approve the report before export.
+- Support private GM reports and reports intended for players.
+- Export completed reports as PDF documents.
+- Protect private GM information and unrevealed narrative
+  content from accidental disclosure.
+
+## Session Workflow
+
+### Before the Session
+
+The GM uploads visual materials, prepares scenes, calibrates
+the physical grid, and optionally prepares character sheets
+and narrative notes.
+
+### During the Session
+
+The GM controls the tabletop display, publishes scenes,
+adjusts map visibility, and manages the presentation environment.
+
+Players continue to interact physically with the tabletop.
+Those who choose to use digital assistance may access their
+character information through the player panel.
+
+When session journaling is available, meaningful digital events
+are recorded automatically, while the GM may add narrative
+notes manually.
+
+### After the Session
+
+The GM may review saved session information, prepare an
+editable session report, export it as a PDF document, and
+remove unnecessary local data.
 
 ## Hardware Concept
 
-DREAM//GRID is built around a Dell Wyse 5070 thin client, a monitor integrated into a protective tabletop enclosure, and a wireless network adapter.
+DREAM//GRID is built around a Dell Wyse 5070 thin client,
+a monitor integrated into a protective tabletop enclosure,
+and a wireless network adapter.
 
-The Dell acts as the application server, local data storage, and display controller. The administration panel runs in the browser of the Game Master's device.
+The target device provides 32 GB of local storage and
+limited computational resources.
+
+The Dell acts as the application server, local data storage,
+and display controller.
+
+The administration panel and optional player panel run
+in the browsers of connected user devices.
+
+The application should minimize unnecessary resource usage
+and remain responsive while presenting gameplay content,
+processing assets, and performing background operations.
 
 ## Design Principles
 
-- **Offline-first:** All essential features must work without internet access.
-- **Autonomous:** The device must operate independently of external servers, cloud services, and public domains.
-- **Local data ownership:** Maps, settings, and saved session data remain on the device.
-- **Secure by design:** Administrative access is protected by session-specific credentials and appropriate authorization controls.
-- **Resilient:** A temporary loss of the administrative connection must not interrupt the currently displayed map.
-- **User-friendly:** Normal operation should not require a keyboard, mouse, terminal, or manual system configuration on the device.
-- **System-agnostic:** The application must not depend on the rules of a specific TTRPG system.
+- **Offline-first:** All essential features must work without
+  internet access.
+
+- **Autonomous:** The device must operate independently of
+  external servers, cloud services, and public domains.
+
+- **Local data ownership:** Visual assets, settings, character
+  information, and saved session data remain under local
+  user control.
+
+- **Secure by design:** Administrative and player access must
+  be protected by appropriate authentication and authorization
+  controls.
+
+- **Privacy by design:** Private GM information and restricted
+  player data must not be exposed to unauthorized clients.
+
+- **Resilient:** Temporary connection loss must not interrupt
+  currently displayed content or destroy saved gameplay state.
+
+- **Resource-efficient:** Memory, processor usage, network
+  traffic, and storage consumption must remain appropriate
+  for the target hardware.
+
+- **User-friendly:** Normal operation should not require a
+  keyboard, mouse, terminal, or manual system configuration
+  on the device.
+
+- **System-agnostic:** The application must not depend on
+  the rules of a specific TTRPG system.
+
+- **Optional digital assistance:** Players must not be required
+  to use personal electronic devices to participate in gameplay.
+
+- **GM-controlled:** The Game Master remains responsible for
+  storytelling, gameplay decisions, and the publication of
+  narrative content.
 
 ## Scope and Limitations
 
-DREAM//GRID is a tabletop presentation and session control system, not a full virtual tabletop (VTT). Automated dice rolls, character sheet management, combat automation, and online multiplayer are outside the initial project scope.
+DREAM//GRID is a physical tabletop presentation and session
+support system, not a full virtual tabletop (VTT).
+
+Optional digital character management and session documentation
+are intended to complement traditional gameplay rather than
+automate its rules.
+
+Automated dice rolls, combat automation, initiative enforcement,
+online multiplayer, physical miniature tracking, and integration
+with specific TTRPG rulesets remain outside the project scope.
+
+Digital character management, player access, and session reports
+are planned extensions beyond the initial release.
 
 ## Expected Outcome
 
-A self-contained tabletop device that starts automatically, provides clear connection instructions, and allows the Game Master to control the visual environment of a physical TTRPG session from a separate device.
+A self-contained tabletop device that starts automatically,
+provides clear connection instructions, and allows the Game
+Master to control the visual environment of a physical TTRPG
+session from a separate device.
 
-DREAM//GRID should feel like a dedicated tabletop product rather than a general-purpose computer connected to a monitor.
+The system should support the complete session lifecycle:
+preparation, live gameplay, and post-session documentation.
+
+DREAM//GRID should feel like a dedicated tabletop product
+rather than a general-purpose computer connected to a monitor.
+
+The technology should support the game without becoming
+the focus of the game itself.

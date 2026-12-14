@@ -1,8 +1,9 @@
 # DREAM//GRID - Functional Requirements
 
 **Status:** Draft
-**Version:** 0.2.0
+**Version:** 0.3.0
 **Related document:** [Project Description](description.md)
+
 
 ## 1. Purpose
 
@@ -10,17 +11,32 @@ This document defines the functional requirements of DREAM//GRID
 from the user's perspective, independently of implementation
 technologies.
 
-DREAM//GRID is a standalone, offline-first tabletop visualization
-and narrative presentation system designed to support physical
+DREAM//GRID is a standalone, offline-first tabletop presentation
+and session support system designed to enhance physical
 TTRPG sessions.
 
 The system shall allow the Game Master to present maps,
 illustrations, narrative materials, and atmospheric visuals
 without replacing traditional tabletop gameplay.
 
+The system shall support physical miniature placement through
+configurable and physically calibrated tactical grids.
+
+The project is intended to support the complete game session
+lifecycle, including preparation, live gameplay, and
+post-session documentation.
+
+Planned extensions include optional digital player access,
+system-agnostic character management, automatic session
+event recording, editable session reports, and PDF export.
+
 The system shall adapt to the Game Master's storytelling style
 rather than requiring the Game Master to adapt their sessions
 to the device.
+
+The system shall remain suitable for resource-constrained
+hardware and shall not require external infrastructure.
+
 
 ## 2. Requirement conventions
 
@@ -28,11 +44,26 @@ Each functional requirement has a unique identifier:
 
 `FR-<AREA>-<NUMBER>`
 
-Requirements expressed using **shall** define the proposed
-initial release (MVP).
+Requirements expressed using **shall** and identified by the
+FR prefix define the proposed initial release (MVP).
 
-Optional enhancements and unresolved business decisions are
-listed separately.
+Planned post-MVP enhancements use the following identifier:
+
+`OPT-<AREA>-<NUMBER>`
+
+Post-MVP enhancements describe the intended long-term product
+scope but are not required for the initial release.
+
+Unresolved business decisions use the following identifier:
+
+`OD-<NUMBER>`
+
+Requirement identifiers shall remain stable across document
+revisions whenever possible.
+
+Requirements promoted from post-MVP to MVP shall receive an
+FR identifier while retaining a reference to their original
+OPT identifier.
 
 ### 2.1. Requirement areas
 
@@ -49,9 +80,21 @@ listed separately.
 | STO | Storage Management |
 | CFG | Visual Customization |
 | SYS | System Management |
+| CAL | Physical Grid and Display Calibration |
+| PLR | Player Access and Management |
+| CHR | Character Management |
+| EVT | Session Event Recording |
+| JRN | Session Journal |
+| RPT | Session Reports and Export |
 
 The AST requirements replace the former MAP requirements
 introduced in version 0.1.0.
+
+The CAL requirements extend the physical grid calibration
+functionality originally introduced by FR-DSP-009.
+
+The PLR, CHR, EVT, JRN, and RPT areas describe planned
+post-MVP extensions.
 
 ## 3. Actors and terminology
 
@@ -60,8 +103,12 @@ introduced in version 0.1.0.
 #### Game Master (GM)
 
 An authenticated operator responsible for managing assets,
-preparing scenes, controlling the tabletop display, and
-configuring the device.
+preparing scenes, controlling the tabletop display, organizing
+game sessions, and configuring the device.
+
+When the relevant extensions are available, the GM may also
+manage player participation, character information, session
+journal entries, and session reports.
 
 #### Player
 
@@ -69,7 +116,14 @@ A participant in a physical tabletop session who views
 the content presented on the tabletop display.
 
 Players do not require individual accounts, applications,
-or personal devices.
+or personal devices to participate in gameplay.
+
+When optional digital player access is enabled, a player may
+join a game session through the player panel and manage
+authorized character information.
+
+Digital participation shall remain optional throughout
+the game session.
 
 ### 3.2. Domain terminology
 
@@ -86,6 +140,20 @@ or personal devices.
 | Fog of War | A visibility mask used to conceal selected areas of a map. |
 | Blackout | A temporary display state in which no visual content is presented. |
 | Hotspot | A dedicated wireless network created by the device. |
+| Display Calibration | A saved measurement relating displayed dimensions to physical dimensions or a physical reference object. |
+| Calibration Reference | A displayed geometric shape used to match the physical size of a miniature base. |
+| Grid Profile | A reusable grid configuration associated with a calibrated physical size. |
+| Player Panel | An optional web-based interface providing authorized player functionality. |
+| Player Access | A temporary authorization allowing a player to participate digitally in a game session. |
+| Character | A persistent representation of a player character and its associated information. |
+| Character Sheet Template | A configurable definition of character fields, statistics, and resources. |
+| Character Resource | A mutable character value, such as health, mana, ammunition, or currency. |
+| Inventory Item | An entry representing an item associated with a character. |
+| Session Event | A recorded occurrence representing a meaningful action or state change during a game session. |
+| Journal Entry | A manually created note or narrative description associated with a game session. |
+| Session Journal | A chronological collection of recorded events and manually created entries. |
+| Session Report | An editable document prepared from session information and GM-authored content. |
+| Report Export | A generated document representing an approved version of a session report. |
 
 ## 4. Display modes
 
@@ -234,8 +302,11 @@ the underlying scene state.
 | FR-AST-011 | A single asset shall be reusable across multiple scenes without requiring duplicate image files. |
 | FR-AST-012 | The GM shall be informed of upload progress, successful completion, and failures. |
 | FR-AST-013 | Failed uploads shall not create incomplete library entries. |
-| FR-AST-014 | The device shall prevent deletion of assets referenced by active or retained scenes, saved game sessions, or device configuration. |
+| FR-AST-014 | The device shall prevent deletion of assets referenced by active or retained scenes, saved game sessions, current presentation state, device configuration, or other retained content requiring the original asset. |
 | FR-AST-015 | Deleting an eligible asset shall remove its stored image, thumbnail, and associated library metadata. |
+| FR-AST-016 | The GM shall be able to download the original file of an asset. |
+| FR-AST-017 | The GM shall be able to identify scenes, saved game sessions, and device settings referencing an asset. |
+| FR-AST-018 | The GM shall be able to identify assets that are not referenced by any retained content or active presentation state. |
 
 ### 5.5. Scene Management (SCN)
 
@@ -271,7 +342,7 @@ the underlying scene state.
 | FR-DSP-006 | The GM shall be able to configure the digital frame color and width independently of the source image. |
 | FR-DSP-007 | Battlemap mode shall support a configurable square grid. |
 | FR-DSP-008 | The GM shall be able to configure grid size, visibility, color, and alignment. |
-| FR-DSP-009 | The device shall provide physical grid calibration based on a real-world measurement of the display. |
+| FR-DSP-009 | The device shall provide physical grid calibration according to the requirements defined in the CAL area. |
 | FR-DSP-010 | The GM shall be able to enable blackout without losing the underlying scene state. |
 | FR-DSP-011 | Disabling blackout shall restore the previously published content. |
 | FR-DSP-012 | The administration panel shall provide a live preview of the content currently visible to players. |
@@ -354,6 +425,19 @@ the underlying scene state.
 | FR-STO-009 | Failed uploads and temporary processing files shall be cleaned up without removing existing user data. |
 | FR-STO-010 | Insufficient storage capacity shall not unnecessarily interrupt currently displayed content. |
 | FR-STO-011 | The device shall report failures to persist game session state or configuration changes. |
+| FR-STO-011 | The GM shall be able to sort stored assets by file size and upload date. |
+| FR-STO-012 | The GM shall be able to filter assets that are eligible for deletion. |
+| FR-STO-013 | The GM shall be able to select multiple eligible assets for deletion in a single operation. |
+| FR-STO-014 | Before confirming an asset deletion operation, the GM shall be informed of the estimated storage space that will be recovered. |
+| FR-STO-015 | Permanent deletion of assets or other retained user data shall require explicit confirmation. |
+| FR-STO-016 | The device shall revalidate asset deletion eligibility before performing the deletion operation. |
+| FR-STO-017 | The GM shall be informed when available storage reaches a configurable low-storage warning threshold. |
+| FR-STO-018 | The device shall account for original assets, thumbnails, temporary files, saved sessions, and other application data when reporting storage usage. |
+| FR-STO-019 | The GM shall be able to identify and remove retained game session data that is no longer required, subject to applicable dependency and active session restrictions. |
+| FR-STO-020 | Storage management operations shall be restricted to authenticated and authorized administrative clients. |
+| FR-STO-021 | The device shall preserve sufficient storage capacity for essential application operations when accepting new user data. |
+| FR-STO-022 | Failed storage management operations shall not silently leave user-visible data in an inconsistent state. |
+
 
 ### 5.10. Visual Customization (CFG)
 
@@ -384,6 +468,33 @@ the underlying scene state.
 | FR-SYS-007 | The tabletop display shall indicate that the device is shutting down or restarting. |
 | FR-SYS-008 | Recoverable system errors shall not unnecessarily interrupt currently displayed content. |
 | FR-SYS-009 | System operations shall be restricted to authorized administrative clients. |
+
+
+### 5.12. Physical Grid and Display Calibration (CAL)
+
+| ID | Requirement |
+| --- | --- |
+| FR-CAL-001 | The GM shall be able to enter a dedicated physical grid calibration mode. |
+| FR-CAL-002 | The tabletop display shall present a circular calibration reference suitable for physical miniature placement. |
+| FR-CAL-003 | The GM shall be able to place a physical miniature on the displayed calibration reference. |
+| FR-CAL-004 | The GM shall be able to increase and decrease the diameter of the displayed calibration reference through the administration panel. |
+| FR-CAL-005 | Adjustments to the calibration reference shall be reflected on the tabletop display in real time. |
+| FR-CAL-006 | The GM shall be able to perform both fine and coarse adjustments to the calibration reference. |
+| FR-CAL-007 | The GM shall be able to confirm the calibration once the displayed reference matches the physical miniature base. |
+| FR-CAL-008 | The device shall derive a corresponding square grid cell size from the confirmed calibration reference. |
+| FR-CAL-009 | The GM shall be able to configure additional spacing between the calibration reference diameter and the resulting grid cell size. |
+| FR-CAL-010 | The GM shall be able to use physical miniature matching without knowing the physical dimensions of the display or miniature base. |
+| FR-CAL-011 | Confirmed calibration settings shall persist across device restarts. |
+| FR-CAL-012 | The GM shall be able to repeat, replace, or reset the saved calibration. |
+| FR-CAL-013 | Entering calibration mode shall preserve the previously displayed scene and its presentation state. |
+| FR-CAL-014 | Confirming or cancelling calibration shall allow the GM to restore the previously displayed content. |
+| FR-CAL-015 | Cancelling calibration shall preserve the previously confirmed calibration settings. |
+| FR-CAL-016 | Physical grid calibration shall remain independent of source image position, scale, and rotation. |
+| FR-CAL-017 | The GM shall be able to adjust an image to align its existing grid with the calibrated physical grid. |
+| FR-CAL-018 | The GM shall be able to hide the generated grid when using an image containing an existing grid. |
+| FR-CAL-019 | The system shall detect changes to the display configuration that may invalidate the saved calibration and inform the GM when recalibration is required. |
+| FR-CAL-020 | Physical grid calibration shall not require cameras, miniature tracking, or external measurement hardware. |
+| FR-CAL-021 | Calibration operations shall be restricted to authenticated and authorized administrative clients. |
 
 ## 6. Preview and live display workflow
 
@@ -469,11 +580,13 @@ The following features are not required for the initial release.
 | ID | Enhancement |
 | --- | --- |
 | OPT-AST-001 | Bulk asset uploads. |
-| OPT-AST-002 | Bulk asset deletion. |
+| OPT-AST-002 | Promoted to MVP in version 0.3.0. See FR-STO-013. |
 | OPT-AST-003 | Custom folders and tags. |
 | OPT-AST-004 | Advanced asset filtering and sorting. |
 | OPT-AST-005 | Optional image compression and optimization. |
 | OPT-AST-006 | Asset import from compatible external map editors. |
+| OPT-AST-007 | Detection of identical uploaded files to prevent unnecessary duplicate storage. |
+| OPT-AST-008 | Asset usage history, including the date of the most recent use. |
 
 ### 8.2. Campaign and Session Management
 
@@ -523,6 +636,195 @@ The following features are not required for the initial release.
 | OPT-CFG-002 | Custom welcome screen layouts. |
 | OPT-CFG-003 | Custom boot screen branding. |
 
+### 8.6. Physical Grid and Display Calibration
+
+| ID | Enhancement |
+| --- | --- |
+| OPT-CAL-001 | Multiple saved grid calibration profiles. |
+| OPT-CAL-002 | Custom names for saved calibration profiles. |
+| OPT-CAL-003 | Optional entry of the actual miniature base diameter in millimeters. |
+| OPT-CAL-004 | Calculation of additional physical grid sizes from a calibration reference with known physical dimensions. |
+| OPT-CAL-005 | Predefined miniature base size presets. |
+| OPT-CAL-006 | Individual calibration profiles for different display configurations. |
+
+
+### 8.7. Player Access and Management (PLR)
+
+Digital player participation is intended to complement
+physical tabletop gameplay.
+
+A game session must remain fully playable without any
+digitally connected players.
+
+| ID | Enhancement |
+| --- | --- |
+| OPT-PLR-001 | A dedicated web-based player panel accessible from compatible phones, tablets, and computers connected to the local network. |
+| OPT-PLR-002 | GM-controlled enabling and disabling of digital player participation. |
+| OPT-PLR-003 | Session-specific player joining codes. |
+| OPT-PLR-004 | Player joining requests containing a player-selected display name. |
+| OPT-PLR-005 | GM approval or rejection of player joining requests. |
+| OPT-PLR-006 | Individual player authorization after successful session admission. |
+| OPT-PLR-007 | GM assignment of authorized characters to participating players. |
+| OPT-PLR-008 | A list of connected and disconnected players available to the GM. |
+| OPT-PLR-009 | Player reconnection without unnecessary duplication of player or character data. |
+| OPT-PLR-010 | GM-controlled revocation of individual player access. |
+| OPT-PLR-011 | Invalidation of player access when the associated game session ends. |
+| OPT-PLR-012 | Preservation of persistent character data when player access ends. |
+| OPT-PLR-013 | Configurable limits on simultaneous digital player participation. |
+| OPT-PLR-014 | Separation of player, administrative, and tabletop display authorization. |
+| OPT-PLR-015 | Restriction of player access to authorized game session and character information. |
+| OPT-PLR-016 | Protection of unpublished scenes, original restricted assets, private GM notes, and administrative operations from player access. |
+| OPT-PLR-017 | Local player access without requiring external accounts, internet services, or application installation. |
+| OPT-PLR-018 | Rate limiting and expiration of player joining codes to prevent unauthorized admission attempts. |
+| OPT-PLR-019 | GM-controlled approval of a returning player's access to an existing character. |
+
+
+### 8.8. Character Management (CHR)
+
+Character management is intended to provide optional digital
+assistance without implementing the rules of a specific
+TTRPG system.
+
+Character information should remain reusable across multiple
+game sessions.
+
+| ID | Enhancement |
+| --- | --- |
+| OPT-CHR-001 | Creation, editing, duplication, and deletion of character records by the GM. |
+| OPT-CHR-002 | Configurable character sheet templates independent of specific TTRPG rulesets. |
+| OPT-CHR-003 | Custom character field names, types, descriptions, and display order. |
+| OPT-CHR-004 | Support for numeric, text, multiline text, boolean, resource, and counter fields. |
+| OPT-CHR-005 | Configurable current and maximum values for character resources. |
+| OPT-CHR-006 | Player-controlled editing of authorized character statistics and resources. |
+| OPT-CHR-007 | Quick increment and decrement controls for frequently updated resources. |
+| OPT-CHR-008 | Character inventory management, including item names, quantities, and descriptions. |
+| OPT-CHR-009 | Addition, modification, and removal of inventory entries by authorized users. |
+| OPT-CHR-010 | Character notes and background information. |
+| OPT-CHR-011 | Separate private GM notes associated with a character. |
+| OPT-CHR-012 | GM access to participating character information and gameplay statistics. |
+| OPT-CHR-013 | GM modification of character statistics, resources, and inventory. |
+| OPT-CHR-014 | Configurable restrictions on fields editable by players. |
+| OPT-CHR-015 | Real-time synchronization of authorized character updates. |
+| OPT-CHR-016 | Validation of character updates according to the configured field definitions and value constraints. |
+| OPT-CHR-017 | Protection against unintended overwriting of concurrent character updates. |
+| OPT-CHR-018 | Persistent storage of confirmed character changes. |
+| OPT-CHR-019 | Preservation of character information independently of temporary player connections and game sessions. |
+| OPT-CHR-020 | Recording of meaningful character state changes in the session event log. |
+| OPT-CHR-021 | Support for correcting previously entered character values without misrepresenting corrections as gameplay events. |
+| OPT-CHR-022 | GM-controlled assignment and reassignment of character ownership or player access. |
+| OPT-CHR-023 | Protection against unauthorized access to other players' restricted character information. |
+| OPT-CHR-024 | Explicit confirmation before permanently deleting character records. |
+
+Character management does not include automated combat
+resolution, character progression rules, damage calculation,
+dice rolling, or rules enforcement.
+
+### 8.9. Session Event Recording (EVT)
+
+The system should support automatic recording of meaningful
+events occurring during a game session.
+
+The event log represents actions observed by the system and
+does not represent a complete record of physical gameplay.
+
+| ID | Enhancement |
+| --- | --- |
+| OPT-EVT-001 | Persistent recording of meaningful events associated with a game session. |
+| OPT-EVT-002 | Recording of game session start, pause, resume, and end events. |
+| OPT-EVT-003 | Recording of successful scene publications. |
+| OPT-EVT-004 | Recording of character resource and statistic changes. |
+| OPT-EVT-005 | Recording of inventory additions, modifications, and removals. |
+| OPT-EVT-006 | Recording of player admission and departure events. |
+| OPT-EVT-007 | Optional recording of visibility zone reveal and conceal operations. |
+| OPT-EVT-008 | Recording of event timestamps and associated game session identifiers. |
+| OPT-EVT-009 | Recording of the responsible actor and affected entity when applicable. |
+| OPT-EVT-010 | Recording of previous and resulting values for supported state changes. |
+| OPT-EVT-011 | Support for event categories and optional reasons for state changes. |
+| OPT-EVT-012 | Preservation of event descriptions and relevant historical information when referenced entities are renamed or removed. |
+| OPT-EVT-013 | Consistency between successfully persisted gameplay changes and their associated recorded events. |
+| OPT-EVT-014 | Prevention of duplicate events caused by repeated submission of the same operation. |
+| OPT-EVT-015 | Stable chronological ordering of recorded events, including events with identical timestamps. |
+| OPT-EVT-016 | Exclusion of unnecessary high-frequency presentation updates from the session event log. |
+| OPT-EVT-017 | Preservation of original recorded events independently of subsequent journal or report editing. |
+| OPT-EVT-018 | Restricted access to recorded events containing private or administrative information. |
+| OPT-EVT-019 | Exclusion of passwords, authentication tokens, and other sensitive access credentials from session event records. |
+| OPT-EVT-020 | GM-controlled retention and deletion of completed session event data. |
+
+### 8.10. Session Journal (JRN)
+
+The session journal combines automatically recorded events
+with manually authored narrative information.
+
+It should allow the GM to document gameplay without
+interrupting the ongoing session.
+
+| ID | Enhancement |
+| --- | --- |
+| OPT-JRN-001 | A chronological timeline combining recorded session events and manual journal entries. |
+| OPT-JRN-002 | Creation of manual journal entries during and after a game session. |
+| OPT-JRN-003 | A quick note creation tool accessible from the live control interface. |
+| OPT-JRN-004 | Editing and deletion of manually created journal entries. |
+| OPT-JRN-005 | Addition of GM comments to automatically recorded events. |
+| OPT-JRN-006 | Support for private and player-shareable journal entry classifications. |
+| OPT-JRN-007 | Manual recording of gameplay events not observed by the digital system. |
+| OPT-JRN-008 | Assignment of custom timestamps or chronological positions to manual journal entries. |
+| OPT-JRN-009 | Filtering journal content by event category, character, scene, and time range. |
+| OPT-JRN-010 | Marking significant events for later inclusion in session reports. |
+| OPT-JRN-011 | Review of completed game session journals. |
+| OPT-JRN-012 | Persistent storage of confirmed journal entries and comments. |
+| OPT-JRN-013 | Recovery of saved journal information after a device restart. |
+| OPT-JRN-014 | Preservation of original recorded events when GM comments are edited or removed. |
+| OPT-JRN-015 | GM-controlled deletion of retained journals and associated session documentation, subject to applicable data retention restrictions. |
+
+### 8.11. Session Reports and Export (RPT)
+
+The system should allow the GM to prepare editable session
+reports using recorded events, journal entries, and manually
+authored content.
+
+Automatically generated report drafts are intended to assist
+the GM rather than replace narrative documentation.
+
+The GM retains full control over the final report content.
+
+| ID | Enhancement |
+| --- | --- |
+| OPT-RPT-001 | Creation of a session report associated with a selected game session. |
+| OPT-RPT-002 | Automatic preparation of an initial report draft using recorded session events and journal entries. |
+| OPT-RPT-003 | Editing of the report title, description, and session summary. |
+| OPT-RPT-004 | Inclusion of a chronological session timeline. |
+| OPT-RPT-005 | Editing of automatically prepared event descriptions within the report. |
+| OPT-RPT-006 | Exclusion of selected recorded events from the report. |
+| OPT-RPT-007 | Addition of manually authored timeline entries. |
+| OPT-RPT-008 | Addition, editing, removal, and reordering of custom report sections. |
+| OPT-RPT-009 | Support for headings, paragraphs, lists, and basic text formatting. |
+| OPT-RPT-010 | Addition of comments and narrative descriptions to selected events. |
+| OPT-RPT-011 | Optional grouping of related events into a single narrative description. |
+| OPT-RPT-012 | Optional inclusion of participating character summaries. |
+| OPT-RPT-013 | Optional inclusion of statistics derived from recorded session events. |
+| OPT-RPT-014 | Clear distinction between digitally recorded statistics and complete physical gameplay statistics. |
+| OPT-RPT-015 | Optional inclusion of approved illustrations and visual materials. |
+| OPT-RPT-016 | Protection against accidental disclosure of concealed map areas when including gameplay images. |
+| OPT-RPT-017 | Persistent storage of unfinished report drafts for later editing. |
+| OPT-RPT-018 | Report preview before export or publication. |
+| OPT-RPT-019 | Export of a completed session report as a PDF document. |
+| OPT-RPT-020 | Download of generated reports through the administration panel. |
+| OPT-RPT-021 | Support for private GM reports and reports intended for players. |
+| OPT-RPT-022 | Default exclusion of private GM information from player-facing report drafts. |
+| OPT-RPT-023 | Explicit GM approval before making a report available to players. |
+| OPT-RPT-024 | Access to approved player-facing reports through an authorized local player interface. |
+| OPT-RPT-025 | Preservation of previously exported report content independently of subsequent gameplay changes. |
+| OPT-RPT-026 | Preservation of original session events and character state when report content is edited. |
+| OPT-RPT-027 | GM-controlled deletion of saved report drafts and retained report exports. |
+| OPT-RPT-028 | Reporting of storage requirements associated with retained reports and their attachments. |
+| OPT-RPT-029 | Controlled report generation to prevent excessive processor, memory, or storage consumption. |
+| OPT-RPT-030 | Preservation of report drafts when PDF generation fails. |
+| OPT-RPT-031 | PDF generation without requiring internet access or external document processing services. |
+| OPT-RPT-032 | Support for Unicode text and Polish diacritical characters in exported documents. |
+| OPT-RPT-033 | Support for preparing and exporting reports after the associated game session has ended. |
+| OPT-RPT-034 | Prevention of unauthorized access to private reports and unpublished report drafts. |
+| OPT-RPT-035 | Clear reporting of PDF export failures without interrupting active tabletop presentation. |
+
 ## 9. Open decisions
 
 The following decisions must be resolved before implementing
@@ -546,7 +848,29 @@ the affected functionality.
 | OD-014 | How prepared scenes are retained after a game session ends. |
 | OD-015 | Whether blackout should remain active when publishing another scene. |
 | OD-016 | Whether temporary network recovery messages should automatically replace active gameplay content. |
-| OD-017 | Whether physical grid calibration is global or configurable for individual display profiles. |
+| OD-017 | Whether multiple physical grid calibration profiles should be supported and how they should be associated with display configurations. |
+| OD-018 | Default fine and coarse calibration adjustment increments. |
+| OD-019 | Default additional spacing between miniature bases and calibrated grid cell boundaries. |
+| OD-020 | How saved calibration validity should be determined after display resolution, orientation, or scaling changes. |
+| OD-021 | Default low-storage warning thresholds and storage reserve appropriate for the target device. |
+| OD-022 | Maximum number of simultaneously connected digital players. |
+| OD-023 | Player joining code format, expiration, and reconnection behavior. |
+| OD-024 | Player identity recovery and reassignment of persistent characters across game sessions. |
+| OD-025 | Character sheet template structure and supported field validation rules. |
+| OD-026 | Default permissions for player-editable character fields. |
+| OD-027 | Whether players may create characters independently or require GM approval. |
+| OD-028 | Default visibility of character notes and inventory information. |
+| OD-029 | Default event categories recorded during a game session. |
+| OD-030 | Retention and deletion policies for completed session events and journals. |
+| OD-031 | Handling of gameplay corrections and their representation in session reports. |
+| OD-032 | Default report structure, visual style, and supported customization options. |
+| OD-033 | Whether generated PDF exports should be retained on the device or generated on demand. |
+| OD-034 | Maximum report size, attachment count, and embedded image resolution. |
+| OD-035 | How player-facing reports should be accessed after the associated game session and player access have ended. |
+| OD-036 | Whether report attachments should retain independent image copies or reference assets in the asset library. |
+| OD-037 | Whether completed game sessions should be archived automatically or explicitly retained by the GM. |
+| OD-038 | Target resource usage and responsiveness limits for the deployed hardware under representative gameplay conditions. |
+
 
 ## 10. External project compatibility
 
@@ -569,6 +893,7 @@ DREAM//GRID through supported image formats.
 No external editor, account, server, or internet connection
 shall be required to operate DREAM//GRID.
 
+
 ## 11. Out of scope
 
 DREAM//GRID is not intended to replace traditional tabletop
@@ -577,14 +902,16 @@ role-playing games or implement the rules of a specific system.
 The following features are outside the current project scope:
 
 - Automated dice rolls.
-- Character sheet management.
-- Character statistics and progression.
+- Automated character progression and leveling rules.
+- Automated damage calculation.
 - Combat automation.
 - Initiative and turn enforcement.
 - Rules enforcement.
 - Artificial intelligence-controlled characters.
+- Automated narrative generation.
 - Online multiplayer.
-- Individual player accounts.
+- Mandatory digital player participation.
+- External user account registration.
 - Remote administration over the public internet.
 - External cloud storage.
 - Integrated map creation tools.
@@ -592,14 +919,28 @@ The following features are outside the current project scope:
 - Touchscreen-based player interaction.
 - Integration with specific TTRPG rulesets.
 
+Optional digital player access, configurable character sheets,
+manual character resource management, inventory management,
+session journaling, and PDF report generation are planned
+post-MVP extensions and are not excluded from the long-term
+project scope.
+
 Animated maps, audio playback, and extended multimedia
 presentation are outside the initial release but may be
 considered as future enhancements.
 
+
 ## 12. Product boundaries
 
-DREAM//GRID shall serve as a visual extension of physical
+DREAM//GRID shall serve as a digital extension of physical
 tabletop gameplay.
+
+The primary responsibility of the system is to provide
+a reliable, flexible, and immersive presentation environment
+for physical TTRPG sessions.
+
+The system is also intended to support optional character
+management and post-session documentation.
 
 The system shall not require players to use personal
 electronic devices.
@@ -610,12 +951,53 @@ a tactical map for every gameplay situation.
 The system shall not impose a predefined narrative structure,
 gameplay sequence, or ruleset.
 
+The system shall not require digital tracking of every
+physical gameplay action.
+
 The Game Master shall remain responsible for storytelling,
 game mechanics, player interaction, and gameplay decisions.
 
-The primary responsibility of DREAM//GRID is to provide
-a reliable, flexible, and immersive visual presentation
-environment for physical TTRPG sessions.
+Digital character information represents values entered
+by authorized users rather than automatically enforced
+game rules.
+
+Automatically recorded session events represent only actions
+observed by the system.
+
+Session reports shall remain subject to GM editing and
+approval before player publication.
+
+Private GM information shall remain protected throughout
+the preparation, gameplay, and reporting workflows.
+
+### 12.1. Resource constraints
+
+The target hardware is a Dell Wyse 5070 thin client
+with 32 GB of local storage.
+
+The device must prioritize reliable tabletop presentation
+and essential gameplay control over non-essential processing.
+
+The application shall be designed to minimize unnecessary
+memory allocation, processor usage, persistent storage
+consumption, and network traffic.
+
+The device shall avoid unnecessary duplication of stored
+visual assets.
+
+Resource-intensive operations shall be bounded to prevent
+avoidable degradation of active gameplay.
+
+Storage limitations shall be considered when accepting
+new assets, retaining session information, and generating
+additional documents.
+
+Failure of non-essential operations shall not unnecessarily
+interrupt currently displayed gameplay content.
+
+Performance and resource consumption shall be evaluated
+on the target hardware using representative gameplay
+workloads before release.
 
 ## 13. Revision history
 
@@ -623,3 +1005,4 @@ environment for physical TTRPG sessions.
 | --- | --- |
 | 0.1.0 | Initial functional requirements focused on map management and tabletop display. |
 | 0.2.0 | Extended the product concept with a generalized asset library, scene management, multiple presentation modes, private previews, live publication, and narrative visualization workflows. |
+| 0.3.0 | Extended the product concept with miniature-based physical grid calibration, improved storage management, optional player access, system-agnostic character management, automatic session event recording, session journaling, editable session reports, PDF export, and resource-efficiency requirements. |
