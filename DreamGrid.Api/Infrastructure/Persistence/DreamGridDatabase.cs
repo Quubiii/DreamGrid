@@ -5,7 +5,7 @@ namespace DreamGrid.Api.Infrastructure.Persistence;
 
 public sealed class DreamGridDatabase
 {
-    private const int SchemaVersion = 1;
+    private const int SchemaVersion = 2;
 
     private readonly string _connectionString;
 
@@ -125,6 +125,40 @@ public sealed class DreamGridDatabase
 
                 PRAGMA user_version = 1;
                 """;
+
+            schemaCommand.ExecuteNonQuery();
+        }
+        if (currentVersion is 0 or 1)
+        {
+            schemaCommand.CommandText = """
+                                        CREATE TABLE scenes
+                                        (
+                                            id TEXT PRIMARY KEY NOT NULL,
+
+                                            name TEXT NOT NULL
+                                                CHECK (length(trim(name)) BETWEEN 1 AND 120),
+
+                                            asset_id TEXT NULL
+                                                REFERENCES assets(id) ON DELETE RESTRICT,
+
+                                            presentation_mode INTEGER NOT NULL
+                                                CHECK (presentation_mode BETWEEN 0 AND 4),
+
+                                            created_at TEXT NOT NULL,
+
+                                            CHECK (
+                                                presentation_mode = 4 OR asset_id IS NOT NULL
+                                            )
+                                        );
+
+                                        CREATE INDEX idx_scenes_asset_id
+                                        ON scenes(asset_id);
+
+                                        CREATE INDEX idx_scenes_created_at
+                                        ON scenes(created_at ASC, id ASC);
+
+                                        PRAGMA user_version = 2;
+                                        """;
 
             schemaCommand.ExecuteNonQuery();
         }

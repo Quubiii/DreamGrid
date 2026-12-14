@@ -45,8 +45,6 @@ builder.Services.AddRateLimiter(options =>
     );
 });
 
-builder.Services.AddSingleton<ISceneRepository, InMemorySceneRepository>();
-builder.Services.AddSingleton<InMemoryMapStorage>();
 builder.Services.AddSingleton<AssetStorage>();
 builder.Services.AddSingleton<DreamGridDatabase>();
 builder.Services.AddSingleton<IAssetRepository, SqliteAssetRepository>();
@@ -54,6 +52,7 @@ builder.Services.AddSingleton<ImageProcessor>();
 builder.Services.AddSingleton<StorageCapacity>();
 builder.Services.AddSingleton<AssetService>();
 builder.Services.AddSingleton<StorageManagementService>();
+builder.Services.AddSingleton<ISceneRepository, SqliteSceneRepository>();
 
 var app = builder.Build();
 
@@ -83,7 +82,6 @@ app.MapGet("/api/health", () => new
 });
 
 app.MapSceneEndpoints();
-app.MapMapEndpoints();
 app.MapAssetEndpoints();
 app.MapStorageEndpoints();
 

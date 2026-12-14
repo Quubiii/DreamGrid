@@ -21,220 +21,6 @@ Accept: application/json
     });
 %}
 
-### 03. Create scene
-POST {{host}}/api/scenes
-Content-Type: application/json
-
-{
-  "name": "Test Scene",
-  "map": {
-    "name": "Test Map",
-    "originalFileName": "test.png",
-    "width": 1920,
-    "height": 1080
-  }
-}
-
-> {%
-    client.test("Scene created", function () {
-        client.assert(response.status === 201, "Expected 201 Created");
-        client.assert(response.body.id != null, "Scene ID is missing");
-    });
-
-    if (response.status === 201) {
-        client.global.set("testSceneId", response.body.id);
-    }
-%}
-
-### 04. Get all scenes
-GET {{host}}/api/scenes
-Accept: application/json
-
-> {%
-    client.test("Scenes returned", function () {
-        client.assert(response.status === 200, "Expected 200 OK");
-        client.assert(Array.isArray(response.body), "Expected an array");
-    });
-%}
-
-### 05. Get scene by ID
-GET {{host}}/api/scenes/{{testSceneId}}
-Accept: application/json
-
-> {%
-    client.test("Scene found", function () {
-        client.assert(response.status === 200, "Expected 200 OK");
-        client.assert(response.body.id === client.global.get("testSceneId"), "Incorrect scene ID");
-    });
-%}
-
-### 06. Delete test scene
-DELETE {{host}}/api/scenes/{{testSceneId}}
-
-> {%
-    client.test("Scene deleted", function () {
-        client.assert(response.status === 204, "Expected 204 No Content");
-    });
-%}
-
-### 07. Upload map
-POST {{host}}/api/scenes/upload
-Content-Type: multipart/form-data; boundary=DreamGridBoundary
-
---DreamGridBoundary
-Content-Disposition: form-data; name="sceneName"
-
-Abandoned Warehouse
---DreamGridBoundary
-Content-Disposition: form-data; name="mapName"
-
-Warehouse Map
---DreamGridBoundary
-Content-Disposition: form-data; name="file"; filename="map.png"
-Content-Type: image/png
-
-< ./TestAssets/map.png
---DreamGridBoundary--
-
-> {%
-    client.test("Map uploaded successfully", function () {
-        client.assert(response.status === 201, "Expected 201 Created");
-        client.assert(response.body.id != null, "Scene ID is missing");
-        client.assert(response.body.map.width === 705, "Incorrect map width");
-        client.assert(response.body.map.height === 705, "Incorrect map height");
-    });
-
-    if (response.status === 201) {
-        client.global.set("uploadedSceneId", response.body.id);
-    }
-%}
-
-### 08. Get uploaded scene
-GET {{host}}/api/scenes/{{uploadedSceneId}}
-Accept: application/json
-
-> {%
-    client.test("Uploaded scene found", function () {
-        client.assert(response.status === 200, "Expected 200 OK");
-        client.assert(response.body.map.name === "Warehouse Map", "Incorrect map name");
-        client.assert(response.body.visibilityZones.length === 0, "Expected empty visibility zones");
-    });
-%}
-
-### 09. Get map image
-GET {{host}}/api/scenes/{{uploadedSceneId}}/map
-Accept: image/png
-
-> {%
-    client.test("Map image returned", function () {
-        client.assert(response.status === 200, "Expected 200 OK");
-        client.assert(response.headers.valueOf("Content-Type") === "image/png", "Incorrect content type");
-    });
-%}
-
-### 10. Invalid map dimensions
-POST {{host}}/api/scenes
-Content-Type: application/json
-
-{
-  "name": "Invalid Scene",
-  "map": {
-    "name": "Invalid Map",
-    "originalFileName": "invalid.png",
-    "width": -100,
-    "height": 1080
-  }
-}
-
-> {%
-    client.test("Invalid dimensions rejected", function () {
-        client.assert(response.status === 400, "Expected 400 Bad Request");
-    });
-%}
-
-### 11. Upload invalid image
-POST {{host}}/api/scenes/upload
-Content-Type: multipart/form-data; boundary=DreamGridBoundary
-
---DreamGridBoundary
-Content-Disposition: form-data; name="sceneName"
-
-Invalid Scene
---DreamGridBoundary
-Content-Disposition: form-data; name="mapName"
-
-Invalid Map
---DreamGridBoundary
-Content-Disposition: form-data; name="file"; filename="invalid.png"
-Content-Type: image/png
-
-This is not a valid image.
---DreamGridBoundary--
-
-> {%
-    client.test("Invalid image rejected", function () {
-        client.assert(response.status === 400, "Expected 400 Bad Request");
-    });
-%}
-
-### 12. Get nonexistent scene
-GET {{host}}/api/scenes/00000000-0000-0000-0000-000000000000
-Accept: application/json
-
-> {%
-    client.test("Nonexistent scene rejected", function () {
-        client.assert(response.status === 404, "Expected 404 Not Found");
-    });
-%}
-
-### 13. Delete uploaded scene
-DELETE {{host}}/api/scenes/{{uploadedSceneId}}
-
-> {%
-    client.test("Uploaded scene deleted", function () {
-        client.assert(response.status === 204, "Expected 204 No Content");
-    });
-%}
-
-### 14. Verify deleted scene
-GET {{host}}/api/scenes/{{uploadedSceneId}}
-Accept: application/json
-
-> {%
-    client.test("Deleted scene is unavailable", function () {
-        client.assert(response.status === 404, "Expected 404 Not Found");
-    });
-%}
-
-### 15. Verify deleted map
-GET {{host}}/api/scenes/{{uploadedSceneId}}/map
-
-> {%
-    client.test("Deleted map is unavailable", function () {
-        client.assert(response.status === 404, "Expected 404 Not Found");
-    });
-%}
-
-### 16. Get remaining scenes
-GET {{host}}/api/scenes
-Accept: application/json
-
-> {%
-    client.test("Test scenes removed", function () {
-        client.assert(response.status === 200, "Expected 200 OK");
-
-        const uploadedId = client.global.get("uploadedSceneId");
-        const testId = client.global.get("testSceneId");
-
-        client.assert(
-            !response.body.some(scene =>
-                scene.id === uploadedId || scene.id === testId
-            ),
-            "Test scenes still exist"
-        );
-    });
-%}
-
 ### 17. Upload asset
 POST {{host}}/api/assets/upload
 Content-Type: multipart/form-data; boundary=DreamGridAssetBoundary
@@ -695,5 +481,289 @@ Accept: application/json
         client.assert(usage.temporaryBytes === 0);
         client.assert(integrity.isConsistent === true);
         client.assert(integrity.issueCount === 0);
+    });
+%}
+
+### 42. Create battlemap scene
+POST {{host}}/api/scenes
+Content-Type: application/json
+
+{
+  "name": "Warehouse Entrance",
+  "assetId": "{{assetId}}",
+  "presentationMode": "Battlemap"
+}
+
+> {%
+    client.test("Battlemap scene created", function () {
+        client.assert(response.status === 201);
+        client.assert(response.body.id != null);
+        client.assert(response.body.name === "Warehouse Entrance");
+        client.assert(response.body.presentationMode === "Battlemap");
+
+        client.assert(
+            response.body.assetId === client.global.get("assetId")
+        );
+    });
+
+    if (response.status === 201) {
+        client.global.set("sceneId", response.body.id);
+    }
+%}
+
+
+### 43. Create another scene using the same asset
+POST {{host}}/api/scenes
+Content-Type: application/json
+
+{
+  "name": "Warehouse Combat",
+  "assetId": "{{assetId}}",
+  "presentationMode": "Battlemap"
+}
+
+> {%
+    client.test("Asset can be reused by multiple scenes", function () {
+        client.assert(response.status === 201);
+
+        client.assert(
+            response.body.id !== client.global.get("sceneId")
+        );
+
+        client.assert(
+            response.body.assetId === client.global.get("assetId")
+        );
+    });
+
+    if (response.status === 201) {
+        client.global.set("secondSceneId", response.body.id);
+    }
+%}
+
+
+### 44. Create ambient scene without an image
+POST {{host}}/api/scenes
+Content-Type: application/json
+
+{
+  "name": "Intermission",
+  "assetId": null,
+  "presentationMode": "Ambient"
+}
+
+> {%
+    client.test("Ambient scene created without image", function () {
+        client.assert(response.status === 201);
+        client.assert(response.body.assetId === null);
+        client.assert(response.body.presentationMode === "Ambient");
+    });
+
+    if (response.status === 201) {
+        client.global.set("ambientSceneId", response.body.id);
+    }
+%}
+
+
+### 45. Get all scenes
+GET {{host}}/api/scenes
+
+> {%
+    client.test("Scenes returned", function () {
+        client.assert(response.status === 200);
+        client.assert(Array.isArray(response.body));
+
+        client.assert(
+            response.body.some(scene =>
+                scene.id === client.global.get("sceneId")
+            )
+        );
+
+        client.assert(
+            response.body.some(scene =>
+                scene.id === client.global.get("secondSceneId")
+            )
+        );
+
+        client.assert(
+            response.body.some(scene =>
+                scene.id === client.global.get("ambientSceneId")
+            )
+        );
+    });
+%}
+
+
+### 46. Get scene by ID
+GET {{host}}/api/scenes/{{sceneId}}
+
+> {%
+    client.test("Scene returned", function () {
+        client.assert(response.status === 200);
+
+        client.assert(
+            response.body.id === client.global.get("sceneId")
+        );
+
+        client.assert(
+            response.body.assetId === client.global.get("assetId")
+        );
+
+        client.assert(response.body.name === "Warehouse Entrance");
+    });
+%}
+
+
+### 47. Create battlemap without an asset
+POST {{host}}/api/scenes
+Content-Type: application/json
+
+{
+  "name": "Invalid Battlemap",
+  "assetId": null,
+  "presentationMode": "Battlemap"
+}
+
+> {%
+    client.test("Missing required asset rejected", function () {
+        client.assert(response.status === 400);
+    });
+%}
+
+
+### 48. Create scene with nonexistent asset
+POST {{host}}/api/scenes
+Content-Type: application/json
+
+{
+  "name": "Missing Asset",
+  "assetId": "11111111-1111-1111-1111-111111111111",
+  "presentationMode": "Battlemap"
+}
+
+> {%
+    client.test("Nonexistent asset rejected", function () {
+        client.assert(response.status === 404);
+    });
+%}
+
+
+### 49. Invalid presentation mode
+POST {{host}}/api/scenes
+Content-Type: application/json
+
+{
+  "name": "Invalid Scene",
+  "assetId": "{{assetId}}",
+  "presentationMode": "Unknown"
+}
+
+> {%
+    client.test("Invalid presentation mode rejected", function () {
+        client.assert(response.status === 400);
+    });
+%}
+
+
+### 50. Invalid scene name
+POST {{host}}/api/scenes
+Content-Type: application/json
+
+{
+  "name": "",
+  "assetId": null,
+  "presentationMode": "Ambient"
+}
+
+> {%
+    client.test("Invalid scene name rejected", function () {
+        client.assert(response.status === 400);
+    });
+%}
+
+
+### 51. Delete first scene
+DELETE {{host}}/api/scenes/{{sceneId}}
+
+> {%
+    client.test("Scene deleted", function () {
+        client.assert(response.status === 204);
+    });
+%}
+
+
+### 52. Verify deleted scene
+GET {{host}}/api/scenes/{{sceneId}}
+
+> {%
+    client.test("Deleted scene unavailable", function () {
+        client.assert(response.status === 404);
+    });
+%}
+
+
+### 53. Verify second scene still exists
+GET {{host}}/api/scenes/{{secondSceneId}}
+
+> {%
+    client.test("Second scene unaffected", function () {
+        client.assert(response.status === 200);
+
+        client.assert(
+            response.body.assetId === client.global.get("assetId")
+        );
+    });
+%}
+
+
+### 54. Verify shared asset still exists
+GET {{host}}/api/assets/{{assetId}}
+
+> {%
+    client.test("Shared asset preserved", function () {
+        client.assert(response.status === 200);
+    });
+%}
+
+
+### 55. Verify shared image still exists
+GET {{host}}/api/assets/{{assetId}}/image
+
+> {%
+    client.test("Shared image preserved", function () {
+        client.assert(response.status === 200);
+
+        client.assert(
+            response.headers.valueOf("Content-Type") === "image/png"
+        );
+    });
+%}
+
+
+### 56. Delete second scene
+DELETE {{host}}/api/scenes/{{secondSceneId}}
+
+> {%
+    client.test("Second scene deleted", function () {
+        client.assert(response.status === 204);
+    });
+%}
+
+
+### 57. Delete ambient scene
+DELETE {{host}}/api/scenes/{{ambientSceneId}}
+
+> {%
+    client.test("Ambient scene deleted", function () {
+        client.assert(response.status === 204);
+    });
+%}
+
+
+### 58. Verify asset survives all scene deletions
+GET {{host}}/api/assets/{{assetId}}
+
+> {%
+    client.test("Asset preserved after scene deletions", function () {
+        client.assert(response.status === 200);
     });
 %}
