@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using DreamGrid.Api.Domain.Entities;
 using DreamGrid.Api.Domain.Enums;
 using DreamGrid.Api.Infrastructure.Persistence;
@@ -30,22 +31,62 @@ public sealed class SqliteAssetRepository : IAssetRepository
         _database = database;
     }
 
-    public IReadOnlyList<Asset> GetPage(int offset, int limit)
+    public IReadOnlyList<Asset> GetPage(
+        int offset,
+        int limit,
+        string? search = null,
+        AssetCategory? category = null,
+        AssetSort sort = AssetSort.CreatedAt,
+        bool descending = true)
     {
         offset = Math.Max(0, offset);
 
         limit = Math.Clamp(limit, 1, MaxPageSize);
 
+        var sortColumn = sort switch
+        {
+            AssetSort.CreatedAt => "created_at",
+            AssetSort.Name => "asset_fold(name)",
+            AssetSort.Size => "(file_size + thumbnail_size)",
+
+            _ => throw new ArgumentOutOfRangeException(nameof(sort))
+        };
+
+        var direction = descending ? "DESC" : "ASC";
+
         using var connection = _database.OpenConnection();
+
+        connection.CreateFunction<string, string>(
+            "asset_fold",
+            FoldText,
+            isDeterministic: true
+        );
 
         using var command = connection.CreateCommand();
 
         command.CommandText = $"""
-            SELECT {AssetColumns}
-            FROM assets
-            ORDER BY created_at DESC, id ASC
-            LIMIT $limit OFFSET $offset;
-            """;
+                               SELECT {AssetColumns}
+                               FROM assets
+                               WHERE
+                                   ($search = '' OR
+                                       instr(asset_fold(name), $search) > 0)
+                                   AND
+                                   ($category IS NULL OR category = $category)
+                               ORDER BY {sortColumn} {direction}, id ASC
+                               LIMIT $limit OFFSET $offset;
+                               """;
+
+        command.Parameters.AddWithValue(
+            "$search",
+            FoldText(search?.Trim() ?? string.Empty)
+        );
+
+        command.Parameters.AddWithValue(
+            "$category",
+            category.HasValue
+                ? (object)(int)category.Value
+                : DBNull.Value
+        );
 
         command.Parameters.AddWithValue("$limit", limit);
         command.Parameters.AddWithValue("$offset", offset);
@@ -169,6 +210,33 @@ public sealed class SqliteAssetRepository : IAssetRepository
 
         command.ExecuteNonQuery();
     }
+    
+    public IReadOnlyList<AssetStorageEntry> GetStorageEntries()
+    {
+        using var connection = _database.OpenConnection();
+        using var command = connection.CreateCommand();
+
+        command.CommandText = """
+                              SELECT id, file_size, thumbnail_size
+                              FROM assets
+                              ORDER BY id;
+                              """;
+
+        using var reader = command.ExecuteReader();
+
+        var entries = new List<AssetStorageEntry>();
+
+        while (reader.Read())
+        {
+            entries.Add(new AssetStorageEntry(
+                Guid.Parse(reader.GetString(0)),
+                reader.GetInt64(1),
+                reader.GetInt64(2)
+            ));
+        }
+
+        return entries;
+    }
 
     private static Asset ReadAsset(SqliteDataReader reader)
     {
@@ -187,5 +255,46 @@ public sealed class SqliteAssetRepository : IAssetRepository
                 CultureInfo.InvariantCulture
             )
         );
+    }
+    
+    public bool Update(Asset asset)
+    {
+        ArgumentNullException.ThrowIfNull(asset);
+
+        using var connection = _database.OpenConnection();
+
+        using var command = connection.CreateCommand();
+
+        command.CommandText = """
+                              UPDATE assets
+                              SET
+                                  name = $name,
+                                  category = $category
+                              WHERE id = $id;
+                              """;
+
+        command.Parameters.AddWithValue(
+            "$id",
+            asset.Id.ToString("N")
+        );
+
+        command.Parameters.AddWithValue(
+            "$name",
+            asset.Name
+        );
+
+        command.Parameters.AddWithValue(
+            "$category",
+            (int)asset.Category
+        );
+
+        return command.ExecuteNonQuery() == 1;
+    }
+    
+    private static string FoldText(string value)
+    {
+        return value
+            .Normalize(NormalizationForm.FormC)
+            .ToUpperInvariant();
     }
 }
