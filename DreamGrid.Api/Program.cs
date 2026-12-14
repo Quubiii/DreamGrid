@@ -1,13 +1,49 @@
 using DreamGrid.Api.Endpoints;
+using DreamGrid.Api.Infrastructure.Imaging;
+using DreamGrid.Api.Infrastructure.Persistence;
 using DreamGrid.Api.Infrastructure.Repositories;
 using DreamGrid.Api.Infrastructure.Storage;
-using DreamGrid.Api.Infrastructure.Persistence;
-using DreamGrid.Api.Infrastructure.Imaging;
+using DreamGrid.Api.Services;
+using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 builder.Services.AddSignalR();
+
+builder.Services.Configure<FormOptions>(options =>
+{
+    options.MultipartBodyLengthLimit =
+        StorageCapacity.MaxRequestSize;
+
+    options.MemoryBufferThreshold = 64 * 1024;
+
+    options.ValueLengthLimit = 4096;
+
+    options.ValueCountLimit = 8;
+});
+
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.Limits.MaxRequestBodySize =
+        StorageCapacity.MaxRequestSize;
+});
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode =
+        StatusCodes.Status429TooManyRequests;
+
+    options.AddConcurrencyLimiter(
+        "asset-upload",
+        limiter =>
+        {
+            limiter.PermitLimit = 1;
+            limiter.QueueLimit = 0;
+        }
+    );
+});
 
 builder.Services.AddSingleton<ISceneRepository, InMemorySceneRepository>();
 builder.Services.AddSingleton<InMemoryMapStorage>();
@@ -15,6 +51,8 @@ builder.Services.AddSingleton<AssetStorage>();
 builder.Services.AddSingleton<DreamGridDatabase>();
 builder.Services.AddSingleton<IAssetRepository, SqliteAssetRepository>();
 builder.Services.AddSingleton<ImageProcessor>();
+builder.Services.AddSingleton<StorageCapacity>();
+builder.Services.AddSingleton<AssetService>();
 
 var app = builder.Build();
 
@@ -27,6 +65,10 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.UseRouting();
+
+app.UseRateLimiter();
+
 app.MapGet("/api/health", () => new
 {
     Name = "DREAM//GRID",
@@ -36,5 +78,6 @@ app.MapGet("/api/health", () => new
 
 app.MapSceneEndpoints();
 app.MapMapEndpoints();
+app.MapAssetEndpoints();
 
 app.Run();

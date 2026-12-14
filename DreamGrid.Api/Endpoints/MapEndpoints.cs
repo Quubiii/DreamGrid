@@ -18,6 +18,7 @@ public static class MapEndpoints
             .WithTags("Maps");
 
         group.MapPost("/upload", UploadMap)
+            .RequireRateLimiting("asset-upload")
             .DisableAntiforgery();
 
         group.MapGet("/{id:guid}/map", GetMap);

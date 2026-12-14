@@ -234,3 +234,215 @@ Accept: application/json
         );
     });
 %}
+
+### 17. Upload asset
+POST {{host}}/api/assets/upload
+Content-Type: multipart/form-data; boundary=DreamGridAssetBoundary
+
+--DreamGridAssetBoundary
+Content-Disposition: form-data; name="name"
+
+Warehouse
+--DreamGridAssetBoundary
+Content-Disposition: form-data; name="category"
+
+Battlemap
+--DreamGridAssetBoundary
+Content-Disposition: form-data; name="file"; filename="map.png"
+Content-Type: image/png
+
+< ./TestAssets/map.png
+--DreamGridAssetBoundary--
+
+> {%
+    client.test("Asset uploaded successfully", function () {
+        client.assert(response.status === 201, "Expected 201 Created");
+        client.assert(response.body.id != null, "Asset ID is missing");
+        client.assert(response.body.name === "Warehouse");
+        client.assert(response.body.category === "Battlemap");
+        client.assert(response.body.width === 705);
+        client.assert(response.body.height === 705);
+        client.assert(response.body.contentType === "image/png");
+        client.assert(response.body.fileSize > 0);
+        client.assert(response.body.thumbnailSize > 0);
+
+        client.assert(
+            response.body.totalSize ===
+            response.body.fileSize + response.body.thumbnailSize
+        );
+    });
+
+    if (response.status === 201) {
+        client.global.set("assetId", response.body.id);
+    }
+%}
+
+
+### 18. Get asset library
+GET {{host}}/api/assets?offset=0&limit=30
+Accept: application/json
+
+> {%
+    client.test("Asset library returned", function () {
+        client.assert(response.status === 200);
+        client.assert(Array.isArray(response.body));
+        client.assert(response.body.length <= 30);
+
+        client.assert(
+            response.body.some(asset =>
+                asset.id === client.global.get("assetId")
+            ),
+            "Uploaded asset not found"
+        );
+    });
+%}
+
+
+### 19. Get asset metadata
+GET {{host}}/api/assets/{{assetId}}
+Accept: application/json
+
+> {%
+    client.test("Asset metadata returned", function () {
+        client.assert(response.status === 200);
+        client.assert(
+            response.body.id === client.global.get("assetId")
+        );
+        client.assert(response.body.name === "Warehouse");
+        client.assert(response.body.category === "Battlemap");
+        client.assert(response.body.width === 705);
+        client.assert(response.body.height === 705);
+    });
+%}
+
+
+### 20. Get original asset image
+GET {{host}}/api/assets/{{assetId}}/image
+Accept: image/png
+
+> {%
+    client.test("Original image returned", function () {
+        client.assert(response.status === 200);
+        client.assert(
+            response.headers.valueOf("Content-Type") === "image/png"
+        );
+    });
+%}
+
+
+### 21. Get asset thumbnail
+GET {{host}}/api/assets/{{assetId}}/thumbnail
+Accept: image/png
+
+> {%
+    client.test("Thumbnail returned", function () {
+        client.assert(response.status === 200);
+        client.assert(
+            response.headers.valueOf("Content-Type") === "image/png"
+        );
+    });
+%}
+
+
+### 22. Asset pagination
+GET {{host}}/api/assets?offset=0&limit=1
+Accept: application/json
+
+> {%
+    client.test("Asset pagination works", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.length === 1);
+    });
+%}
+
+
+### 23. Invalid pagination
+GET {{host}}/api/assets?offset=-1&limit=101
+
+> {%
+    client.test("Invalid pagination rejected", function () {
+        client.assert(response.status === 400);
+    });
+%}
+
+
+### 24. Upload invalid image
+POST {{host}}/api/assets/upload
+Content-Type: multipart/form-data; boundary=InvalidAssetBoundary
+
+--InvalidAssetBoundary
+Content-Disposition: form-data; name="name"
+
+Invalid Asset
+--InvalidAssetBoundary
+Content-Disposition: form-data; name="category"
+
+Battlemap
+--InvalidAssetBoundary
+Content-Disposition: form-data; name="file"; filename="invalid.png"
+Content-Type: image/png
+
+This is not a valid image.
+--InvalidAssetBoundary--
+
+> {%
+    client.test("Invalid asset rejected", function () {
+        client.assert(response.status === 400);
+    });
+%}
+
+
+### 25. Upload asset with invalid category
+POST {{host}}/api/assets/upload
+Content-Type: multipart/form-data; boundary=InvalidCategoryBoundary
+
+--InvalidCategoryBoundary
+Content-Disposition: form-data; name="name"
+
+Invalid Category Asset
+--InvalidCategoryBoundary
+Content-Disposition: form-data; name="category"
+
+UnknownCategory
+--InvalidCategoryBoundary
+Content-Disposition: form-data; name="file"; filename="map.png"
+Content-Type: image/png
+
+< ./TestAssets/map.png
+--InvalidCategoryBoundary--
+
+> {%
+    client.test("Invalid category rejected", function () {
+        client.assert(response.status === 400);
+    });
+%}
+
+
+### 26. Get nonexistent asset
+GET {{host}}/api/assets/00000000-0000-0000-0000-000000000000
+
+> {%
+    client.test("Nonexistent asset rejected", function () {
+        client.assert(response.status === 404);
+    });
+%}
+
+
+### 27. Get nonexistent asset image
+GET {{host}}/api/assets/00000000-0000-0000-0000-000000000000/image
+
+> {%
+    client.test("Nonexistent image rejected", function () {
+        client.assert(response.status === 404);
+    });
+%}
+
+
+### 28. Get nonexistent asset thumbnail
+GET {{host}}/api/assets/00000000-0000-0000-0000-000000000000/thumbnail
+
+> {%
+    client.test("Nonexistent thumbnail rejected", function () {
+        client.assert(response.status === 404);
+    });
+%}
