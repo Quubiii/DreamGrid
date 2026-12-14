@@ -2,6 +2,7 @@ using DreamGrid.Api.Endpoints;
 using DreamGrid.Api.Infrastructure.Repositories;
 using DreamGrid.Api.Infrastructure.Storage;
 using DreamGrid.Api.Infrastructure.Persistence;
+using DreamGrid.Api.Infrastructure.Imaging;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +14,7 @@ builder.Services.AddSingleton<InMemoryMapStorage>();
 builder.Services.AddSingleton<AssetStorage>();
 builder.Services.AddSingleton<DreamGridDatabase>();
 builder.Services.AddSingleton<IAssetRepository, SqliteAssetRepository>();
+builder.Services.AddSingleton<ImageProcessor>();
 
 var app = builder.Build();
 
