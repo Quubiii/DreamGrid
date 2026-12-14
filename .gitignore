@@ -82,3 +82,8 @@ Desktop.ini
 *.tmp
 *.log
 *.bak
+
+# ==========================
+# Other
+# ==========================
+/DreamGrid.Api/Data/

@@ -1,0 +1,140 @@
+using DreamGrid.Api.Infrastructure.Storage;
+using Microsoft.Data.Sqlite;
+
+namespace DreamGrid.Api.Infrastructure.Persistence;
+
+public sealed class DreamGridDatabase
+{
+    private const int SchemaVersion = 1;
+
+    private readonly string _connectionString;
+
+    public DreamGridDatabase(AssetStorage storage)
+        : this(
+            Path.Combine(storage.RootPath, "dreamgrid.db"),
+            pooling: true)
+    {
+    }
+
+    internal DreamGridDatabase(string databasePath, bool pooling)
+    {
+        _connectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = databasePath,
+            Mode = SqliteOpenMode.ReadWriteCreate,
+            ForeignKeys = true,
+            Pooling = pooling,
+            DefaultTimeout = 5
+        }.ToString();
+    }
+
+    public SqliteConnection OpenConnection()
+    {
+        var connection = new SqliteConnection(
+            _connectionString
+        );
+
+        try
+        {
+            connection.Open();
+
+            using var command = connection.CreateCommand();
+
+            command.CommandText = "PRAGMA synchronous = FULL;";
+
+            command.ExecuteNonQuery();
+
+            return connection;
+        }
+        catch
+        {
+            connection.Dispose();
+            throw;
+        }
+    }
+
+    public void Initialize()
+    {
+        using var connection = OpenConnection();
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = "PRAGMA journal_mode = WAL;";
+
+            var journalMode = command.ExecuteScalar() as string;
+
+            if (!string.Equals(
+                    journalMode,
+                    "wal",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException(
+                    "Failed to enable SQLite WAL mode."
+                );
+            }
+        }
+
+        using var transaction = connection.BeginTransaction();
+
+        using var schemaCommand = connection.CreateCommand();
+
+        schemaCommand.Transaction = transaction;
+
+        schemaCommand.CommandText = "PRAGMA user_version;";
+
+        var currentVersion = Convert.ToInt32(
+            schemaCommand.ExecuteScalar()
+        );
+
+        if (currentVersion == 0)
+        {
+            schemaCommand.CommandText = """
+                CREATE TABLE assets
+                (
+                    id TEXT PRIMARY KEY NOT NULL,
+                    name TEXT NOT NULL,
+                    original_file_name TEXT NOT NULL,
+
+                    category INTEGER NOT NULL
+                        CHECK (category BETWEEN 0 AND 4),
+
+                    content_type TEXT NOT NULL
+                        CHECK (content_type IN (
+                            'image/png',
+                            'image/jpeg',
+                            'image/webp'
+                        )),
+
+                    width INTEGER NOT NULL
+                        CHECK (width > 0),
+
+                    height INTEGER NOT NULL
+                        CHECK (height > 0),
+
+                    file_size INTEGER NOT NULL
+                        CHECK (file_size > 0),
+
+                    thumbnail_size INTEGER NOT NULL
+                        CHECK (thumbnail_size > 0),
+
+                    created_at TEXT NOT NULL
+                );
+
+                CREATE INDEX idx_assets_created_at
+                ON assets(created_at DESC, id ASC);
+
+                PRAGMA user_version = 1;
+                """;
+
+            schemaCommand.ExecuteNonQuery();
+        }
+        else if (currentVersion != SchemaVersion)
+        {
+            throw new InvalidOperationException(
+                $"Unsupported database schema version: {currentVersion}."
+            );
+        }
+
+        transaction.Commit();
+    }
+}
