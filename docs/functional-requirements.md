@@ -1,7 +1,7 @@
 # DREAM//GRID - Functional Requirements
 
 **Status:** Draft
-**Version:** 0.3.0
+**Version:** 0.4.0
 **Related document:** [Project Description](description.md)
 
 
@@ -130,9 +130,9 @@ the game session.
 | Term | Definition |
 | --- | --- |
 | Device | The autonomous DREAM//GRID hardware and software unit. |
-| Asset | A locally stored visual resource, such as a map, illustration, or handout. |
-| Asset Library | A collection of visual resources stored on the device. |
-| Scene | A reusable presentation configuration containing an optional asset, display mode, and visual settings. |
+| Asset | A locally stored resource used for tabletop presentation, such as an image, document, or text file. |
+| Asset Library | A collection of reusable presentation resources stored on the device. |
+| Scene | A reusable presentation configuration containing an optional asset, text content, presentation mode, and visual settings. |
 | Preview | Content prepared privately by the GM before publication. |
 | Live Display | Content currently presented to players. |
 | Access Session | The period during which a GM is authorized to operate the device. |
@@ -154,6 +154,12 @@ the game session.
 | Session Journal | A chronological collection of recorded events and manually created entries. |
 | Session Report | An editable document prepared from session information and GM-authored content. |
 | Report Export | A generated document representing an approved version of a session report. |
+| Asset Kind | The technical type of an asset determining its applicable metadata and processing requirements. |
+| Asset Category | A classification describing the intended use of an asset. |
+| Text Overlay | Independently configurable text presented above the underlying scene content. |
+| Document Page | An individual page of a document selected for presentation. |
+| Universal VTT | An interchange format containing map imagery and associated map metadata. |
+| Map Grid Metadata | Information describing grid dimensions, cell size, and alignment relative to the source map. |
 
 ## 4. Display modes
 
@@ -161,6 +167,12 @@ DREAM//GRID shall support multiple presentation modes.
 
 A display mode determines how a scene is presented and which
 control tools are available to the Game Master.
+
+Text overlays shall be supported across all scene
+presentation modes.
+
+Blackout shall hide all presentation content,
+including text overlays.
 
 ### 4.1. Battlemap
 
@@ -221,7 +233,17 @@ Examples include:
 - In-world advertisements.
 - Other fictional narrative materials.
 
-The initial release shall support image-based handouts.
+The initial release shall support image-based handouts,
+PDF documents, plain text, and Markdown content.
+
+Supported features:
+
+- Document page selection and navigation.
+- Content positioning, scaling, rotation, and fitting
+  where applicable.
+- Direct creation of narrative text without an uploaded file.
+- Configurable text overlays.
+- Configurable digital frame.
 
 ### 4.5. Ambient
 
@@ -229,7 +251,12 @@ A static visual background intended to establish the atmosphere
 of a session when no specific map or narrative material
 is required.
 
-An ambient scene may contain an image or a solid background color.
+An ambient scene may contain an image, a solid background
+color, text content, or a combination of these elements.
+
+This mode shall support chapter titles, intermissions,
+session announcements, and other narrative messages
+without requiring an uploaded image.
 
 ### 4.6. Blackout
 
@@ -289,24 +316,36 @@ the underlying scene state.
 
 | ID | Requirement |
 | --- | --- |
-| FR-AST-001 | The GM shall be able to upload visual assets from a phone, tablet, or computer. |
-| FR-AST-002 | The device shall support static PNG, JPEG, and WebP image files. |
-| FR-AST-003 | The device shall validate the actual image format, file size, and image dimensions before accepting an asset. |
+| FR-AST-001 | The GM shall be able to upload supported assets from a phone, tablet, or computer. |
+| FR-AST-002 | The device shall support static PNG, JPEG, and WebP image files, PDF documents, plain text files, and Markdown files. |
+| FR-AST-003 | The device shall validate the actual file format, file size, and applicable format-specific constraints before accepting an asset. |
 | FR-AST-004 | Accepted assets shall be stored locally and remain available after a device restart. |
-| FR-AST-005 | The device shall generate a thumbnail for each accepted asset. |
-| FR-AST-006 | Each asset shall contain metadata including its name, original file name, dimensions, stored file size, and upload date. |
+| FR-AST-005 | The device shall generate thumbnails for supported assets or provide an appropriate preview representation. |
+| FR-AST-006 | Each asset shall contain common metadata including its name, original file name, asset kind, content type, stored file size, upload date, and applicable format-specific metadata. |
 | FR-AST-007 | The GM shall be able to browse, search, preview, rename, and delete assets. |
 | FR-AST-008 | The GM shall be able to categorize assets within the asset library. |
 | FR-AST-009 | Supported asset categories shall include battlemaps, world maps, illustrations, handouts, and backgrounds. |
-| FR-AST-010 | The GM shall be able to change an asset's category without modifying its source image. |
-| FR-AST-011 | A single asset shall be reusable across multiple scenes without requiring duplicate image files. |
+| FR-AST-010 | The GM shall be able to change an asset's category without modifying its source content. |
+| FR-AST-011 | A single asset shall be reusable across multiple scenes without requiring duplicate source files. |
 | FR-AST-012 | The GM shall be informed of upload progress, successful completion, and failures. |
 | FR-AST-013 | Failed uploads shall not create incomplete library entries. |
 | FR-AST-014 | The device shall prevent deletion of assets referenced by active or retained scenes, saved game sessions, current presentation state, device configuration, or other retained content requiring the original asset. |
-| FR-AST-015 | Deleting an eligible asset shall remove its stored image, thumbnail, and associated library metadata. |
-| FR-AST-016 | The GM shall be able to download the original file of an asset. |
+| FR-AST-015 | Deleting an eligible asset shall remove its stored source file, applicable generated files, and associated library metadata. |
+| FR-AST-016 | The GM shall be able to download the stored source file of an asset. For imported map packages, this may be the extracted original image rather than the complete import package. |
 | FR-AST-017 | The GM shall be able to identify scenes, saved game sessions, and device settings referencing an asset. |
 | FR-AST-018 | The GM shall be able to identify assets that are not referenced by any retained content or active presentation state. |
+| FR-AST-019 | The device shall distinguish asset kinds independently of asset categories and presentation modes. |
+| FR-AST-020 | The device shall support importing compatible Universal VTT files with dd2vtt, df2vtt, and uvtt extensions. |
+| FR-AST-021 | Universal VTT import shall extract and validate the embedded map image and supported grid metadata. |
+| FR-AST-022 | Imported map images shall be reusable as standard library assets. |
+| FR-AST-023 | The device shall avoid unnecessary duplication of source images contained in imported map packages. |
+| FR-AST-024 | Unsupported or invalid import metadata shall not silently produce incorrect scene configuration. |
+| FR-AST-025 | The device shall support configurable format-specific limits for file size, image resolution, pixel count, document page count, and text length. |
+| FR-AST-026 | Document and text processing shall not execute embedded scripts, executable content, or unauthorized external resource requests. |
+| FR-AST-027 | Imported documents, text content, and map packages shall remain usable without internet access. |
+| FR-AST-028 | Resource-intensive asset processing shall be bounded to protect active gameplay and essential device operations. |
+| FR-AST-029 | The device shall preserve supported grid metadata extracted from imported map packages for subsequent scene configuration. |
+| FR-AST-030 | The GM shall be informed when an asset exceeds supported resource limits or contains unsupported content. |
 
 ### 5.5. Scene Management (SCN)
 
@@ -315,9 +354,9 @@ the underlying scene state.
 | FR-SCN-001 | The GM shall be able to create, edit, duplicate, and delete scenes. |
 | FR-SCN-002 | Each scene shall have a name and a selected presentation mode. |
 | FR-SCN-003 | A scene shall support an asset selected from the asset library. |
-| FR-SCN-004 | Ambient scenes shall support presentation without an associated image asset. |
+| FR-SCN-004 | Ambient and text-based Handout scenes shall support presentation without an associated asset. |
 | FR-SCN-005 | Each scene shall retain its own display configuration. |
-| FR-SCN-006 | Scene-specific settings shall include applicable image transformations, background color, frame settings, grid configuration, and fog-of-war state. |
+| FR-SCN-006 | Scene-specific settings shall include applicable content transformations, background color, frame settings, grid configuration, fog-of-war state, text overlays, and document presentation settings. |
 | FR-SCN-007 | Multiple scenes shall be able to reference the same asset while maintaining independent presentation settings. |
 | FR-SCN-008 | The GM shall be able to prepare and preview a scene without exposing it to players. |
 | FR-SCN-009 | Selecting a scene in the administration panel shall not automatically publish it to the tabletop display. |
@@ -329,6 +368,14 @@ the underlying scene state.
 | FR-SCN-015 | Deleting a scene shall not automatically delete its associated asset. |
 | FR-SCN-016 | The device shall prevent deletion of the currently published scene until another scene or display state is selected. |
 | FR-SCN-017 | Duplicating a scene shall create an independently editable configuration referencing the original asset. |
+| FR-SCN-018 | The GM shall be able to create and edit text content directly within a scene. |
+| FR-SCN-019 | A scene shall support independently configurable text overlays where applicable. |
+| FR-SCN-020 | Text overlay settings shall include text content, font, size, color, alignment, position, and optional background styling. |
+| FR-SCN-021 | The device shall distinguish player-visible narrative text from private GM notes. |
+| FR-SCN-022 | Document-based scenes shall preserve the selected document page and applicable presentation settings. |
+| FR-SCN-023 | Imported map grid metadata shall be available for scene grid configuration without replacing physical display calibration. |
+| FR-SCN-024 | The device shall validate compatibility between an asset kind and the selected presentation mode. |
+| FR-SCN-025 | Duplicating a scene shall preserve its document settings and text configuration while allowing independent editing. |
 
 ### 5.6. Tabletop Display (DSP)
 
@@ -356,6 +403,15 @@ the underlying scene state.
 | FR-DSP-020 | The GM shall be informed of scene publication failures. |
 | FR-DSP-021 | The GM shall be able to return the display to the welcome screen without ending the game session. |
 | FR-DSP-022 | Source images shall retain their original aspect ratio unless the GM explicitly selects a different fitting behavior. |
+| FR-DSP-023 | The tabletop display shall support plain text and a safe subset of Markdown formatting. |
+| FR-DSP-024 | The GM shall be able to select and navigate PDF document pages. |
+| FR-DSP-025 | Only the explicitly published document page shall be presented to players. |
+| FR-DSP-026 | The GM shall be able to modify supported text and document presentation settings during live gameplay. |
+| FR-DSP-027 | Text overlays shall support presentation independently of the underlying image or document content. |
+| FR-DSP-028 | Text rendering and document presentation shall remain available offline, including required fonts and rendering resources. |
+| FR-DSP-029 | Document and large image rendering shall use bounded memory and processing resources appropriate for the target hardware. |
+| FR-DSP-030 | Unpublished document pages and restricted source documents shall not be accessible to unauthorized player-facing clients. |
+| FR-DSP-031 | The device shall support responsive positioning and scaling of maps within its supported resolution and resource limits. |
 
 ### 5.7. Fog of War (FOG)
 
@@ -377,7 +433,7 @@ the underlying scene state.
 | FR-FOG-014 | The saved fog-of-war state shall be recoverable after a device restart.                                                        |
 | FR-FOG-015 | The GM shall be able to reveal and conceal individual visibility zones.                                                        |
 | FR-FOG-016 | Visibility zones shall be defined independently of display resolution.                                                         |
-| FR-FOG-017 | Areas outside reveales visibility zones shall remain concealed while Reveal Zones mode is active.                              |
+| FR-FOG-017 | Areas outside revealed visibility zones shall remain concealed while Reveal Zones mode is active.                              |
 | FR-FOG-018 | The GM shall be able to create and modify visibility zones before and during a game session.                                   |
 | FR-FOG-019 | Changing the fog of war mode shall preserve the visibility state of individual zones.                                          |
 | FR-FOG-020 | Visibility zone boundaries and names shall be visible exclusively within the administration panel.                             |
@@ -425,7 +481,6 @@ the underlying scene state.
 | FR-STO-009 | Failed uploads and temporary processing files shall be cleaned up without removing existing user data. |
 | FR-STO-010 | Insufficient storage capacity shall not unnecessarily interrupt currently displayed content. |
 | FR-STO-011 | The device shall report failures to persist game session state or configuration changes. |
-| FR-STO-011 | The GM shall be able to sort stored assets by file size and upload date. |
 | FR-STO-012 | The GM shall be able to filter assets that are eligible for deletion. |
 | FR-STO-013 | The GM shall be able to select multiple eligible assets for deletion in a single operation. |
 | FR-STO-014 | Before confirming an asset deletion operation, the GM shall be informed of the estimated storage space that will be recovered. |
@@ -437,7 +492,9 @@ the underlying scene state.
 | FR-STO-020 | Storage management operations shall be restricted to authenticated and authorized administrative clients. |
 | FR-STO-021 | The device shall preserve sufficient storage capacity for essential application operations when accepting new user data. |
 | FR-STO-022 | Failed storage management operations shall not silently leave user-visible data in an inconsistent state. |
-
+| FR-STO-023 | The GM shall be able to sort stored assets by file size and upload date. |
+| FR-STO-024 | Storage usage reporting shall account for generated document previews, optimized images, imported map metadata, and other derived asset files. |
+| FR-STO-025 | Asset import and conversion shall account for temporary storage requirements before accepting an operation. |
 
 ### 5.10. Visual Customization (CFG)
 
@@ -503,13 +560,15 @@ published content.
 
 ### 6.1. Scene preparation
 
-1. The GM selects or uploads an asset.
-2. The GM creates a scene.
-3. The GM selects a presentation mode.
+1. The GM creates a scene.
+2. The GM selects a presentation mode.
+3. The GM selects, uploads, or imports an asset when applicable.
 4. The GM configures applicable visual settings.
-5. The GM optionally prepares fog of war.
-6. The GM optionally attaches private narrative notes.
-7. The scene becomes available for private preview.
+5. The GM optionally prepares text content, text overlays,
+   or document presentation settings.
+6. The GM optionally prepares fog of war.
+7. The GM optionally attaches private narrative notes.
+8. The scene becomes available for private preview.
 
 Preparing or editing a scene shall not automatically expose
 its content to players.
@@ -540,6 +599,10 @@ Supported adjustments may include:
 - Map rotation.
 - Grid settings.
 - Digital frame settings.
+- Background color settings.
+- Text content and text overlay settings.
+- Document page navigation.
+- Document positioning, scaling, and rotation.
 
 Live adjustments shall update the content presented
 to players in real time.
@@ -584,7 +647,7 @@ The following features are not required for the initial release.
 | OPT-AST-003 | Custom folders and tags. |
 | OPT-AST-004 | Advanced asset filtering and sorting. |
 | OPT-AST-005 | Optional image compression and optimization. |
-| OPT-AST-006 | Asset import from compatible external map editors. |
+| OPT-AST-006 | Basic Universal VTT import promoted to MVP in version 0.4.0. See FR-AST-020 through FR-AST-024 and FR-AST-029. Other editor-specific imports remain optional. |
 | OPT-AST-007 | Detection of identical uploaded files to prevent unnecessary duplicate storage. |
 | OPT-AST-008 | Asset usage history, including the date of the most recent use. |
 
@@ -604,21 +667,24 @@ The following features are not required for the initial release.
 | --- | --- |
 | OPT-DSP-001 | Temporary visual pointers and location highlights. |
 | OPT-DSP-002 | Temporary drawing and annotation tools. |
-| OPT-DSP-003 | Text-based narrative messages. |
+| OPT-DSP-003 | Promoted to MVP in version 0.4.0. See FR-SCN-018 through FR-SCN-021. |
 | OPT-DSP-004 | Simple transitions between scenes. |
 | OPT-DSP-005 | Image color and lighting adjustments. |
 | OPT-DSP-006 | Hexagonal grid support. |
 | OPT-DSP-007 | Animated maps and backgrounds. |
 | OPT-DSP-008 | Ambient audio and sound effects. |
 | OPT-DSP-009 | Presentation presets for different gameplay situations. |
-| OPT-DSP-010 | Direct display of supported document formats. |
+| OPT-DSP-010 | PDF, plain text, and Markdown presentation promoted to MVP in version 0.4.0. See FR-AST-002 and FR-DSP-023 through FR-DSP-030. |
+| OPT-DSP-011 | Dynamic lighting and automatic visibility based on imported map geometry. |
+| OPT-DSP-012 | Multi-resolution image tiling for exceptionally large maps. |
+| OPT-DSP-013 | Interactive document annotations and drawing tools. |
 
 ### 8.4. Fog of War
 
 | ID | Enhancement |
 | --- | --- |
 | OPT-FOG-001 | Redo support. |
-| OPT-FOG-002 | Rectangle and polygon visibility tools. |
+| OPT-FOG-002 | Promoted to MVP. See FR-FOG-003 and FR-FOG-018. |
 | OPT-FOG-003 | Configurable fog color and appearance. |
 | OPT-FOG-004 | Reusable visibility mask presets. |
 
@@ -834,13 +900,13 @@ the affected functionality.
 | --- | --- |
 | OD-001 | Whether multiple authenticated GM devices may operate simultaneously. |
 | OD-002 | How local administrative access recovery shall be performed without a connected keyboard or mouse. |
-| OD-003 | Maximum accepted asset file size and image dimensions. |
+| OD-003 | Default format-specific limits for file size, image dimensions, pixel count, document page count, text length, and import processing resources. |
 | OD-004 | Default minimum free-space reserve. |
 | OD-005 | Network switching confirmation timeout and recovery behavior. |
 | OD-006 | Re-authentication behavior following a network address change. |
 | OD-007 | Automatic game session persistence frequency and retention policy. |
 | OD-008 | Initial fog-of-war visibility state when enabled for the first time. |
-| OD-009 | Whether disabling fog of war preserves or resets the saved visibility mask. |
+| OD-009 | Resolved. Disabling fog of war shall preserve visibility zones, their geometry, and individual visibility state. See FR-FOG-019 and FR-FOG-025. |
 | OD-010 | Default visual theme and welcome screen configuration. |
 | OD-011 | Local HTTPS trust and secure credential submission without a public domain. |
 | OD-012 | Whether live scene adjustments are automatically persisted as scene configuration changes. |
@@ -870,6 +936,12 @@ the affected functionality.
 | OD-036 | Whether report attachments should retain independent image copies or reference assets in the asset library. |
 | OD-037 | Whether completed game sessions should be archived automatically or explicitly retained by the GM. |
 | OD-038 | Target resource usage and responsiveness limits for the deployed hardware under representative gameplay conditions. |
+| OD-039 | Supported Markdown formatting subset and local font selection. |
+| OD-040 | Handling of encrypted, password-protected, or unsupported PDF documents. |
+| OD-041 | Supported Universal VTT versions and optional geometry metadata. |
+| OD-042 | Whether exceptionally large maps require optimization, downscaling, or multi-resolution tiling based on target hardware measurements. |
+| OD-043 | Whether text overlays shall support multiple independently positioned text elements within a single scene. |
+| OD-044 | Default document rendering resolution and document preview generation strategy. |
 
 
 ## 10. External project compatibility
@@ -893,6 +965,16 @@ DREAM//GRID through supported image formats.
 No external editor, account, server, or internet connection
 shall be required to operate DREAM//GRID.
 
+DREAM//GRID shall support map images exported from external
+map editors, graphics applications, and games such as RimWorld,
+provided that the exported files comply with supported image
+formats and resource limits.
+
+The device shall support compatible Universal VTT map packages
+without requiring the application that originally created them.
+
+Importing Universal VTT files shall not require DREAM//GRID
+to implement a complete virtual tabletop rules engine.
 
 ## 11. Out of scope
 
@@ -1006,3 +1088,4 @@ workloads before release.
 | 0.1.0 | Initial functional requirements focused on map management and tabletop display. |
 | 0.2.0 | Extended the product concept with a generalized asset library, scene management, multiple presentation modes, private previews, live publication, and narrative visualization workflows. |
 | 0.3.0 | Extended the product concept with miniature-based physical grid calibration, improved storage management, optional player access, system-agnostic character management, automatic session event recording, session journaling, editable session reports, PDF export, and resource-efficiency requirements. |
+| 0.4.0 | Extended the initial release with PDF and text presentation, Markdown support, configurable text overlays, Universal VTT import, external map compatibility, format-specific validation, and resource-efficient document and image processing. |

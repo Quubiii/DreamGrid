@@ -58,18 +58,24 @@ paper-based gameplay and optional digital assistance.
 
 ### Asset Library and Storage Management
 
-- Upload, browse, preview, categorize, rename, and delete visual
-  assets.
+- Upload, browse, preview, categorize, rename, and delete assets.
 - Support static maps, illustrations, handouts, and backgrounds.
-- Store original images and thumbnails locally on the device.
-- Reuse visual assets across multiple scenes without duplicating
-  source files.
+- Support PNG, JPEG, WebP, PDF, plain text, and Markdown files.
+- Import compatible Universal VTT map exports.
+- Preserve imported map grid metadata where available.
+- Support maps exported from external editors and games,
+  including RimWorld, through supported file formats.
+- Store original assets and applicable thumbnails locally.
+- Reuse assets across multiple scenes without unnecessary
+  duplication of source files.
 - Monitor disk usage and available storage capacity.
 - Identify unused assets and their storage requirements.
 - Remove unnecessary assets individually or in groups.
 - Prevent accidental deletion of assets referenced by retained
   scenes, sessions, reports, or device configuration.
 - Protect the device against insufficient storage capacity.
+- Apply configurable file size, resolution, and processing limits
+  appropriate for the target hardware.
 
 ### Scene Management and Live Presentation
 
@@ -78,12 +84,20 @@ paper-based gameplay and optional digital assistance.
   and Ambient presentation modes.
 - Preview prepared scenes privately before publishing them.
 - Adjust image position, scale, rotation, and fitting.
+- Present PDF documents and navigate individual pages.
+- Present plain text and formatted Markdown content.
+- Create text-based narrative scenes without external files.
+- Display configurable text overlays independently of
+  the underlying scene content.
+- Customize text appearance, alignment, and positioning.
 - Reveal or conceal selected map areas using fog of war.
 - Define named visibility zones using rectangle and polygon tools.
 - Configure digital frames and grid settings.
 - Temporarily hide displayed content using blackout.
 - Preserve the current presentation when the GM temporarily
   loses connection.
+- Support responsive navigation across maps within the
+  supported resource limits.
 
 ### Physical Grid and Miniature Calibration
 
