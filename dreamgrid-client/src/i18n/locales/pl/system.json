@@ -1,0 +1,22 @@
+{
+  "dashboard": {
+    "title": "Panel mistrza gry"
+  },
+  "backend": {
+    "title": "Stan systemu",
+    "connecting": "Nawiązywanie połączenia...",
+    "unavailable": "Serwer jest niedostępny",
+    "status": "Status",
+    "version": "Wersja"
+  },
+  "display": {
+    "title": "Wyświetlacz stołowy",
+    "ready": "Gotowy do rozpoczęcia"
+  },
+  "notFound": {
+    "message": "Nie znaleziono strony."
+  },
+  "preferences": {
+    "title": "Ustawienia języka"
+  }
+}

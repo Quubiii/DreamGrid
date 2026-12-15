@@ -1,9 +1,22 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
+import { useTranslation } from 'react-i18next'
+
 import { getHealth } from '../../api/healthApi'
-import { BrandLogo } from '../../components/branding/BrandLogo'
+
+import { BrandLogo } from
+        '../../components/branding/BrandLogo'
+
+import { LanguageSelector } from
+        '../../components/localization/LanguageSelector'
 
 export function DashboardPage() {
+    const { t } = useTranslation([
+        'common',
+        'system',
+        'navigation',
+    ])
+
     const health = useQuery({
         queryKey: ['health'],
         queryFn: ({ signal }) => getHealth(signal),
@@ -16,19 +29,50 @@ export function DashboardPage() {
                 <BrandLogo />
             </h1>
 
-            <p>Game Master Panel</p>
+            <p>
+                {t('dashboard.title', {
+                    ns: 'system',
+                })}
+            </p>
 
             <section>
-                <h2>Backend status</h2>
+                <h2>
+                    {t('backend.title', {
+                        ns: 'system',
+                    })}
+                </h2>
 
                 {health.isPending ? (
-                    <p>Connecting...</p>
+                    <p>
+                        {t('backend.connecting', {
+                            ns: 'system',
+                        })}
+                    </p>
                 ) : health.isError ? (
-                    <p>Backend unavailable</p>
+                    <p>
+                        {t('backend.unavailable', {
+                            ns: 'system',
+                        })}
+                    </p>
                 ) : (
                     <>
-                        <p>Status: {health.data.status}</p>
-                        <p>Version: {health.data.version}</p>
+                        <p>
+                            {t('backend.status', {
+                                ns: 'system',
+                            })}
+                            {': '}
+                            {health.data.status === 'Online'
+                                ? t('status.online')
+                                : t('status.unknown')}
+                        </p>
+
+                        <p>
+                            {t('backend.version', {
+                                ns: 'system',
+                            })}
+                            {': '}
+                            {health.data.version}
+                        </p>
                     </>
                 )}
 
@@ -37,12 +81,26 @@ export function DashboardPage() {
                     disabled={health.isFetching}
                     onClick={() => void health.refetch()}
                 >
-                    Refresh status
+                    {t('actions.refresh')}
                 </button>
             </section>
 
+            <section>
+                <h2>
+                    {t('preferences.title', {
+                        ns: 'system',
+                    })}
+                </h2>
+
+                <LanguageSelector scope="admin" />
+
+                <LanguageSelector scope="display" />
+            </section>
+
             <Link to="/display">
-                Open tabletop display
+                {t('openDisplay', {
+                    ns: 'navigation',
+                })}
             </Link>
         </main>
     )

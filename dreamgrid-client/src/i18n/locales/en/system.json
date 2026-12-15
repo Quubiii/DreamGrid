@@ -1,0 +1,22 @@
+{
+  "dashboard": {
+    "title": "Game Master Panel"
+  },
+  "backend": {
+    "title": "System status",
+    "connecting": "Connecting...",
+    "unavailable": "Backend unavailable",
+    "status": "Status",
+    "version": "Version"
+  },
+  "display": {
+    "title": "Tabletop display",
+    "ready": "Ready for adventure"
+  },
+  "notFound": {
+    "message": "Page not found."
+  },
+  "preferences": {
+    "title": "Language preferences"
+  }
+}
