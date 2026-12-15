@@ -1,5 +1,24 @@
+@import './styles/fonts.css';
+
 :root {
-  font-family: system-ui, sans-serif;
+  --font-display:
+          'Chakra Petch',
+          system-ui,
+          sans-serif;
+
+  --font-terminal:
+          'Kode Mono',
+          ui-monospace,
+          monospace;
+
+  --font-universal:
+          'Manrope',
+          system-ui,
+          sans-serif;
+
+  font-family: var(--font-terminal);
+  font-weight: 400;
+
   color: #e5e7eb;
   background: #090b0d;
   color-scheme: dark;
@@ -23,6 +42,20 @@ body,
 body {
   min-width: 320px;
   min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+h1 {
+  font-weight: 700;
 }
 
 button,
