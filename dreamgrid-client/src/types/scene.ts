@@ -1,0 +1,36 @@
+export type PresentationMode =
+    | 'Battlemap'
+    | 'WorldMap'
+    | 'SceneIllustration'
+    | 'Handout'
+    | 'Ambient'
+
+export type ContentFitMode =
+    | 'Contain'
+    | 'Cover'
+    | 'Stretch'
+
+export interface ContentTransform {
+    offsetX: number
+    offsetY: number
+    scale: number
+    rotationDegrees: number
+    fitMode: ContentFitMode
+}
+
+export interface SceneConfiguration {
+    transform: ContentTransform
+    backgroundColor: string | null
+    frameColor: string | null
+    frameWidth: number | null
+}
+
+export interface Scene {
+    id: string
+    name: string
+    assetId: string | null
+    presentationMode: PresentationMode
+    createdAt: string
+    configuration: SceneConfiguration
+    gmNotes: string
+}
