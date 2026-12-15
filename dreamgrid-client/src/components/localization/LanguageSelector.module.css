@@ -1,43 +1,51 @@
 .field {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+
+    gap: var(--space-2);
 }
 
 .field label {
-    color: var(--theme-text-muted);
-    font-size: 0.875rem;
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
 }
 
 .select {
     width: 100%;
-    min-height: 44px;
+    min-height: var(--size-control-min);
 
-    padding: 10px 12px;
+    padding: var(--space-2) var(--space-3);
 
-    color: var(--theme-text);
-    background-color: var(--theme-surface);
+    color: var(--color-text);
+    background-color: var(--color-surface);
 
-    border: 1px solid var(--theme-border);
-    border-radius: var(--theme-radius);
+    border:
+            var(--border-width) solid
+            var(--color-control-border);
+
+    border-radius: var(--radius-control);
 
     cursor: pointer;
 }
 
 .select:hover {
-    border-color: var(--theme-primary);
+    border-color: var(--color-action-primary);
 }
 
 .select:focus-visible {
-    outline: 2px solid var(--theme-focus);
-    outline-offset: 3px;
+    outline:
+            var(--focus-width) solid
+            var(--color-focus);
+
+    outline-offset: var(--focus-offset);
 }
 
 .select option {
-    color: var(--theme-text);
-    background-color: var(--theme-surface);
+    color: var(--color-text);
+    background-color: var(--color-surface);
 }
 
 .field + .field {
-    margin-top: 16px;
+    margin-top: var(--space-4);
 }

@@ -18,6 +18,15 @@
     --theme-link: #52755f;
     --theme-focus: #365943;
 
+    --theme-control-border: #818d81;
+
+    /* Operational status */
+
+    --theme-success: #286444;
+    --theme-warning: #875300;
+    --theme-danger: #a82f47;
+    --theme-info: #245b91;
+
     /* Typography */
 
     --theme-font-body: var(--font-universal);
@@ -26,6 +35,7 @@
     /* Geometry */
 
     --theme-radius: 8px;
+    --theme-hud-cut: 0px;
 
     /* Ambient lighting */
 
