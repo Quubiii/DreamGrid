@@ -1,0 +1,55 @@
+:root,
+[data-theme='overdrive'] {
+    color-scheme: dark;
+
+    /* Core palette */
+
+    --theme-background: #050208;
+    --theme-surface: #16091c;
+    --theme-border: #51203f;
+
+    --theme-primary: #ff00a8;
+    --theme-secondary: #00f6ff;
+    --theme-tertiary: #9d00ff;
+
+    --theme-text: #fff0fc;
+    --theme-text-muted: #b9a5c2;
+
+    --theme-on-primary: #050208;
+    --theme-link: #00f6ff;
+    --theme-focus: #00f6ff;
+
+    /* Typography */
+
+    --theme-font-body: var(--font-terminal);
+    --theme-font-heading: var(--font-display);
+
+    /* Geometry */
+
+    --theme-radius: 0px;
+
+    /* Ambient lighting */
+
+    --theme-ambient-primary: rgb(255 0 168 / 16%);
+    --theme-ambient-secondary: rgb(157 0 255 / 10%);
+
+    --theme-grid-color: rgb(0 246 255 / 5%);
+    --theme-grid-size: 32px;
+
+    /* Neon effects */
+
+    --theme-glow:
+            0 0 8px rgb(255 0 168 / 45%),
+            0 0 24px rgb(255 0 168 / 20%);
+
+    --theme-panel-shadow:
+            0 0 16px rgb(0 246 255 / 12%),
+            inset 0 0 20px rgb(157 0 255 / 5%);
+
+    --theme-wordmark-shadow:
+            0 0 12px rgb(255 0 168 / 45%);
+
+    --theme-separator-shadow:
+            0 0 6px rgb(255 0 168 / 90%),
+            0 0 18px rgb(255 0 168 / 60%);
+}

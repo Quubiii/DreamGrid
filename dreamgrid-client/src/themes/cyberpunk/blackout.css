@@ -1,0 +1,54 @@
+[data-theme='blackout'] {
+    color-scheme: dark;
+
+    /* Core palette */
+
+    --theme-background: #060700;
+    --theme-surface: #151900;
+    --theme-border: #424c13;
+
+    --theme-primary: #f4ff00;
+    --theme-secondary: #00e5ff;
+    --theme-tertiary: #333900;
+
+    --theme-text: #f9ffe8;
+    --theme-text-muted: #b6bf99;
+
+    --theme-on-primary: #060700;
+    --theme-link: #00e5ff;
+    --theme-focus: #00e5ff;
+
+    /* Typography */
+
+    --theme-font-body: var(--font-terminal);
+    --theme-font-heading: var(--font-display);
+
+    /* Geometry */
+
+    --theme-radius: 0px;
+
+    /* Ambient lighting */
+
+    --theme-ambient-primary: rgb(244 255 0 / 12%);
+    --theme-ambient-secondary: rgb(0 229 255 / 7%);
+
+    --theme-grid-color: rgb(0 229 255 / 5%);
+    --theme-grid-size: 32px;
+
+    /* Neon effects */
+
+    --theme-glow:
+            0 0 8px rgb(244 255 0 / 45%),
+            0 0 24px rgb(244 255 0 / 20%);
+
+    --theme-panel-shadow:
+            0 0 16px rgb(0 229 255 / 10%),
+            inset 0 0 20px rgb(244 255 0 / 4%);
+
+    --theme-wordmark-shadow:
+            0 0 12px rgb(244 255 0 / 45%);
+
+    --theme-separator-shadow:
+            0 0 6px rgb(244 255 0 / 90%),
+            0 0 18px rgb(244 255 0 / 60%);
+}

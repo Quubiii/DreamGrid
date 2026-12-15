@@ -1,0 +1,47 @@
+[data-theme='cloud'] {
+    color-scheme: light;
+
+    /* Core palette */
+
+    --theme-background: #f5f3ee;
+    --theme-surface: #ffffff;
+    --theme-border: #dddcd3;
+
+    --theme-primary: #52755f;
+    --theme-secondary: #577065;
+    --theme-tertiary: #d9e1d6;
+
+    --theme-text: #28332c;
+    --theme-text-muted: #58645b;
+
+    --theme-on-primary: #ffffff;
+    --theme-link: #52755f;
+    --theme-focus: #365943;
+
+    /* Typography */
+
+    --theme-font-body: var(--font-universal);
+    --theme-font-heading: var(--font-universal);
+
+    /* Geometry */
+
+    --theme-radius: 8px;
+
+    /* Ambient lighting */
+
+    --theme-ambient-primary: transparent;
+    --theme-ambient-secondary: transparent;
+
+    --theme-grid-color: transparent;
+    --theme-grid-size: 32px;
+
+    /* Visual effects */
+
+    --theme-glow: none;
+
+    --theme-panel-shadow:
+            0 4px 16px rgb(40 51 44 / 5%);
+
+    --theme-wordmark-shadow: none;
+    --theme-separator-shadow: none;
+}
