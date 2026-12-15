@@ -37,7 +37,8 @@ public sealed class SqliteAssetRepository : IAssetRepository
         string? search = null,
         AssetCategory? category = null,
         AssetSort sort = AssetSort.CreatedAt,
-        bool descending = true)
+        bool descending = true,
+        bool unusedOnly = false)
     {
         offset = Math.Max(0, offset);
 
@@ -72,6 +73,15 @@ public sealed class SqliteAssetRepository : IAssetRepository
                                        instr(asset_fold(name), $search) > 0)
                                    AND
                                    ($category IS NULL OR category = $category)
+                                   AND
+                                   (
+                                       $unusedOnly = 0 OR NOT EXISTS
+                                       (
+                                           SELECT 1
+                                           FROM scenes
+                                           WHERE scenes.asset_id = assets.id
+                                       )
+                                   )
                                ORDER BY {sortColumn} {direction}, id ASC
                                LIMIT $limit OFFSET $offset;
                                """;
@@ -86,6 +96,11 @@ public sealed class SqliteAssetRepository : IAssetRepository
             category.HasValue
                 ? (object)(int)category.Value
                 : DBNull.Value
+        );
+        
+        command.Parameters.AddWithValue(
+            "$unusedOnly",
+            unusedOnly ? 1 : 0
         );
 
         command.Parameters.AddWithValue("$limit", limit);

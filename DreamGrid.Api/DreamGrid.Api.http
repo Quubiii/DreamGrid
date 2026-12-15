@@ -1131,3 +1131,308 @@ GET {{host}}/api/storage
         client.assert(response.body.integrity.issueCount === 0);
     });
 %}
+
+### 73. Create scene referencing asset
+POST {{host}}/api/scenes
+Content-Type: application/json
+
+{
+  "name": "Asset Deletion Guard",
+  "assetId": "{{assetId}}",
+  "presentationMode": "Battlemap"
+}
+
+> {%
+    client.test("Referencing scene created", function () {
+        client.assert(response.status === 201);
+    });
+
+    if (response.status === 201) {
+        client.global.set("deletionSceneId", response.body.id);
+    }
+%}
+
+
+### 74. Verify asset usage
+GET {{host}}/api/assets/{{assetId}}/usage
+
+> {%
+    client.test("Asset references detected", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.canDelete === false);
+        client.assert(response.body.blockedReason === "AssetInUse");
+
+        client.assert(response.body.scenes.some(
+            scene => scene.id === client.global.get("deletionSceneId")
+        ));
+    });
+%}
+
+
+### 75. Reject deletion of referenced asset
+DELETE {{host}}/api/assets/{{assetId}}?confirmed=true
+
+> {%
+    client.test("Referenced asset protected", function () {
+        client.assert(response.status === 409);
+        client.assert(response.body.accepted === false);
+        client.assert(response.body.completed === false);
+    });
+%}
+
+
+### 76. Reject deletion without confirmation
+DELETE {{host}}/api/assets/{{assetId}}
+
+> {%
+    client.test("Confirmation required", function () {
+        client.assert(response.status === 400);
+    });
+%}
+
+
+### 77. Remove referencing scene
+DELETE {{host}}/api/scenes/{{deletionSceneId}}
+
+> {%
+    client.test("Referencing scene removed", function () {
+        client.assert(response.status === 204);
+    });
+%}
+
+
+### 78. Find unused assets
+GET {{host}}/api/assets?unusedOnly=true&limit=100
+
+> {%
+    client.test("Unused asset found", function () {
+        client.assert(response.status === 200);
+
+        client.assert(response.body.some(
+            asset => asset.id === client.global.get("assetId")
+        ));
+    });
+%}
+
+
+### 79. Verify unused asset eligibility
+GET {{host}}/api/assets/{{assetId}}/usage
+
+> {%
+    client.test("Unused asset eligible for deletion", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.canDelete === true);
+        client.assert(response.body.scenes.length === 0);
+        client.assert(response.body.blockedReason === null);
+        client.assert(response.body.totalBytes > 0);
+    });
+%}
+
+
+### 80. Reject invalid batch deletion
+POST {{host}}/api/assets/delete
+Content-Type: application/json
+
+{
+  "assetIds": [
+    "{{assetId}}",
+    "11111111-1111-1111-1111-111111111111"
+  ],
+  "confirmed": true
+}
+
+> {%
+    client.test("Invalid batch rejected", function () {
+        client.assert(response.status === 409);
+        client.assert(response.body.accepted === false);
+        client.assert(response.body.completed === false);
+    });
+%}
+
+
+### 81. Verify rejected batch preserved asset
+GET {{host}}/api/assets/{{assetId}}/image
+
+> {%
+    client.test("Original asset preserved", function () {
+        client.assert(response.status === 200);
+    });
+%}
+
+
+### 82. Upload second deletion candidate
+POST {{host}}/api/assets/upload
+Content-Type: multipart/form-data; boundary=DeletionAssetBoundary
+
+--DeletionAssetBoundary
+Content-Disposition: form-data; name="name"
+
+Deletion Candidate
+--DeletionAssetBoundary
+Content-Disposition: form-data; name="category"
+
+Battlemap
+--DeletionAssetBoundary
+Content-Disposition: form-data; name="file"; filename="map.png"
+Content-Type: image/png
+
+< ./TestAssets/map.png
+--DeletionAssetBoundary--
+
+> {%
+    client.test("Deletion candidate uploaded", function () {
+        client.assert(response.status === 201);
+    });
+
+    if (response.status === 201) {
+        client.global.set("secondDeletionAssetId", response.body.id);
+    }
+%}
+
+
+### 83. Preview batch deletion
+POST {{host}}/api/assets/deletion-preview
+Content-Type: application/json
+
+{
+  "assetIds": [
+    "{{assetId}}",
+    "{{secondDeletionAssetId}}"
+  ]
+}
+
+> {%
+    client.test("Deletion preview calculated", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.canDelete === true);
+        client.assert(response.body.assets.length === 2);
+        client.assert(response.body.estimatedRecoverableBytes > 0);
+
+        const expected = response.body.assets.reduce(
+            (sum, asset) => sum + asset.totalBytes,
+            0
+        );
+
+        client.assert(
+            response.body.estimatedRecoverableBytes === expected
+        );
+    });
+%}
+
+
+### 84. Delete selected assets
+POST {{host}}/api/assets/delete
+Content-Type: application/json
+
+{
+  "assetIds": [
+    "{{assetId}}",
+    "{{secondDeletionAssetId}}"
+  ],
+  "confirmed": true
+}
+
+> {%
+    client.test("Batch deletion completed", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.accepted === true);
+        client.assert(response.body.completed === true);
+        client.assert(response.body.pendingAssetIds.length === 0);
+    });
+%}
+
+
+### 85. Verify first asset deleted
+GET {{host}}/api/assets/{{assetId}}
+
+> {%
+    client.test("First asset no longer exists", function () {
+        client.assert(response.status === 404);
+    });
+%}
+
+
+### 86. Verify second asset deleted
+GET {{host}}/api/assets/{{secondDeletionAssetId}}
+
+> {%
+    client.test("Second asset no longer exists", function () {
+        client.assert(response.status === 404);
+    });
+%}
+
+
+### 87. Verify storage after deletion
+GET {{host}}/api/storage
+
+> {%
+    client.test("Storage remains consistent", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.integrity.isConsistent === true);
+        client.assert(response.body.integrity.issueCount === 0);
+    });
+%}
+
+
+### 88. Upload single deletion candidate
+POST {{host}}/api/assets/upload
+Content-Type: multipart/form-data; boundary=SingleDeletionBoundary
+
+--SingleDeletionBoundary
+Content-Disposition: form-data; name="name"
+
+Single Deletion Candidate
+--SingleDeletionBoundary
+Content-Disposition: form-data; name="category"
+
+Battlemap
+--SingleDeletionBoundary
+Content-Disposition: form-data; name="file"; filename="map.png"
+Content-Type: image/png
+
+< ./TestAssets/map.png
+--SingleDeletionBoundary--
+
+> {%
+    client.test("Single deletion candidate uploaded", function () {
+        client.assert(response.status === 201);
+    });
+
+    if (response.status === 201) {
+        client.global.set("singleDeletionAssetId", response.body.id);
+    }
+%}
+
+
+### 89. Delete single asset
+DELETE {{host}}/api/assets/{{singleDeletionAssetId}}?confirmed=true
+
+> {%
+    client.test("Single asset deleted", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.accepted === true);
+        client.assert(response.body.completed === true);
+    });
+%}
+
+
+### 90. Verify single asset deleted
+GET {{host}}/api/assets/{{singleDeletionAssetId}}
+
+> {%
+    client.test("Deleted asset unavailable", function () {
+        client.assert(response.status === 404);
+    });
+%}
+
+
+### 91. Verify final storage integrity
+GET {{host}}/api/storage
+
+> {%
+    client.test("Final storage integrity verified", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.integrity.isConsistent === true);
+        client.assert(response.body.integrity.issueCount === 0);
+    });
+%}

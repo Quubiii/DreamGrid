@@ -11,7 +11,8 @@ public interface IAssetRepository
         string? search = null,
         AssetCategory? category = null,
         AssetSort sort = AssetSort.CreatedAt,
-        bool descending = true
+        bool descending = true,
+        bool unusedOnly = false
     );
     
     IReadOnlyList<AssetStorageEntry> GetStorageEntries();

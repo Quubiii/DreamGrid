@@ -18,10 +18,17 @@ public static class SceneEndpoints
         group.MapGet("/", GetAllScenes);
         group.MapGet("/{id:guid}", GetSceneById);
 
-        group.MapPost("/", CreateScene);
-        group.MapPost("/{id:guid}/duplicate", DuplicateScene);
-        group.MapPut("/{id:guid}", UpdateScene);
-        group.MapDelete("/{id:guid}", DeleteScene);
+        group.MapPost("/", CreateScene)
+            .RequireRateLimiting("asset-upload");
+
+        group.MapPost("/{id:guid}/duplicate", DuplicateScene)
+            .RequireRateLimiting("asset-upload");
+
+        group.MapPut("/{id:guid}", UpdateScene)
+            .RequireRateLimiting("asset-upload");
+
+        group.MapDelete("/{id:guid}", DeleteScene)
+            .RequireRateLimiting("asset-upload");
 
         return app;
     }

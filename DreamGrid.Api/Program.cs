@@ -54,12 +54,19 @@ builder.Services.AddSingleton<AssetService>();
 builder.Services.AddSingleton<StorageManagementService>();
 builder.Services.AddSingleton<ISceneRepository, SqliteSceneRepository>();
 builder.Services.AddSingleton<SceneService>();
+builder.Services.AddSingleton<AssetDeletionRepository>();
+builder.Services.AddSingleton<AssetDeletionService>();
 
 var app = builder.Build();
 
 var database = app.Services.GetRequiredService<DreamGridDatabase>();
 
 database.Initialize();
+
+var assetDeletion = app.Services
+    .GetRequiredService<AssetDeletionService>();
+
+assetDeletion.RecoverPendingDeletions();
 
 var storageManagement = app.Services
     .GetRequiredService<StorageManagementService>();

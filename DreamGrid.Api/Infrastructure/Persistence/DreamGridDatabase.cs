@@ -5,7 +5,7 @@ namespace DreamGrid.Api.Infrastructure.Persistence;
 
 public sealed class DreamGridDatabase
 {
-    private const int SchemaVersion = 3;
+    private const int SchemaVersion = 4;
 
     private readonly string _connectionString;
 
@@ -200,6 +200,19 @@ public sealed class DreamGridDatabase
                                             CHECK (length(gm_notes) <= 10000);
 
                                         PRAGMA user_version = 3;
+                                        """;
+
+            schemaCommand.ExecuteNonQuery();
+        }
+        if (currentVersion is 0 or 1 or 2 or 3)
+        {
+            schemaCommand.CommandText = """
+                                        CREATE TABLE pending_asset_deletions
+                                        (
+                                            asset_id TEXT PRIMARY KEY NOT NULL
+                                        );
+
+                                        PRAGMA user_version = 4;
                                         """;
 
             schemaCommand.ExecuteNonQuery();
