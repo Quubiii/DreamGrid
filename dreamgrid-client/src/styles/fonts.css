@@ -1,0 +1,35 @@
+@font-face {
+    font-family: 'Chakra Petch';
+    src: url('../assets/fonts/chakra-petch/ChakraPetch-SemiBold.woff2')
+    format('woff2');
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Chakra Petch';
+    src: url('../assets/fonts/chakra-petch/ChakraPetch-Bold.woff2')
+    format('woff2');
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Kode Mono';
+    src: url('../assets/fonts/kode-mono/KodeMono-Variable.woff2')
+    format('woff2');
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Manrope';
+    src: url('../assets/fonts/manrope/Manrope-Variable.woff2')
+    format('woff2');
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+}

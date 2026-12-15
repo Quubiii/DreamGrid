@@ -136,13 +136,38 @@ paper-based gameplay and optional digital assistance.
   is unavailable or a network change fails.
 - Separate administrative, player, and tabletop display access.
 
+
 ### Visual Customization
 
-- Provide two visual themes: Neutral and Cyberpunk.
+- Provide three built-in visual themes:
+  - OVERDRIVE: magenta and cyan neon cyberpunk.
+  - BLACKOUT: yellow and cyan neon cyberpunk.
+  - CLOUD: a light, calm, system-agnostic interface.
+- Use OVERDRIVE as the default visual theme.
+- Allow independent theme configuration for the administration
+  panel and tabletop system screens.
+- Allow customization of neon intensity and visual effects.
+- Provide theme-specific startup and welcome screen presentation.
+- Allow decorative animations to be reduced or disabled.
 - Allow customization of the welcome screen and digital
   display frame.
 - Preserve the original appearance of visual assets regardless
   of the selected interface theme.
+- Preserve visual preferences across device restarts.
+
+### Internationalization and Localization
+
+- Provide Polish and English interface languages.
+- Allow the interface language to be changed without restarting
+  the application.
+- Allow independent language configuration for the administration
+  panel and tabletop system screens.
+- Preserve language preferences across device restarts.
+- Provide all required translations locally.
+- Support Polish characters in all interface typography.
+- Preserve user-generated content in its original language.
+- Allow additional languages to be introduced in future releases.
+
 
 ## Planned Extensions
 
