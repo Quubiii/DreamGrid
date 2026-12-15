@@ -45,8 +45,6 @@ builder.Services.AddRateLimiter(options =>
     );
 });
 
-builder.Services.AddSingleton<ISceneRepository, InMemorySceneRepository>();
-builder.Services.AddSingleton<InMemoryMapStorage>();
 builder.Services.AddSingleton<AssetStorage>();
 builder.Services.AddSingleton<DreamGridDatabase>();
 builder.Services.AddSingleton<IAssetRepository, SqliteAssetRepository>();
@@ -54,12 +52,21 @@ builder.Services.AddSingleton<ImageProcessor>();
 builder.Services.AddSingleton<StorageCapacity>();
 builder.Services.AddSingleton<AssetService>();
 builder.Services.AddSingleton<StorageManagementService>();
+builder.Services.AddSingleton<ISceneRepository, SqliteSceneRepository>();
+builder.Services.AddSingleton<SceneService>();
+builder.Services.AddSingleton<AssetDeletionRepository>();
+builder.Services.AddSingleton<AssetDeletionService>();
 
 var app = builder.Build();
 
 var database = app.Services.GetRequiredService<DreamGridDatabase>();
 
 database.Initialize();
+
+var assetDeletion = app.Services
+    .GetRequiredService<AssetDeletionService>();
+
+assetDeletion.RecoverPendingDeletions();
 
 var storageManagement = app.Services
     .GetRequiredService<StorageManagementService>();
@@ -83,7 +90,6 @@ app.MapGet("/api/health", () => new
 });
 
 app.MapSceneEndpoints();
-app.MapMapEndpoints();
 app.MapAssetEndpoints();
 app.MapStorageEndpoints();
 
