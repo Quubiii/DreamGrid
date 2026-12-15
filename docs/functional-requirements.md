@@ -1,7 +1,7 @@
 # DREAM//GRID - Functional Requirements
 
 **Status:** Draft
-**Version:** 0.4.0
+**Version:** 0.5.0
 **Related document:** [Project Description](description.md)
 
 
@@ -79,6 +79,7 @@ OPT identifier.
 | NET | Network Management |
 | STO | Storage Management |
 | CFG | Visual Customization |
+| LOC | Internationalization and Localization |
 | SYS | System Management |
 | CAL | Physical Grid and Display Calibration |
 | PLR | Player Access and Management |
@@ -496,11 +497,12 @@ the underlying scene state.
 | FR-STO-024 | Storage usage reporting shall account for generated document previews, optimized images, imported map metadata, and other derived asset files. |
 | FR-STO-025 | Asset import and conversion shall account for temporary storage requirements before accepting an operation. |
 
+
 ### 5.10. Visual Customization (CFG)
 
 | ID | Requirement |
 | --- | --- |
-| FR-CFG-001 | The device shall provide Neutral and Cyberpunk interface themes. |
+| FR-CFG-001 | The device shall provide three built-in interface themes: OVERDRIVE, BLACKOUT, and CLOUD. |
 | FR-CFG-002 | The GM shall be able to configure the administration panel theme independently of the tabletop system-screen theme. |
 | FR-CFG-003 | The GM shall be able to customize the device's displayed name. |
 | FR-CFG-004 | The GM shall be able to customize the welcome screen text and background image. |
@@ -511,6 +513,16 @@ the underlying scene state.
 | FR-CFG-009 | Changing the interface theme shall not interrupt an active game session. |
 | FR-CFG-010 | Visual preferences shall persist across device restarts. |
 | FR-CFG-011 | The GM shall be able to restore default visual settings without removing stored assets or saved game sessions. |
+| FR-CFG-012 | OVERDRIVE shall be the default interface theme. |
+| FR-CFG-013 | OVERDRIVE and BLACKOUT shall provide neon cyberpunk visual styling, terminal typography, and technology-inspired interface geometry. |
+| FR-CFG-014 | CLOUD shall provide a light, system-agnostic interface without neon effects or cyberpunk-specific visual decorations. |
+| FR-CFG-015 | The GM shall be able to configure neon effect intensity independently for the administration panel and tabletop system screens. |
+| FR-CFG-016 | The GM shall be able to reduce or disable decorative interface animations. |
+| FR-CFG-017 | Cyberpunk themes shall provide a decorative neon ignition sequence during application startup when animations are enabled. |
+| FR-CFG-018 | Decorative startup effects shall not delay application readiness or misrepresent actual initialization progress. |
+| FR-CFG-019 | Interface typography and visual resources shall be available locally without internet access. |
+| FR-CFG-020 | All interface themes shall preserve access to the same application functionality. |
+| FR-CFG-021 | Interface decorations shall not be applied to presented maps, documents, illustrations, or other gameplay content. |
 
 ### 5.11. System Management (SYS)
 
@@ -552,6 +564,26 @@ the underlying scene state.
 | FR-CAL-019 | The system shall detect changes to the display configuration that may invalidate the saved calibration and inform the GM when recalibration is required. |
 | FR-CAL-020 | Physical grid calibration shall not require cameras, miniature tracking, or external measurement hardware. |
 | FR-CAL-021 | Calibration operations shall be restricted to authenticated and authorized administrative clients. |
+
+
+### 5.13. Internationalization and Localization (LOC)
+
+| ID | Requirement |
+| --- | --- |
+| FR-LOC-001 | The device shall provide Polish and English interface languages. |
+| FR-LOC-002 | Polish shall be the default interface language. |
+| FR-LOC-003 | The GM shall be able to change the interface language without restarting the application. |
+| FR-LOC-004 | The GM shall be able to configure the administration panel language independently of the tabletop system-screen language. |
+| FR-LOC-005 | Language preferences shall persist across device restarts. |
+| FR-LOC-006 | All required translations shall be available locally without internet access. |
+| FR-LOC-007 | Interface localization shall include navigation, controls, forms, validation messages, system messages, and application startup screens. |
+| FR-LOC-008 | Interface typography shall support all characters required by supported languages. |
+| FR-LOC-009 | Dates, times, numbers, and other locale-dependent values shall be formatted according to the selected language where applicable. |
+| FR-LOC-010 | Changing the interface language shall not modify user-generated content, source assets, or stored gameplay data. |
+| FR-LOC-011 | Changing the interface language shall not interrupt an active game session. |
+| FR-LOC-012 | The system shall provide readable fallback text when a translation is unavailable. |
+| FR-LOC-013 | Interface language selection shall remain independent of visual theme selection. |
+
 
 ## 6. Preview and live display workflow
 
@@ -907,7 +939,7 @@ the affected functionality.
 | OD-007 | Automatic game session persistence frequency and retention policy. |
 | OD-008 | Initial fog-of-war visibility state when enabled for the first time. |
 | OD-009 | Resolved. Disabling fog of war shall preserve visibility zones, their geometry, and individual visibility state. See FR-FOG-019 and FR-FOG-025. |
-| OD-010 | Default visual theme and welcome screen configuration. |
+| OD-010 | Partially resolved. OVERDRIVE is the default interface theme. Detailed welcome screen configuration remains to be finalized during system-screen implementation. |
 | OD-011 | Local HTTPS trust and secure credential submission without a public domain. |
 | OD-012 | Whether live scene adjustments are automatically persisted as scene configuration changes. |
 | OD-013 | Whether asset categories are predefined or user-configurable. |
@@ -1089,3 +1121,4 @@ workloads before release.
 | 0.2.0 | Extended the product concept with a generalized asset library, scene management, multiple presentation modes, private previews, live publication, and narrative visualization workflows. |
 | 0.3.0 | Extended the product concept with miniature-based physical grid calibration, improved storage management, optional player access, system-agnostic character management, automatic session event recording, session journaling, editable session reports, PDF export, and resource-efficiency requirements. |
 | 0.4.0 | Extended the initial release with PDF and text presentation, Markdown support, configurable text overlays, Universal VTT import, external map compatibility, format-specific validation, and resource-efficient document and image processing. |
+| 0.5.0 | Defined three built-in visual themes, independent theme and language configuration, configurable neon effects, decorative startup behavior, and Polish and English interface localization requirements. |
