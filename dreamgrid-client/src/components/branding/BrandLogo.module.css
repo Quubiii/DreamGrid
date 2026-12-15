@@ -1,0 +1,37 @@
+.logo {
+    display: inline-block;
+    max-width: 100%;
+
+    font-family: var(
+            --brand-font-family,
+            var(--font-display, 'Chakra Petch', sans-serif)
+    );
+
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+
+    white-space: nowrap;
+
+    color: var(--brand-wordmark-color, #fff0fc);
+
+    text-shadow: var(
+            --brand-wordmark-shadow,
+            0 0 12px rgb(255 0 168 / 45%)
+    );
+}
+
+.large {
+    font-size: clamp(1.75rem, 7vw, 5rem);
+}
+
+.separator {
+    color: var(--brand-accent-color, #ff00a8);
+
+    text-shadow: var(
+            --brand-separator-shadow,
+            0 0 6px rgb(255 0 168 / 90%),
+            0 0 18px rgb(255 0 168 / 60%)
+    );
+}

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { Cpu } from 'lucide-react'
 import { Link } from 'react-router'
 import { getHealth } from '../../api/healthApi'
+import { BrandLogo } from '../../components/branding/BrandLogo'
 
 export function DashboardPage() {
     const health = useQuery({
@@ -12,9 +12,10 @@ export function DashboardPage() {
 
     return (
         <main className="foundation-page">
-            <Cpu size={48} />
+            <h1>
+                <BrandLogo />
+            </h1>
 
-            <h1>DREAM//GRID</h1>
             <p>Game Master Panel</p>
 
             <section>
