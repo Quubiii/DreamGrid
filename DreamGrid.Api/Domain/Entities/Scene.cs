@@ -6,15 +6,16 @@ namespace DreamGrid.Api.Domain.Entities;
 public sealed class Scene
 {
     public const int MaxNameLength = 120;
+    public const int MaxNotesLength = 10000;
     
     private readonly List<VisibilityZone> _visibilityZones = new();
     
     public Guid Id { get; }
     public string Name { get; private set; }
     
-    public Guid? AssetId { get; }
+    public Guid? AssetId { get; private set; }
 
-    public PresentationMode PresentationMode { get; }
+    public PresentationMode PresentationMode { get; private set; }
     
     public FogOfWarMode FogOfWarMode { get; private set; }
 
@@ -23,6 +24,10 @@ public sealed class Scene
     public DateTimeOffset CreatedAt { get; }
 
     public IReadOnlyList<VisibilityZone> VisibilityZones => _visibilityZones.AsReadOnly();
+    
+    public SceneConfiguration Configuration { get; private set; } = SceneConfiguration.Default;
+
+    public string GmNotes { get; private set; } = string.Empty;
 
     public Scene(
         string name,
@@ -88,7 +93,48 @@ public sealed class Scene
     {
         Name = ValidateName(name);
     }
+    
+    public void ChangePresentation(
+        Guid? assetId,
+        PresentationMode presentationMode)
+    {
+        if (!Enum.IsDefined(presentationMode))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(presentationMode)
+            );
+        }
 
+        if (assetId == Guid.Empty)
+        {
+            throw new ArgumentException(
+                "Asset ID cannot be empty.",
+                nameof(assetId)
+            );
+        }
+
+        if (presentationMode != PresentationMode.Ambient &&
+            assetId is null)
+        {
+            throw new ArgumentException(
+                "An asset is required for this presentation mode.",
+                nameof(assetId)
+            );
+        }
+
+        if ((AssetId != assetId ||
+             PresentationMode != presentationMode) &&
+            (FogOfWarEnabled || VisibilityZones.Count > 0))
+        {
+            throw new InvalidOperationException(
+                "Clear fog-of-war configuration before changing presentation."
+            );
+        }
+
+        AssetId = assetId;
+        PresentationMode = presentationMode;
+    }
+    
     public void SetFogOfWarMode(FogOfWarMode mode)
     {
         if (!Enum.IsDefined(mode))
@@ -221,5 +267,48 @@ public sealed class Scene
         }
 
         return name;
+    }
+    
+    public void Configure(SceneConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        Configuration = configuration;
+    }
+    
+    public void UpdateGmNotes(string? notes)
+    {
+        notes ??= string.Empty;
+
+        if (notes.Length > MaxNotesLength)
+        {
+            throw new ArgumentException(
+                "GM notes are too long.",
+                nameof(notes)
+            );
+        }
+
+        GmNotes = notes;
+    }
+    
+    public Scene Duplicate(string name)
+    {
+        if (FogOfWarEnabled || VisibilityZones.Count > 0)
+        {
+            throw new InvalidOperationException(
+                "Duplicating fog-of-war state is not implemented yet."
+            );
+        }
+
+        var duplicate = new Scene(
+            name,
+            AssetId,
+            PresentationMode
+        );
+
+        duplicate.Configure(Configuration);
+        duplicate.UpdateGmNotes(GmNotes);
+
+        return duplicate;
     }
 }

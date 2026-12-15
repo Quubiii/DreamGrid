@@ -767,3 +767,367 @@ GET {{host}}/api/assets/{{assetId}}
         client.assert(response.status === 200);
     });
 %}
+
+### 59. Create scene with default configuration
+POST {{host}}/api/scenes
+Content-Type: application/json
+
+{
+  "name": "Configuration Test",
+  "assetId": "{{assetId}}",
+  "presentationMode": "Battlemap"
+}
+
+> {%
+    client.test("Default configuration assigned", function () {
+        client.assert(response.status === 201);
+
+        const configuration = response.body.configuration;
+        const transform = configuration.transform;
+
+        client.assert(transform.offsetX === 0);
+        client.assert(transform.offsetY === 0);
+        client.assert(transform.scale === 1);
+        client.assert(transform.rotationDegrees === 0);
+        client.assert(transform.fitMode === "Contain");
+
+        client.assert(configuration.backgroundColor === null);
+        client.assert(configuration.frameColor === null);
+        client.assert(configuration.frameWidth === null);
+        client.assert(response.body.gmNotes === "");
+    });
+
+    if (response.status === 201) {
+        client.global.set("configSceneId", response.body.id);
+    }
+%}
+
+
+### 60. Update scene configuration
+PUT {{host}}/api/scenes/{{configSceneId}}
+Content-Type: application/json
+
+{
+  "name": "Configured Warehouse",
+  "assetId": "{{assetId}}",
+  "presentationMode": "Battlemap",
+  "configuration": {
+    "transform": {
+      "offsetX": 0.1,
+      "offsetY": -0.05,
+      "scale": 1.5,
+      "rotationDegrees": 90,
+      "fitMode": "Cover"
+    },
+    "backgroundColor": "#171a20",
+    "frameColor": "#ba9659",
+    "frameWidth": 0.02
+  },
+  "gmNotes": "Tajne przejście za północną ścianą."
+}
+
+> {%
+    client.test("Scene configuration updated", function () {
+        client.assert(response.status === 200);
+
+        const configuration = response.body.configuration;
+        const transform = configuration.transform;
+
+        client.assert(response.body.name === "Configured Warehouse");
+
+        client.assert(transform.offsetX === 0.1);
+        client.assert(transform.offsetY === -0.05);
+        client.assert(transform.scale === 1.5);
+        client.assert(transform.rotationDegrees === 90);
+        client.assert(transform.fitMode === "Cover");
+
+        client.assert(configuration.backgroundColor === "#171A20");
+        client.assert(configuration.frameColor === "#BA9659");
+        client.assert(configuration.frameWidth === 0.02);
+
+        client.assert(
+            response.body.gmNotes ===
+            "Tajne przejście za północną ścianą."
+        );
+    });
+%}
+
+
+### 61. Duplicate configured scene
+POST {{host}}/api/scenes/{{configSceneId}}/duplicate
+Content-Type: application/json
+
+{
+  "name": "Warehouse Duplicate"
+}
+
+> {%
+    client.test("Scene configuration duplicated", function () {
+        client.assert(response.status === 201);
+
+        client.assert(
+            response.body.id !== client.global.get("configSceneId")
+        );
+
+        client.assert(
+            response.body.assetId === client.global.get("assetId")
+        );
+
+        client.assert(response.body.name === "Warehouse Duplicate");
+
+        const configuration = response.body.configuration;
+
+        client.assert(configuration.transform.offsetX === 0.1);
+        client.assert(configuration.transform.offsetY === -0.05);
+        client.assert(configuration.transform.scale === 1.5);
+        client.assert(configuration.transform.rotationDegrees === 90);
+        client.assert(configuration.transform.fitMode === "Cover");
+
+        client.assert(configuration.backgroundColor === "#171A20");
+        client.assert(configuration.frameColor === "#BA9659");
+        client.assert(configuration.frameWidth === 0.02);
+
+        client.assert(
+            response.body.gmNotes ===
+            "Tajne przejście za północną ścianą."
+        );
+    });
+
+    if (response.status === 201) {
+        client.global.set("configDuplicateId", response.body.id);
+    }
+%}
+
+
+### 62. Change original scene to Ambient
+PUT {{host}}/api/scenes/{{configSceneId}}
+Content-Type: application/json
+
+{
+  "name": "Intermission",
+  "assetId": null,
+  "presentationMode": "Ambient",
+  "configuration": {
+    "transform": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 1,
+      "rotationDegrees": 0,
+      "fitMode": "Contain"
+    },
+    "backgroundColor": "#000000",
+    "frameColor": null,
+    "frameWidth": 0
+  },
+  "gmNotes": ""
+}
+
+> {%
+    client.test("Scene presentation changed", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.assetId === null);
+        client.assert(response.body.presentationMode === "Ambient");
+        client.assert(response.body.name === "Intermission");
+        client.assert(response.body.configuration.transform.scale === 1);
+        client.assert(response.body.configuration.frameWidth === 0);
+        client.assert(response.body.gmNotes === "");
+    });
+%}
+
+
+### 63. Verify duplicate independence
+GET {{host}}/api/scenes/{{configDuplicateId}}
+
+> {%
+    client.test("Duplicate remains independent", function () {
+        client.assert(response.status === 200);
+
+        client.assert(response.body.name === "Warehouse Duplicate");
+        client.assert(response.body.presentationMode === "Battlemap");
+
+        client.assert(
+            response.body.assetId === client.global.get("assetId")
+        );
+
+        client.assert(response.body.configuration.transform.scale === 1.5);
+        client.assert(response.body.configuration.transform.rotationDegrees === 90);
+        client.assert(response.body.configuration.frameWidth === 0.02);
+
+        client.assert(
+            response.body.gmNotes ===
+            "Tajne przejście za północną ścianą."
+        );
+    });
+%}
+
+
+### 64. Reject invalid scene scale
+PUT {{host}}/api/scenes/{{configDuplicateId}}
+Content-Type: application/json
+
+{
+  "name": "Invalid Configuration",
+  "assetId": "{{assetId}}",
+  "presentationMode": "Battlemap",
+  "configuration": {
+    "transform": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 0,
+      "rotationDegrees": 0,
+      "fitMode": "Contain"
+    },
+    "backgroundColor": "#000000",
+    "frameColor": null,
+    "frameWidth": 0
+  },
+  "gmNotes": ""
+}
+
+> {%
+    client.test("Invalid scale rejected", function () {
+        client.assert(response.status === 400);
+    });
+%}
+
+
+### 65. Reject invalid scene color
+PUT {{host}}/api/scenes/{{configDuplicateId}}
+Content-Type: application/json
+
+{
+  "name": "Invalid Color",
+  "assetId": "{{assetId}}",
+  "presentationMode": "Battlemap",
+  "configuration": {
+    "transform": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 1,
+      "rotationDegrees": 0,
+      "fitMode": "Contain"
+    },
+    "backgroundColor": "#INVALID",
+    "frameColor": null,
+    "frameWidth": 0
+  },
+  "gmNotes": ""
+}
+
+> {%
+    client.test("Invalid color rejected", function () {
+        client.assert(response.status === 400);
+    });
+%}
+
+
+### 66. Reject nonexistent replacement asset
+PUT {{host}}/api/scenes/{{configDuplicateId}}
+Content-Type: application/json
+
+{
+  "name": "Missing Asset",
+  "assetId": "11111111-1111-1111-1111-111111111111",
+  "presentationMode": "Battlemap",
+  "configuration": {
+    "transform": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 1,
+      "rotationDegrees": 0,
+      "fitMode": "Contain"
+    },
+    "backgroundColor": null,
+    "frameColor": null,
+    "frameWidth": null
+  },
+  "gmNotes": ""
+}
+
+> {%
+    client.test("Missing replacement asset rejected", function () {
+        client.assert(response.status === 404);
+    });
+%}
+
+
+### 67. Reject incomplete configuration
+PUT {{host}}/api/scenes/{{configDuplicateId}}
+Content-Type: application/json
+
+{
+  "name": "Incomplete Configuration",
+  "assetId": "{{assetId}}",
+  "presentationMode": "Battlemap",
+  "configuration": {
+    "transform": {
+      "scale": 1
+    }
+  }
+}
+
+> {%
+    client.test("Incomplete configuration rejected", function () {
+        client.assert(response.status === 400);
+    });
+%}
+
+
+### 68. Verify failed updates preserved configuration
+GET {{host}}/api/scenes/{{configDuplicateId}}
+
+> {%
+    client.test("Failed updates did not modify scene", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.name === "Warehouse Duplicate");
+        client.assert(response.body.configuration.transform.scale === 1.5);
+        client.assert(response.body.configuration.transform.fitMode === "Cover");
+        client.assert(response.body.configuration.backgroundColor === "#171A20");
+        client.assert(response.body.configuration.frameWidth === 0.02);
+        client.assert(
+            response.body.assetId === client.global.get("assetId")
+        );
+    });
+%}
+
+
+### 69. Delete original configuration test scene
+DELETE {{host}}/api/scenes/{{configSceneId}}
+
+> {%
+    client.test("Original scene deleted", function () {
+        client.assert(response.status === 204);
+    });
+%}
+
+
+### 70. Delete duplicated scene
+DELETE {{host}}/api/scenes/{{configDuplicateId}}
+
+> {%
+    client.test("Duplicated scene deleted", function () {
+        client.assert(response.status === 204);
+    });
+%}
+
+
+### 71. Verify source asset preserved
+GET {{host}}/api/assets/{{assetId}}
+
+> {%
+    client.test("Source asset preserved", function () {
+        client.assert(response.status === 200);
+    });
+%}
+
+
+### 72. Verify storage integrity
+GET {{host}}/api/storage
+
+> {%
+    client.test("Storage remains consistent", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.integrity.isConsistent === true);
+        client.assert(response.body.integrity.issueCount === 0);
+    });
+%}

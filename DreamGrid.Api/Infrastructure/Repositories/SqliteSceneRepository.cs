@@ -1,6 +1,7 @@
 using System.Globalization;
 using DreamGrid.Api.Domain.Entities;
 using DreamGrid.Api.Domain.Enums;
+using DreamGrid.Api.Domain.ValueObjects;
 using DreamGrid.Api.Infrastructure.Persistence;
 using Microsoft.Data.Sqlite;
 
@@ -13,7 +14,16 @@ public sealed class SqliteSceneRepository : ISceneRepository
         name,
         asset_id,
         presentation_mode,
-        created_at
+        created_at,
+        offset_x,
+        offset_y,
+        scale,
+        rotation_degrees,
+        fit_mode,
+        background_color,
+        frame_color,
+        frame_width,
+        gm_notes
         """;
 
     private readonly DreamGridDatabase _database;
@@ -22,6 +32,8 @@ public sealed class SqliteSceneRepository : ISceneRepository
     {
         _database = database;
     }
+
+    // Read operations
 
     public IReadOnlyList<Scene> GetAll()
     {
@@ -68,57 +80,37 @@ public sealed class SqliteSceneRepository : ISceneRepository
             : null;
     }
 
+    // Write operations
+
     public void Add(Scene scene)
     {
-        ArgumentNullException.ThrowIfNull(scene);
-
-        if (scene.FogOfWarEnabled ||
-            scene.VisibilityZones.Count > 0)
-        {
-            throw new InvalidOperationException(
-                "Fog-of-war persistence is not implemented yet."
-            );
-        }
+        EnsureSupportedState(scene);
 
         using var connection = _database.OpenConnection();
         using var command = connection.CreateCommand();
 
-        command.CommandText = """
-            INSERT INTO scenes
-            (
-                id,
-                name,
-                asset_id,
-                presentation_mode,
-                created_at
-            )
+        command.CommandText = $"""
+            INSERT INTO scenes ({SceneColumns})
             VALUES
             (
                 $id,
                 $name,
                 $assetId,
                 $presentationMode,
-                $createdAt
+                $createdAt,
+                $offsetX,
+                $offsetY,
+                $scale,
+                $rotationDegrees,
+                $fitMode,
+                $backgroundColor,
+                $frameColor,
+                $frameWidth,
+                $gmNotes
             );
             """;
 
-        command.Parameters.AddWithValue(
-            "$id", scene.Id.ToString("N")
-        );
-
-        command.Parameters.AddWithValue(
-            "$name", scene.Name
-        );
-
-        command.Parameters.AddWithValue(
-            "$assetId",
-            (object?)scene.AssetId?.ToString("N") ?? DBNull.Value
-        );
-
-        command.Parameters.AddWithValue(
-            "$presentationMode",
-            (int)scene.PresentationMode
-        );
+        BindSceneParameters(command, scene);
 
         command.Parameters.AddWithValue(
             "$createdAt",
@@ -129,6 +121,36 @@ public sealed class SqliteSceneRepository : ISceneRepository
         );
 
         command.ExecuteNonQuery();
+    }
+
+    public bool Update(Scene scene)
+    {
+        EnsureSupportedState(scene);
+
+        using var connection = _database.OpenConnection();
+        using var command = connection.CreateCommand();
+
+        command.CommandText = """
+            UPDATE scenes
+            SET
+                name = $name,
+                asset_id = $assetId,
+                presentation_mode = $presentationMode,
+                offset_x = $offsetX,
+                offset_y = $offsetY,
+                scale = $scale,
+                rotation_degrees = $rotationDegrees,
+                fit_mode = $fitMode,
+                background_color = $backgroundColor,
+                frame_color = $frameColor,
+                frame_width = $frameWidth,
+                gm_notes = $gmNotes
+            WHERE id = $id;
+            """;
+
+        BindSceneParameters(command, scene);
+
+        return command.ExecuteNonQuery() == 1;
     }
 
     public bool Remove(Guid id)
@@ -150,9 +172,73 @@ public sealed class SqliteSceneRepository : ISceneRepository
 
     // Helper methods
 
+    private static void BindSceneParameters(
+        SqliteCommand command,
+        Scene scene)
+    {
+        var configuration = scene.Configuration;
+        var transform = configuration.Transform;
+
+        command.Parameters.AddWithValue(
+            "$id", scene.Id.ToString("N")
+        );
+
+        command.Parameters.AddWithValue(
+            "$name", scene.Name
+        );
+
+        command.Parameters.AddWithValue(
+            "$assetId",
+            (object?)scene.AssetId?.ToString("N") ?? DBNull.Value
+        );
+
+        command.Parameters.AddWithValue(
+            "$presentationMode", (int)scene.PresentationMode
+        );
+
+        command.Parameters.AddWithValue(
+            "$offsetX", transform.OffsetX
+        );
+
+        command.Parameters.AddWithValue(
+            "$offsetY", transform.OffsetY
+        );
+
+        command.Parameters.AddWithValue(
+            "$scale", transform.Scale
+        );
+
+        command.Parameters.AddWithValue(
+            "$rotationDegrees", transform.RotationDegrees
+        );
+
+        command.Parameters.AddWithValue(
+            "$fitMode", (int)transform.FitMode
+        );
+
+        command.Parameters.AddWithValue(
+            "$backgroundColor",
+            (object?)configuration.BackgroundColor ?? DBNull.Value
+        );
+
+        command.Parameters.AddWithValue(
+            "$frameColor",
+            (object?)configuration.FrameColor ?? DBNull.Value
+        );
+
+        command.Parameters.AddWithValue(
+            "$frameWidth",
+            (object?)configuration.FrameWidth ?? DBNull.Value
+        );
+
+        command.Parameters.AddWithValue(
+            "$gmNotes", scene.GmNotes
+        );
+    }
+
     private static Scene ReadScene(SqliteDataReader reader)
     {
-        return new Scene(
+        var scene = new Scene(
             Guid.Parse(reader.GetString(0)),
             reader.GetString(1),
             reader.IsDBNull(2)
@@ -164,5 +250,44 @@ public sealed class SqliteSceneRepository : ISceneRepository
                 CultureInfo.InvariantCulture
             )
         );
+
+        var transform = new ContentTransform(
+            reader.GetDouble(5),
+            reader.GetDouble(6),
+            reader.GetDouble(7),
+            reader.GetDouble(8),
+            (ContentFitMode)reader.GetInt32(9)
+        );
+
+        var configuration = new SceneConfiguration(
+            transform,
+            reader.IsDBNull(10)
+                ? null
+                : reader.GetString(10),
+            reader.IsDBNull(11)
+                ? null
+                : reader.GetString(11),
+            reader.IsDBNull(12)
+                ? null
+                : reader.GetDouble(12)
+        );
+
+        scene.Configure(configuration);
+        scene.UpdateGmNotes(reader.GetString(13));
+
+        return scene;
+    }
+
+    private static void EnsureSupportedState(Scene scene)
+    {
+        ArgumentNullException.ThrowIfNull(scene);
+
+        if (scene.FogOfWarEnabled ||
+            scene.VisibilityZones.Count > 0)
+        {
+            throw new InvalidOperationException(
+                "Fog-of-war persistence is not implemented yet."
+            );
+        }
     }
 }

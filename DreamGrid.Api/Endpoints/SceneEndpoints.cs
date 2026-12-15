@@ -2,6 +2,8 @@ using DreamGrid.Api.Contracts.Scenes;
 using DreamGrid.Api.Domain.Entities;
 using DreamGrid.Api.Domain.Enums;
 using DreamGrid.Api.Infrastructure.Repositories;
+using DreamGrid.Api.Domain.ValueObjects;
+using DreamGrid.Api.Services;
 
 namespace DreamGrid.Api.Endpoints;
 
@@ -17,6 +19,8 @@ public static class SceneEndpoints
         group.MapGet("/{id:guid}", GetSceneById);
 
         group.MapPost("/", CreateScene);
+        group.MapPost("/{id:guid}/duplicate", DuplicateScene);
+        group.MapPut("/{id:guid}", UpdateScene);
         group.MapDelete("/{id:guid}", DeleteScene);
 
         return app;
@@ -118,6 +122,118 @@ public static class SceneEndpoints
             SceneResponse.FromScene(scene)
         );
     }
+    
+    private static IResult UpdateScene(
+        Guid id,
+        UpdateSceneRequest request,
+        SceneService service)
+    {
+        var name = request.Name?.Trim();
+
+        if (string.IsNullOrWhiteSpace(name) ||
+            name.Length > Scene.MaxNameLength)
+        {
+            return Results.BadRequest(new
+            {
+                Error = "Invalid scene name."
+            });
+        }
+
+        if (!TryParsePresentationMode(
+                request.PresentationMode,
+                out var presentationMode))
+        {
+            return Results.BadRequest(new
+            {
+                Error = "Invalid presentation mode."
+            });
+        }
+
+        if (request.AssetId == Guid.Empty)
+        {
+            return Results.BadRequest(new
+            {
+                Error = "Invalid asset ID."
+            });
+        }
+
+        var configuration = request.Configuration;
+        var transform = configuration?.Transform;
+
+        if (configuration is null ||
+            transform is null ||
+            transform.OffsetX is null ||
+            transform.OffsetY is null ||
+            transform.Scale is null ||
+            transform.RotationDegrees is null)
+        {
+            return Results.BadRequest(new
+            {
+                Error = "Complete scene configuration is required."
+            });
+        }
+
+        if (!TryParseFitMode(
+                transform.FitMode,
+                out var fitMode))
+        {
+            return Results.BadRequest(new
+            {
+                Error = "Invalid content fit mode."
+            });
+        }
+
+        try
+        {
+            var contentTransform = new ContentTransform(
+                transform.OffsetX.Value,
+                transform.OffsetY.Value,
+                transform.Scale.Value,
+                transform.RotationDegrees.Value,
+                fitMode
+            );
+
+            var sceneConfiguration = new SceneConfiguration(
+                contentTransform,
+                configuration.BackgroundColor,
+                configuration.FrameColor,
+                configuration.FrameWidth
+            );
+
+            var scene = service.Update(
+                id,
+                name,
+                request.AssetId,
+                presentationMode,
+                sceneConfiguration,
+                request.GmNotes
+            );
+
+            if (scene is null)
+            {
+                return Results.NotFound(new
+                {
+                    Error = "Scene not found."
+                });
+            }
+
+            return Results.Ok(SceneResponse.FromScene(scene));
+        }
+        catch (ArgumentException exception)
+        {
+            return Results.BadRequest(new
+            {
+                Error = exception.Message
+            });
+        }
+        catch (KeyNotFoundException exception)
+        {
+            return Results.NotFound(new
+            {
+                Error = exception.Message
+            });
+        }
+    }
 
     private static IResult DeleteScene(
         Guid id,
@@ -133,6 +249,48 @@ public static class SceneEndpoints
 
         return Results.NoContent();
     }
+    
+    private static IResult DuplicateScene(
+        Guid id,
+        DuplicateSceneRequest request,
+        SceneService service)
+    {
+        var name = request.Name?.Trim();
+
+        if (string.IsNullOrWhiteSpace(name) ||
+            name.Length > Scene.MaxNameLength)
+        {
+            return Results.BadRequest(new
+            {
+                Error = "Invalid scene name."
+            });
+        }
+
+        try
+        {
+            var scene = service.Duplicate(id, name);
+
+            if (scene is null)
+            {
+                return Results.NotFound(new
+                {
+                    Error = "Scene not found."
+                });
+            }
+
+            return Results.Created(
+                $"/api/scenes/{scene.Id}",
+                SceneResponse.FromScene(scene)
+            );
+        }
+        catch (KeyNotFoundException exception)
+        {
+            return Results.NotFound(new
+            {
+                Error = exception.Message
+            });
+        }
+    }
 
     // Helper methods
 
@@ -147,6 +305,22 @@ public static class SceneEndpoints
                ) &&
                string.Equals(
                    Enum.GetName(mode),
+                   value,
+                   StringComparison.OrdinalIgnoreCase
+               );
+    }
+    
+    private static bool TryParseFitMode(
+        string? value,
+        out ContentFitMode fitMode)
+    {
+        return Enum.TryParse(
+                   value,
+                   ignoreCase: true,
+                   out fitMode
+               ) &&
+               string.Equals(
+                   Enum.GetName(fitMode),
                    value,
                    StringComparison.OrdinalIgnoreCase
                );

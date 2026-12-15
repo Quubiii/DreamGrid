@@ -53,6 +53,7 @@ builder.Services.AddSingleton<StorageCapacity>();
 builder.Services.AddSingleton<AssetService>();
 builder.Services.AddSingleton<StorageManagementService>();
 builder.Services.AddSingleton<ISceneRepository, SqliteSceneRepository>();
+builder.Services.AddSingleton<SceneService>();
 
 var app = builder.Build();
 

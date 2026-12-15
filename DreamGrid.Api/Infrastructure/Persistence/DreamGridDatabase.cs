@@ -5,7 +5,7 @@ namespace DreamGrid.Api.Infrastructure.Persistence;
 
 public sealed class DreamGridDatabase
 {
-    private const int SchemaVersion = 2;
+    private const int SchemaVersion = 3;
 
     private readonly string _connectionString;
 
@@ -158,6 +158,48 @@ public sealed class DreamGridDatabase
                                         ON scenes(created_at ASC, id ASC);
 
                                         PRAGMA user_version = 2;
+                                        """;
+
+            schemaCommand.ExecuteNonQuery();
+        }
+        if (currentVersion is 0 or 1 or 2)
+        {
+            schemaCommand.CommandText = """
+                                        ALTER TABLE scenes
+                                        ADD COLUMN offset_x REAL NOT NULL DEFAULT 0
+                                            CHECK (offset_x BETWEEN -10 AND 10);
+
+                                        ALTER TABLE scenes
+                                        ADD COLUMN offset_y REAL NOT NULL DEFAULT 0
+                                            CHECK (offset_y BETWEEN -10 AND 10);
+
+                                        ALTER TABLE scenes
+                                        ADD COLUMN scale REAL NOT NULL DEFAULT 1
+                                            CHECK (scale BETWEEN 0.05 AND 20);
+
+                                        ALTER TABLE scenes
+                                        ADD COLUMN rotation_degrees REAL NOT NULL DEFAULT 0
+                                            CHECK (rotation_degrees BETWEEN -180 AND 180);
+
+                                        ALTER TABLE scenes
+                                        ADD COLUMN fit_mode INTEGER NOT NULL DEFAULT 0
+                                            CHECK (fit_mode BETWEEN 0 AND 2);
+
+                                        ALTER TABLE scenes
+                                        ADD COLUMN background_color TEXT NULL;
+
+                                        ALTER TABLE scenes
+                                        ADD COLUMN frame_color TEXT NULL;
+
+                                        ALTER TABLE scenes
+                                        ADD COLUMN frame_width REAL NULL
+                                            CHECK (frame_width BETWEEN 0 AND 0.1);
+
+                                        ALTER TABLE scenes
+                                        ADD COLUMN gm_notes TEXT NOT NULL DEFAULT ''
+                                            CHECK (length(gm_notes) <= 10000);
+
+                                        PRAGMA user_version = 3;
                                         """;
 
             schemaCommand.ExecuteNonQuery();

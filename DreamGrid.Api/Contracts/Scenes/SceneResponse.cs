@@ -7,7 +7,9 @@ public sealed record SceneResponse(
     string Name,
     Guid? AssetId,
     string PresentationMode,
-    DateTimeOffset CreatedAt
+    DateTimeOffset CreatedAt,
+    SceneConfigurationResponse Configuration,
+    string GmNotes
 )
 {
     public static SceneResponse FromScene(Scene scene)
@@ -17,7 +19,11 @@ public sealed record SceneResponse(
             scene.Name,
             scene.AssetId,
             scene.PresentationMode.ToString(),
-            scene.CreatedAt
+            scene.CreatedAt,
+            SceneConfigurationResponse.FromConfiguration(
+                scene.Configuration
+            ),
+            scene.GmNotes
         );
     }
 }
