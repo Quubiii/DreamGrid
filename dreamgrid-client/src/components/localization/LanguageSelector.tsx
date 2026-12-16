@@ -1,19 +1,12 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Select } from '../ui/Controls'
 
-import {
-    changeLanguage,
-    getLanguage,
-    languageInstances,
-} from '../../i18n'
+import { changeLanguage, getLanguage, languageInstances } from '../../i18n'
 
-import {
-    isSupportedLanguage,
-} from '../../i18n/languagePreferences'
+import { isSupportedLanguage } from '../../i18n/languagePreferences'
 
-import type {
-    LanguageScope,
-} from '../../i18n/languagePreferences'
+import type { LanguageScope } from '../../i18n/languagePreferences'
 
 import styles from './LanguageSelector.module.css'
 
@@ -21,9 +14,7 @@ interface LanguageSelectorProps {
     scope: LanguageScope
 }
 
-export function LanguageSelector({
-                                     scope,
-                                 }: LanguageSelectorProps) {
+export function LanguageSelector({ scope }: LanguageSelectorProps) {
     const id = useId()
 
     const { t } = useTranslation('common')
@@ -32,30 +23,22 @@ export function LanguageSelector({
         i18n: languageInstances[scope],
     })
 
-    const currentLanguage =
-        i18n.resolvedLanguage ?? getLanguage(scope)
+    const currentLanguage = i18n.resolvedLanguage ?? getLanguage(scope)
 
     return (
         <div className={styles.field}>
             <label htmlFor={id}>
-                {scope === 'admin'
-                    ? t('language.admin')
-                    : t('language.display')}
+                {scope === 'admin' ? t('language.admin') : t('language.display')}
             </label>
 
-            <select
+            <Select
                 id={id}
-                className={styles.select}
                 value={currentLanguage}
                 onChange={event => {
-                    const value =
-                        event.currentTarget.value
+                    const value = event.currentTarget.value
 
                     if (isSupportedLanguage(value)) {
-                        void changeLanguage(
-                            scope,
-                            value,
-                        )
+                        void changeLanguage(scope, value)
                     }
                 }}
             >
@@ -66,7 +49,7 @@ export function LanguageSelector({
                 <option value="en" lang="en">
                     {t('language.english')}
                 </option>
-            </select>
+            </Select>
         </div>
     )
 }

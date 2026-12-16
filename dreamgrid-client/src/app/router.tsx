@@ -1,26 +1,16 @@
-import {
-    Link,
-    Navigate,
-    Route,
-    Routes,
-} from 'react-router'
+import { Link, Navigate, Route, Routes } from 'react-router'
 
 import { useTranslation } from 'react-i18next'
 
 import { LocaleProvider } from '../i18n/LocaleProvider'
 import { ThemeProvider } from '../themes/ThemeProvider'
 
-import { DashboardPage } from
-        '../features/dashboard/DashboardPage'
+import { DashboardPage } from '../features/dashboard/DashboardPage'
 
-import { DisplayPage } from
-        '../display/screens/DisplayPage'
+import { DisplayPage } from '../display/screens/DisplayPage'
 
 function NotFoundPage() {
-    const { t } = useTranslation([
-        'system',
-        'navigation',
-    ])
+    const { t } = useTranslation(['system', 'navigation'])
 
     return (
         <main className="foundation-page">
@@ -44,12 +34,7 @@ function NotFoundPage() {
 export function AppRouter() {
     return (
         <Routes>
-            <Route
-                path="/"
-                element={
-                    <Navigate to="/admin" replace />
-                }
-            />
+            <Route path="/" element={<Navigate to="/admin" replace />} />
 
             <Route
                 path="/admin"

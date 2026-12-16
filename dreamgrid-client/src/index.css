@@ -9,20 +9,11 @@
 :root {
     /* Font families */
 
-    --font-display:
-            'Chakra Petch',
-            system-ui,
-            sans-serif;
+    --font-display: 'Chakra Petch', system-ui, sans-serif;
 
-    --font-terminal:
-            'Kode Mono',
-            ui-monospace,
-            monospace;
+    --font-terminal: 'Kode Mono', ui-monospace, monospace;
 
-    --font-universal:
-            'Manrope',
-            system-ui,
-            sans-serif;
+    --font-universal: 'Manrope', system-ui, sans-serif;
 
     font-synthesis: none;
     text-rendering: optimizeLegibility;
@@ -83,45 +74,6 @@ select {
     font: inherit;
 }
 
-/* Temporary foundation controls */
-
-button {
-    cursor: pointer;
-
-    min-height: var(--size-control-min);
-
-    padding: var(--space-2) var(--space-4);
-
-    color: var(--color-on-primary);
-    background-color: var(--color-action-primary);
-
-    border:
-            var(--border-width) solid
-            var(--color-action-primary);
-
-    border-radius: var(--radius-control);
-
-    box-shadow: var(--shadow-accent);
-}
-
-button:disabled {
-    cursor: default;
-    opacity: 0.6;
-    box-shadow: none;
-}
-
-a {
-    color: var(--color-link);
-}
-
-:focus-visible {
-    outline:
-            var(--focus-width) solid
-            var(--color-focus);
-
-    outline-offset: var(--focus-offset);
-}
-
 /* Foundation screen backgrounds */
 
 .foundation-page,
@@ -131,31 +83,22 @@ a {
     background-color: var(--color-background);
 
     background-image:
-            linear-gradient(
-                    var(--theme-grid-color) 1px,
-                    transparent 1px
-            ),
-            linear-gradient(
-                    90deg,
-                    var(--theme-grid-color) 1px,
-                    transparent 1px
-            ),
-            radial-gradient(
-                    ellipse at 50% 0%,
-                    var(--theme-ambient-primary),
-                    transparent 65%
-            ),
-            radial-gradient(
-                    ellipse at 100% 100%,
-                    var(--theme-ambient-secondary),
-                    transparent 55%
-            );
+        linear-gradient(var(--theme-grid-color) 1px, transparent 1px),
+        linear-gradient(90deg, var(--theme-grid-color) 1px, transparent 1px),
+        radial-gradient(ellipse at 10% 0%, var(--theme-ambient-primary), transparent 65%),
+        radial-gradient(ellipse at 85% 20%, var(--theme-ambient-secondary), transparent 60%),
+        radial-gradient(ellipse at 100% 100%, var(--theme-ambient-accent), transparent 65%);
 
     background-size:
-            var(--theme-grid-size) var(--theme-grid-size),
-            var(--theme-grid-size) var(--theme-grid-size),
-            100% 100%,
-            100% 100%;
+        var(--theme-grid-size) var(--theme-grid-size),
+        var(--theme-grid-size) var(--theme-grid-size),
+        100% 100%,
+        100% 100%,
+        100% 100%;
+
+    background-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat;
+
+    background-attachment: scroll, scroll, fixed, fixed, fixed;
 }
 
 /* GM foundation screen */
@@ -167,11 +110,7 @@ a {
 
     gap: var(--space-4);
 
-    padding: clamp(
-            var(--space-4),
-            4vw,
-            var(--space-8)
-    );
+    padding: clamp(var(--space-4), 4vw, var(--space-8));
 }
 
 .foundation-page h1,
@@ -185,25 +124,8 @@ a {
     color: var(--color-text-muted);
 }
 
-.foundation-page section {
+.foundation-page > section {
     width: min(100%, 36rem);
-
-    padding: var(--space-6);
-
-    background-color: var(--color-surface);
-
-    border:
-            var(--border-width) solid
-            var(--color-border);
-
-    border-radius: var(--radius-panel);
-
-    box-shadow: var(--shadow-panel);
-}
-
-.foundation-page section h2 {
-    margin-top: 0;
-    color: var(--color-action-secondary);
 }
 
 /* Display foundation screen */

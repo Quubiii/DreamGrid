@@ -54,8 +54,7 @@
     --color-surface: var(--theme-surface);
     --color-border: var(--theme-border);
 
-    --color-control-border:
-            var(--theme-control-border);
+    --color-control-border: var(--theme-control-border);
 
     --color-text: var(--theme-text);
     --color-text-muted: var(--theme-text-muted);
@@ -98,11 +97,9 @@
     --brand-wordmark-color: var(--color-text);
     --brand-accent-color: var(--color-action-primary);
 
-    --brand-wordmark-shadow:
-            var(--theme-wordmark-shadow);
+    --brand-wordmark-shadow: var(--theme-wordmark-shadow);
 
-    --brand-separator-shadow:
-            var(--theme-separator-shadow);
+    --brand-separator-shadow: var(--theme-separator-shadow);
 }
 
 /* User motion preferences */

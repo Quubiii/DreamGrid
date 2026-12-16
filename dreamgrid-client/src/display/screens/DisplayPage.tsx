@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { BrandLogo } from
-        '../../components/branding/BrandLogo'
+import { BrandLogo } from '../../components/branding/BrandLogo'
 
 export function DisplayPage() {
     const { t } = useTranslation('system')
@@ -14,9 +13,7 @@ export function DisplayPage() {
 
             <p>WROCŁAW DREAM 2137</p>
 
-            <span>
-                {t('display.title')}
-            </span>
+            <span>{t('display.title')}</span>
         </main>
     )
 }

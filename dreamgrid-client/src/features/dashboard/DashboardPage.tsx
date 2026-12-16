@@ -2,23 +2,24 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 
+import { RefreshCw } from 'lucide-react'
+
 import { getHealth } from '../../api/healthApi'
 
-import { BrandLogo } from
-        '../../components/branding/BrandLogo'
+import { BrandLogo } from '../../components/branding/BrandLogo'
 
-import { LanguageSelector } from
-        '../../components/localization/LanguageSelector'
+import { LanguageSelector } from '../../components/localization/LanguageSelector'
 
-import { AppearanceSettings } from
-        '../settings/AppearanceSettings'
+import { Button } from '../../components/ui/Controls'
+
+import { HudPanel } from '../../components/layout/HudPanel'
+
+import { Alert, Spinner, StatusBadge } from '../../components/feedback/Feedback'
+
+import { AppearanceSettings } from '../settings/AppearanceSettings'
 
 export function DashboardPage() {
-    const { t } = useTranslation([
-        'common',
-        'system',
-        'navigation',
-    ])
+    const { t } = useTranslation(['common', 'system', 'navigation'])
 
     const health = useQuery({
         queryKey: ['health'],
@@ -38,67 +39,64 @@ export function DashboardPage() {
                 })}
             </p>
 
-            <section>
-                <h2>
-                    {t('backend.title', {
-                        ns: 'system',
-                    })}
-                </h2>
-
+            <HudPanel
+                title={t('backend.title', {
+                    ns: 'system',
+                })}
+                accent="secondary"
+            >
                 {health.isPending ? (
-                    <p>
-                        {t('backend.connecting', {
+                    <Spinner
+                        label={t('backend.connecting', {
                             ns: 'system',
                         })}
-                    </p>
+                    />
                 ) : health.isError ? (
-                    <p>
-                        {t('backend.unavailable', {
+                    <Alert
+                        tone="danger"
+                        title={t('backend.unavailable', {
                             ns: 'system',
                         })}
-                    </p>
+                    />
                 ) : (
                     <>
-                        <p>
-                            {t('backend.status', {
-                                ns: 'system',
-                            })}
-                            {': '}
-                            {health.data.status === 'Online'
-                                ? t('status.online')
-                                : t('status.unknown')}
-                        </p>
+                        <div>
+                            <StatusBadge
+                                tone={health.data.status === 'Online' ? 'success' : 'warning'}
+                            >
+                                {health.data.status === 'Online'
+                                    ? t('status.online')
+                                    : t('status.unknown')}
+                            </StatusBadge>
+                        </div>
 
-                        <p>
+                        <div>
                             {t('backend.version', {
                                 ns: 'system',
                             })}
                             {': '}
                             {health.data.version}
-                        </p>
+                        </div>
                     </>
                 )}
 
-                <button
-                    type="button"
-                    disabled={health.isFetching}
-                    onClick={() => void health.refetch()}
-                >
+                <Button disabled={health.isFetching} onClick={() => void health.refetch()}>
+                    <RefreshCw aria-hidden="true" />
+
                     {t('actions.refresh')}
-                </button>
-            </section>
+                </Button>
+            </HudPanel>
 
-            <section>
-                <h2>
-                    {t('preferences.title', {
-                        ns: 'system',
-                    })}
-                </h2>
-
+            <HudPanel
+                title={t('preferences.title', {
+                    ns: 'system',
+                })}
+                accent="primary"
+            >
                 <LanguageSelector scope="admin" />
 
                 <LanguageSelector scope="display" />
-            </section>
+            </HudPanel>
 
             <AppearanceSettings />
 

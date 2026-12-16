@@ -25,8 +25,4 @@ export const resources = {
 
 export const defaultNamespace = 'common'
 
-export const namespaces = [
-    'common',
-    'system',
-    'navigation',
-] as const
+export const namespaces = ['common', 'system', 'navigation'] as const

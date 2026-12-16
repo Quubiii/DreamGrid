@@ -9,10 +9,7 @@ export class ApiError extends Error {
     }
 }
 
-export async function apiFetch(
-    path: string,
-    options: RequestInit = {},
-): Promise<Response> {
+export async function apiFetch(path: string, options: RequestInit = {}): Promise<Response> {
     const headers = new Headers(options.headers)
 
     if (!headers.has('Accept')) {
@@ -47,10 +44,7 @@ export async function apiFetch(
     return response
 }
 
-export async function apiJson<T>(
-    path: string,
-    options: RequestInit = {},
-): Promise<T> {
+export async function apiJson<T>(path: string, options: RequestInit = {}): Promise<T> {
     const response = await apiFetch(path, options)
 
     return response.json() as Promise<T>

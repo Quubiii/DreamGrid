@@ -3,11 +3,7 @@ import type { i18n } from 'i18next'
 
 import { initReactI18next } from 'react-i18next'
 
-import {
-    defaultNamespace,
-    namespaces,
-    resources,
-} from './resources'
+import { defaultNamespace, namespaces, resources } from './resources'
 
 import {
     defaultLanguage,
@@ -18,47 +14,39 @@ import {
     supportedLanguages,
 } from './languagePreferences'
 
-import type {
-    LanguageScope,
-    SupportedLanguage,
-} from './languagePreferences'
+import type { LanguageScope, SupportedLanguage } from './languagePreferences'
 
-export const languageInstances:
-    Record<LanguageScope, i18n> = {
+export const languageInstances: Record<LanguageScope, i18n> = {
     admin: createInstance(),
     display: createInstance(),
 }
 
-async function initializeInstance(
-    scope: LanguageScope,
-): Promise<void> {
+async function initializeInstance(scope: LanguageScope): Promise<void> {
     const instance = languageInstances[scope]
 
-    await instance
-        .use(initReactI18next)
-        .init({
-            resources,
+    await instance.use(initReactI18next).init({
+        resources,
 
-            lng: readLanguagePreference(scope),
-            fallbackLng: 'en',
+        lng: readLanguagePreference(scope),
+        fallbackLng: 'en',
 
-            supportedLngs: [...supportedLanguages],
-            load: 'languageOnly',
+        supportedLngs: [...supportedLanguages],
+        load: 'languageOnly',
 
-            ns: [...namespaces],
-            defaultNS: defaultNamespace,
+        ns: [...namespaces],
+        defaultNS: defaultNamespace,
 
-            interpolation: {
-                escapeValue: false,
-            },
+        interpolation: {
+            escapeValue: false,
+        },
 
-            returnNull: false,
-            returnEmptyString: false,
+        returnNull: false,
+        returnEmptyString: false,
 
-            react: {
-                useSuspense: false,
-            },
-        })
+        react: {
+            useSuspense: false,
+        },
+    })
 
     instance.on('languageChanged', language => {
         if (isSupportedLanguage(language)) {
@@ -67,16 +55,10 @@ async function initializeInstance(
     })
 }
 
-export function getLanguage(
-    scope: LanguageScope,
-): SupportedLanguage {
-    const language =
-        languageInstances[scope].resolvedLanguage
-        ?? languageInstances[scope].language
+export function getLanguage(scope: LanguageScope): SupportedLanguage {
+    const language = languageInstances[scope].resolvedLanguage ?? languageInstances[scope].language
 
-    return isSupportedLanguage(language)
-        ? language
-        : defaultLanguage
+    return isSupportedLanguage(language) ? language : defaultLanguage
 }
 
 export async function changeLanguage(
@@ -91,21 +73,15 @@ export async function changeLanguage(
         return
     }
 
-    await languageInstances[scope]
-        .changeLanguage(language)
+    await languageInstances[scope].changeLanguage(language)
 }
 
-function synchronizeStoredLanguages(
-    event: StorageEvent,
-): void {
+function synchronizeStoredLanguages(event: StorageEvent): void {
     if (event.storageArea !== window.localStorage) {
         return
     }
 
-    const scopes: LanguageScope[] = [
-        'admin',
-        'display',
-    ]
+    const scopes: LanguageScope[] = ['admin', 'display']
 
     for (const scope of scopes) {
         const key = languageStorageKeys[scope]
@@ -114,8 +90,7 @@ function synchronizeStoredLanguages(
             continue
         }
 
-        const language =
-            readLanguagePreference(scope)
+        const language = readLanguagePreference(scope)
 
         void changeLanguage(scope, language)
     }
@@ -128,10 +103,7 @@ export function initializeLocalization(): Promise<void> {
         initializeInstance('admin'),
         initializeInstance('display'),
     ]).then(() => {
-        window.addEventListener(
-            'storage',
-            synchronizeStoredLanguages,
-        )
+        window.addEventListener('storage', synchronizeStoredLanguages)
     })
 
     return initialization

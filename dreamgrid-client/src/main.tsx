@@ -13,12 +13,10 @@ import './index.css'
 
 async function bootstrap(): Promise<void> {
     initializeAppearanceSync()
-    
+
     await initializeLocalization()
 
-    createRoot(
-        document.getElementById('root')!,
-    ).render(
+    createRoot(document.getElementById('root')!).render(
         <StrictMode>
             <QueryClientProvider client={queryClient}>
                 <BrowserRouter>
@@ -30,16 +28,12 @@ async function bootstrap(): Promise<void> {
 }
 
 void bootstrap().catch(error => {
-    console.error(
-        'Application initialization failed.',
-        error,
-    )
+    console.error('Application initialization failed.', error)
 
     const root = document.getElementById('root')
 
     if (root) {
         root.textContent =
-            'Nie udało się uruchomić aplikacji. / ' +
-            'Application initialization failed.'
+            'Nie udało się uruchomić aplikacji. / ' + 'Application initialization failed.'
     }
 })

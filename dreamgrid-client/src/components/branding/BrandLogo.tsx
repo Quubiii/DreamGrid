@@ -4,12 +4,8 @@ interface BrandLogoProps {
     size?: 'default' | 'large'
 }
 
-export function BrandLogo({
-                              size = 'default',
-                          }: BrandLogoProps) {
-    const className = size === 'large'
-        ? `${styles.logo} ${styles.large}`
-        : styles.logo
+export function BrandLogo({ size = 'default' }: BrandLogoProps) {
+    const className = size === 'large' ? `${styles.logo} ${styles.large}` : styles.logo
 
     return (
         <span className={className}>

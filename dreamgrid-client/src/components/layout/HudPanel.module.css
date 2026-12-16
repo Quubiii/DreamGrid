@@ -1,0 +1,124 @@
+.panel {
+    --frame-radius: var(--radius-panel);
+
+    --frame-fill: linear-gradient(
+        145deg,
+        color-mix(in srgb, var(--frame-color) 12%, var(--color-surface)),
+        var(--color-surface) 45%,
+        color-mix(in srgb, var(--color-action-primary) 5%, var(--color-surface))
+    );
+
+    --frame-glow: calc(65% * var(--effect-neon-intensity));
+
+    width: 100%;
+    min-width: 0;
+
+    padding: var(--space-5);
+}
+
+.primary {
+    --frame-color: var(--color-action-primary);
+}
+
+.secondary {
+    --frame-color: var(--color-action-secondary);
+}
+
+.neutral {
+    --frame-color: var(--color-border);
+    --frame-glow: 0%;
+}
+
+.header {
+    position: relative;
+
+    display: flex;
+
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+
+    gap: var(--space-3);
+
+    padding-bottom: var(--space-3);
+    margin-bottom: var(--space-4);
+
+    border-bottom: 1px solid color-mix(in srgb, var(--frame-color) 45%, transparent);
+}
+
+.header::before {
+    content: '';
+
+    position: absolute;
+    top: calc(-1 * var(--space-5));
+    left: var(--space-2);
+
+    width: 3rem;
+    height: 2px;
+
+    background: var(--frame-color);
+
+    box-shadow: var(--shadow-accent);
+}
+
+.heading {
+    min-width: 0;
+}
+
+.title {
+    margin: 0;
+
+    color: var(--color-action-secondary);
+
+    font-family: var(--font-heading);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+
+    overflow-wrap: anywhere;
+}
+
+.subtitle {
+    margin: var(--space-1) 0 0;
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+}
+
+.actions {
+    display: flex;
+
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: var(--space-2);
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: var(--space-4);
+}
+
+[data-theme='cloud'] .panel {
+    --frame-color: var(--color-border);
+    --frame-fill: var(--color-surface);
+
+    box-shadow: var(--shadow-panel);
+}
+
+[data-theme='cloud'] .header::before {
+    display: none;
+}
+
+[data-theme='cloud'] .title {
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--color-text);
+}
