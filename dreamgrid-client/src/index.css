@@ -5,6 +5,7 @@
 @import './themes/neutral/cloud.css';
 
 @import './styles/tokens.css';
+@import './styles/motion.css';
 
 :root {
     /* Font families */

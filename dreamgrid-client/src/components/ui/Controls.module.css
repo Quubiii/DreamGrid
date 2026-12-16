@@ -59,10 +59,6 @@
     --frame-glow: calc(90% * var(--effect-neon-intensity));
 }
 
-.button:active:not(:disabled) {
-    transform: translateY(1px);
-}
-
 .button:disabled {
     cursor: not-allowed;
     opacity: 0.5;
@@ -517,5 +513,60 @@
 
     .checkboxIndicator {
         display: none;
+    }
+}
+
+/* CLOUD pressed state */
+
+[data-theme='cloud'] .button:active:not(:disabled) {
+    --frame-fill: color-mix(in srgb, var(--color-surface) 94%, var(--color-action-primary));
+}
+
+[data-theme='cloud'] .primary:active:not(:disabled) {
+    --frame-fill: color-mix(in srgb, var(--color-action-primary) 85%, black);
+}
+
+/* Switch thumb positioning */
+
+.switchField .checkbox:checked + .checkboxIndicator::after {
+    left: calc(100% - 1.3125rem);
+    right: auto;
+}
+
+/* Interactive motion */
+
+@media (prefers-reduced-motion: no-preference) {
+    :root[data-motion='on'] .button {
+        transition:
+            transform var(--duration-fast) var(--ease-enter),
+            color var(--duration-fast) var(--ease-standard);
+    }
+
+    :root[data-motion='on']:not([data-theme='cloud']) .button:active:not(:disabled) {
+        transform: translateY(1px);
+    }
+
+    :root[data-motion='on'] .input,
+    :root[data-motion='on'] .select {
+        transition:
+            border-color var(--duration-fast) var(--ease-standard),
+            background-color var(--duration-fast) var(--ease-standard);
+    }
+
+    :root[data-motion='on'] .checkboxIndicator {
+        transition:
+            background-color var(--duration-fast) var(--ease-standard),
+            border-color var(--duration-fast) var(--ease-standard),
+            box-shadow var(--duration-normal) var(--ease-standard);
+    }
+
+    :root[data-motion='on'] .checkboxIndicator::after {
+        transition: opacity var(--duration-fast) var(--ease-standard);
+    }
+
+    :root[data-motion='on'] .switchField .checkboxIndicator::after {
+        transition:
+            left var(--duration-normal) var(--ease-enter),
+            background-color var(--duration-fast) var(--ease-standard);
     }
 }

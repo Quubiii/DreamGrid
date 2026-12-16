@@ -14,7 +14,7 @@ import { Button } from '../../components/ui/Controls'
 
 import { HudPanel } from '../../components/layout/HudPanel'
 
-import { Alert, Spinner, StatusBadge } from '../../components/feedback/Feedback'
+import { StatusBadge } from '../../components/feedback/Feedback'
 
 import { AppearanceSettings } from '../settings/AppearanceSettings'
 
@@ -46,34 +46,19 @@ export function DashboardPage() {
                 accent="secondary"
             >
                 {health.isPending ? (
-                    <Spinner
-                        label={t('backend.connecting', {
-                            ns: 'system',
-                        })}
-                    />
+                    <StatusBadge tone="info">{t('status.connecting')}</StatusBadge>
                 ) : health.isError ? (
-                    <Alert
-                        tone="danger"
-                        title={t('backend.unavailable', {
-                            ns: 'system',
-                        })}
-                    />
+                    <StatusBadge tone="danger">{t('status.offline')}</StatusBadge>
                 ) : (
                     <>
-                        <div>
-                            <StatusBadge
-                                tone={health.data.status === 'Online' ? 'success' : 'warning'}
-                            >
-                                {health.data.status === 'Online'
-                                    ? t('status.online')
-                                    : t('status.unknown')}
-                            </StatusBadge>
-                        </div>
+                        <StatusBadge tone={health.data.status === 'Online' ? 'success' : 'warning'}>
+                            {health.data.status === 'Online'
+                                ? t('status.online')
+                                : t('status.unknown')}
+                        </StatusBadge>
 
                         <div>
-                            {t('backend.version', {
-                                ns: 'system',
-                            })}
+                            {t('backend.version', { ns: 'system' })}
                             {': '}
                             {health.data.version}
                         </div>

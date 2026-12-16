@@ -14,6 +14,8 @@ interface HudPanelProps {
 
     accent?: 'primary' | 'secondary' | 'neutral'
 
+    animateIn?: boolean
+
     className?: string
 }
 
@@ -23,6 +25,7 @@ export function HudPanel({
     actions,
     children,
     accent = 'secondary',
+    animateIn = true,
     className = '',
 }: HudPanelProps) {
     const titleId = useId()
@@ -30,11 +33,13 @@ export function HudPanel({
     return (
         <section
             aria-labelledby={titleId}
+            data-motion-effect={animateIn ? 'reveal' : undefined}
             className={[frame.frame, styles.panel, styles[accent], className]
                 .filter(Boolean)
                 .join(' ')}
         >
             <span className={frame.decoration} aria-hidden="true" />
+
             <header className={styles.header}>
                 <div className={styles.heading}>
                     <h2 id={titleId} className={styles.title}>

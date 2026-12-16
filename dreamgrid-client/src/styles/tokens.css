@@ -40,8 +40,13 @@
     --duration-fast: 120ms;
     --duration-normal: 200ms;
     --duration-slow: 320ms;
+    --duration-glitch: 900ms;
+    --duration-pulse: 420ms;
+    --duration-reveal: 600ms;
 
     --ease-standard: ease-in-out;
+    --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-exit: cubic-bezier(0.4, 0, 1, 1);
 }
 
 /* Theme-dependent semantic tokens */
@@ -108,6 +113,9 @@
     --duration-fast: 0ms;
     --duration-normal: 0ms;
     --duration-slow: 0ms;
+    --duration-glitch: 0ms;
+    --duration-pulse: 0ms;
+    --duration-reveal: 0ms;
 }
 
 /* Operating system accessibility preferences */
@@ -117,5 +125,8 @@
         --duration-fast: 0ms;
         --duration-normal: 0ms;
         --duration-slow: 0ms;
+        --duration-glitch: 0ms;
+        --duration-pulse: 0ms;
+        --duration-reveal: 0ms;
     }
 }

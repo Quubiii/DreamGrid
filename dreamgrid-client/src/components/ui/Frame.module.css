@@ -75,3 +75,15 @@
 .frame:disabled .decoration {
     filter: none;
 }
+
+/* Interactive frame transitions */
+
+@media (prefers-reduced-motion: no-preference) {
+    :root[data-motion='on'] button.frame .decoration {
+        transition: filter var(--duration-normal) var(--ease-standard);
+    }
+
+    :root[data-motion='on'] button.frame .decoration::after {
+        transition: background-color var(--duration-fast) var(--ease-standard);
+    }
+}

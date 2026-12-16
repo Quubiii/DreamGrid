@@ -25,4 +25,6 @@
     color: var(--brand-accent-color);
 
     text-shadow: var(--brand-separator-shadow);
+
+    display: inline-block;
 }

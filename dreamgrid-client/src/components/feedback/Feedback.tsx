@@ -19,11 +19,9 @@ interface StatusBadgeProps {
 }
 
 export function StatusBadge({ tone, children }: StatusBadgeProps) {
-    const Icon = feedbackIcons[tone]
-
     return (
         <span className={[styles.badge, styles[tone]].join(' ')}>
-            <Icon size={14} aria-hidden="true" />
+            <span className={styles.statusDot} aria-hidden="true" />
 
             {children}
         </span>

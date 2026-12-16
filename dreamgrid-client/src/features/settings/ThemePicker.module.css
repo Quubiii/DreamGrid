@@ -206,3 +206,17 @@
         forced-color-adjust: none;
     }
 }
+
+/* Theme selection motion */
+
+@media (prefers-reduced-motion: no-preference) {
+    :root[data-motion='on'] .tile {
+        transition:
+            border-color var(--duration-fast) var(--ease-standard),
+            box-shadow var(--duration-normal) var(--ease-standard);
+    }
+
+    :root[data-motion='on'] .selectedMark {
+        transition: opacity var(--duration-fast) var(--ease-standard);
+    }
+}

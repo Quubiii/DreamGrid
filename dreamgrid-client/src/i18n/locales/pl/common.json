@@ -20,6 +20,7 @@
   "status": {
     "online": "Online",
     "offline": "Offline",
+    "connecting": "Łączenie",
     "ready": "Gotowy",
     "loading": "Ładowanie...",
     "unknown": "Nieznany"
