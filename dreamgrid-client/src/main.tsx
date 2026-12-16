@@ -5,12 +5,15 @@ import { QueryClientProvider } from '@tanstack/react-query'
 
 import { queryClient } from './app/queryClient'
 import { initializeLocalization } from './i18n'
+import { initializeAppearanceSync } from './stores/appearanceStore'
 
 import App from './App'
 
 import './index.css'
 
 async function bootstrap(): Promise<void> {
+    initializeAppearanceSync()
+    
     await initializeLocalization()
 
     createRoot(

@@ -8,6 +8,7 @@ import {
 import { useTranslation } from 'react-i18next'
 
 import { LocaleProvider } from '../i18n/LocaleProvider'
+import { ThemeProvider } from '../themes/ThemeProvider'
 
 import { DashboardPage } from
         '../features/dashboard/DashboardPage'
@@ -53,27 +54,33 @@ export function AppRouter() {
             <Route
                 path="/admin"
                 element={
-                    <LocaleProvider scope="admin">
-                        <DashboardPage />
-                    </LocaleProvider>
+                    <ThemeProvider scope="admin">
+                        <LocaleProvider scope="admin">
+                            <DashboardPage />
+                        </LocaleProvider>
+                    </ThemeProvider>
                 }
             />
 
             <Route
                 path="/display"
                 element={
-                    <LocaleProvider scope="display">
-                        <DisplayPage />
-                    </LocaleProvider>
+                    <ThemeProvider scope="display">
+                        <LocaleProvider scope="display">
+                            <DisplayPage />
+                        </LocaleProvider>
+                    </ThemeProvider>
                 }
             />
 
             <Route
                 path="*"
                 element={
-                    <LocaleProvider scope="admin">
-                        <NotFoundPage />
-                    </LocaleProvider>
+                    <ThemeProvider scope="admin">
+                        <LocaleProvider scope="admin">
+                            <NotFoundPage />
+                        </LocaleProvider>
+                    </ThemeProvider>
                 }
             />
         </Routes>

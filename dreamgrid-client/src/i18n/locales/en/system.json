@@ -18,5 +18,21 @@
   },
   "preferences": {
     "title": "Language preferences"
+  },
+  "appearance": {
+    "title": "Appearance and visual effects",
+    "admin": "Game Master Panel",
+    "display": "Tabletop display",
+    "theme": "Theme",
+    "neonIntensity": "Neon intensity",
+    "animations": "Decorative animations",
+    "reset": "Restore defaults",
+    "resetAll": "Restore default appearance for both screens",
+    "cloudNotice": "The CLOUD theme does not use neon glow.",
+    "themeDescription": {
+      "overdrive": "Magenta and cyan. Neon cyberpunk.",
+      "blackout": "Neon yellow and cyan. Technology-inspired cyberpunk.",
+      "cloud": "A light, calm interface for any RPG system."
+    }
   }
 }

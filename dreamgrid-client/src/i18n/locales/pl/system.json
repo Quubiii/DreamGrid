@@ -18,5 +18,21 @@
   },
   "preferences": {
     "title": "Ustawienia języka"
+  },
+  "appearance": {
+    "title": "Wygląd i efekty wizualne",
+    "admin": "Panel mistrza gry",
+    "display": "Wyświetlacz stołowy",
+    "theme": "Motyw",
+    "neonIntensity": "Intensywność neonów",
+    "animations": "Animacje dekoracyjne",
+    "reset": "Przywróć ustawienia domyślne",
+    "resetAll": "Przywróć domyślny wygląd obu ekranów",
+    "cloudNotice": "Motyw CLOUD nie wykorzystuje neonowych poświat.",
+    "themeDescription": {
+      "overdrive": "Magenta i cyjan. Neonowy cyberpunk.",
+      "blackout": "Żółty neon i cyjan. Technologiczny cyberpunk.",
+      "cloud": "Jasny, spokojny interfejs do dowolnego systemu RPG."
+    }
   }
 }

@@ -10,6 +10,9 @@ import { BrandLogo } from
 import { LanguageSelector } from
         '../../components/localization/LanguageSelector'
 
+import { AppearanceSettings } from
+        '../settings/AppearanceSettings'
+
 export function DashboardPage() {
     const { t } = useTranslation([
         'common',
@@ -96,6 +99,8 @@ export function DashboardPage() {
 
                 <LanguageSelector scope="display" />
             </section>
+
+            <AppearanceSettings />
 
             <Link to="/display">
                 {t('openDisplay', {
