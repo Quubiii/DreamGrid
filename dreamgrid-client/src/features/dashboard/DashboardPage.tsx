@@ -45,24 +45,26 @@ export function DashboardPage() {
                 })}
                 accent="secondary"
             >
-                {health.isPending ? (
-                    <StatusBadge tone="info">{t('status.connecting')}</StatusBadge>
-                ) : health.isError ? (
-                    <StatusBadge tone="danger">{t('status.offline')}</StatusBadge>
-                ) : (
-                    <>
+                <div role="status" aria-live="polite" aria-atomic="true">
+                    {health.isPending ? (
+                        <StatusBadge tone="info">{t('status.connecting')}</StatusBadge>
+                    ) : health.isError ? (
+                        <StatusBadge tone="danger">{t('status.offline')}</StatusBadge>
+                    ) : (
                         <StatusBadge tone={health.data.status === 'Online' ? 'success' : 'warning'}>
                             {health.data.status === 'Online'
                                 ? t('status.online')
                                 : t('status.unknown')}
                         </StatusBadge>
+                    )}
+                </div>
 
-                        <div>
-                            {t('backend.version', { ns: 'system' })}
-                            {': '}
-                            {health.data.version}
-                        </div>
-                    </>
+                {health.isSuccess && (
+                    <div>
+                        {t('backend.version', { ns: 'system' })}
+                        {': '}
+                        {health.data.version}
+                    </div>
                 )}
 
                 <Button disabled={health.isFetching} onClick={() => void health.refetch()}>

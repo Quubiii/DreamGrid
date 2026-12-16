@@ -10,7 +10,7 @@
     line-height: 1.15;
     letter-spacing: -0.035em;
 
-    white-space: nowrap;
+    overflow-wrap: anywhere;
 
     color: var(--brand-wordmark-color);
 

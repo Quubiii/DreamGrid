@@ -570,3 +570,29 @@
             background-color var(--duration-fast) var(--ease-standard);
     }
 }
+
+@media (forced-colors: active) {
+    .slider::-webkit-slider-runnable-track {
+        background: Canvas;
+        border: 1px solid CanvasText;
+    }
+
+    .slider::-moz-range-track {
+        background: Canvas;
+        border: 1px solid CanvasText;
+    }
+
+    .slider::-webkit-slider-thumb {
+        background: Highlight;
+        border: 1px solid CanvasText;
+
+        box-shadow: none;
+    }
+
+    .slider::-moz-range-thumb {
+        background: Highlight;
+        border: 1px solid CanvasText;
+
+        box-shadow: none;
+    }
+}

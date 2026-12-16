@@ -130,3 +130,12 @@
         --duration-reveal: 0ms;
     }
 }
+
+/* Disable decorative glow at zero intensity */
+
+:root[data-neon='off']:not([data-theme='cloud']) {
+    --shadow-accent: none;
+    --shadow-panel: none;
+    --brand-wordmark-shadow: 0 0 transparent;
+    --brand-separator-shadow: none;
+}

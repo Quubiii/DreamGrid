@@ -59,12 +59,12 @@
 
     background-color: var(--color-background);
 
-    border: 2px solid var(--color-border);
+    border: 2px solid var(--color-control-border);
     border-radius: var(--radius-control);
 }
 
 .option:hover .tile {
-    border-color: var(--color-control-border);
+    border-color: var(--color-action-secondary);
 }
 
 .radio:checked + .tile {

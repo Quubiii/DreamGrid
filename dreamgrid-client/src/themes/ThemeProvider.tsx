@@ -13,14 +13,12 @@ interface ThemeProviderProps {
 export function ThemeProvider({ scope, children }: ThemeProviderProps) {
     const preferences = useAppearanceStore(state => state[scope])
 
+    const { theme, neonIntensity, animationsEnabled } = preferences
+
     useLayoutEffect(() => {
         const root = document.documentElement
 
-        root.dataset.theme = preferences.theme
-
-        root.dataset.motion = preferences.animationsEnabled ? 'on' : 'off'
-
-        root.style.setProperty('--effect-neon-intensity', String(preferences.neonIntensity / 100))
+        root.dataset.theme = theme
 
         const backgroundColor = getComputedStyle(root).getPropertyValue('--color-background').trim()
 
@@ -29,7 +27,19 @@ export function ThemeProvider({ scope, children }: ThemeProviderProps) {
         if (themeColor && backgroundColor) {
             themeColor.setAttribute('content', backgroundColor)
         }
-    }, [scope, preferences.theme, preferences.neonIntensity, preferences.animationsEnabled])
+    }, [theme])
+
+    useLayoutEffect(() => {
+        const root = document.documentElement
+
+        root.style.setProperty('--effect-neon-intensity', String(neonIntensity / 100))
+
+        root.dataset.neon = neonIntensity > 0 ? 'on' : 'off'
+    }, [neonIntensity])
+
+    useLayoutEffect(() => {
+        document.documentElement.dataset.motion = animationsEnabled ? 'on' : 'off'
+    }, [animationsEnabled])
 
     return <>{children}</>
 }
