@@ -1,14 +1,7 @@
 export type PresentationMode =
-    | 'Battlemap'
-    | 'WorldMap'
-    | 'SceneIllustration'
-    | 'Handout'
-    | 'Ambient'
+    'Battlemap' | 'WorldMap' | 'SceneIllustration' | 'Handout' | 'Ambient'
 
-export type ContentFitMode =
-    | 'Contain'
-    | 'Cover'
-    | 'Stretch'
+export type ContentFitMode = 'Contain' | 'Cover' | 'Stretch'
 
 export interface ContentTransform {
     offsetX: number

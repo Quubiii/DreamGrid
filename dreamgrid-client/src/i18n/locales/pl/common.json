@@ -1,0 +1,31 @@
+{
+  "language": {
+    "label": "Język",
+    "admin": "Język panelu GM",
+    "display": "Język wyświetlacza",
+    "polish": "Polski",
+    "english": "English"
+  },
+  "actions": {
+    "refresh": "Odśwież status",
+    "save": "Zapisz",
+    "cancel": "Anuluj",
+    "close": "Zamknij",
+    "retry": "Spróbuj ponownie",
+    "confirm": "Potwierdź",
+    "delete": "Usuń",
+    "edit": "Edytuj",
+    "preview": "Podgląd"
+  },
+  "status": {
+    "online": "Online",
+    "offline": "Offline",
+    "connecting": "Łączenie",
+    "ready": "Gotowy",
+    "loading": "Ładowanie...",
+    "unknown": "Nieznany"
+  },
+  "errors": {
+    "unexpected": "Wystąpił nieoczekiwany błąd."
+  }
+}

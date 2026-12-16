@@ -1,0 +1,141 @@
+:root {
+    /* Spacing */
+
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+
+    /* Typography */
+
+    --font-size-sm: 0.875rem;
+    --font-size-md: 1rem;
+    --font-size-lg: 1.25rem;
+    --font-size-xl: 1.5rem;
+
+    --font-weight-normal: 400;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+
+    --line-height-body: 1.5;
+    --line-height-heading: 1.2;
+
+    /* Control dimensions */
+
+    --size-control-min: 2.75rem;
+    --border-width: 1px;
+
+    --focus-width: 2px;
+    --focus-offset: 4px;
+
+    /* Visual preferences */
+
+    --effect-neon-intensity: 1;
+
+    /* Motion */
+
+    --duration-fast: 120ms;
+    --duration-normal: 200ms;
+    --duration-slow: 320ms;
+    --duration-glitch: 900ms;
+    --duration-pulse: 420ms;
+    --duration-reveal: 600ms;
+
+    --ease-standard: ease-in-out;
+    --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* Theme-dependent semantic tokens */
+
+:root,
+[data-theme] {
+    /* Colors */
+
+    --color-background: var(--theme-background);
+    --color-surface: var(--theme-surface);
+    --color-border: var(--theme-border);
+
+    --color-control-border: var(--theme-control-border);
+
+    --color-text: var(--theme-text);
+    --color-text-muted: var(--theme-text-muted);
+
+    --color-action-primary: var(--theme-primary);
+    --color-action-secondary: var(--theme-secondary);
+    --color-accent: var(--theme-tertiary);
+
+    --color-on-primary: var(--theme-on-primary);
+    --color-link: var(--theme-link);
+    --color-focus: var(--theme-focus);
+
+    /* Operational status */
+
+    --color-success: var(--theme-success);
+    --color-warning: var(--theme-warning);
+    --color-danger: var(--theme-danger);
+    --color-info: var(--theme-info);
+
+    /* Typography */
+
+    --font-body: var(--theme-font-body);
+    --font-heading: var(--theme-font-heading);
+
+    /* Geometry */
+
+    --radius-control: var(--theme-radius);
+    --radius-panel: var(--theme-radius);
+
+    --shape-cut-size: var(--theme-hud-cut);
+
+    /* Effects */
+
+    --shadow-accent: var(--theme-glow);
+    --shadow-panel: var(--theme-panel-shadow);
+
+    /* Brand identity */
+
+    --brand-font-family: var(--font-heading);
+    --brand-wordmark-color: var(--color-text);
+    --brand-accent-color: var(--color-action-primary);
+
+    --brand-wordmark-shadow: var(--theme-wordmark-shadow);
+
+    --brand-separator-shadow: var(--theme-separator-shadow);
+}
+
+/* User motion preferences */
+
+[data-motion='off'] {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+    --duration-slow: 0ms;
+    --duration-glitch: 0ms;
+    --duration-pulse: 0ms;
+    --duration-reveal: 0ms;
+}
+
+/* Operating system accessibility preferences */
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --duration-fast: 0ms;
+        --duration-normal: 0ms;
+        --duration-slow: 0ms;
+        --duration-glitch: 0ms;
+        --duration-pulse: 0ms;
+        --duration-reveal: 0ms;
+    }
+}
+
+/* Disable decorative glow at zero intensity */
+
+:root[data-neon='off']:not([data-theme='cloud']) {
+    --shadow-accent: none;
+    --shadow-panel: none;
+    --brand-wordmark-shadow: 0 0 transparent;
+    --brand-separator-shadow: none;
+}

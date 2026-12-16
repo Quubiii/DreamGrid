@@ -1,14 +1,6 @@
-export type AssetCategory =
-    | 'Battlemap'
-    | 'WorldMap'
-    | 'Illustration'
-    | 'Handout'
-    | 'Background'
+export type AssetCategory = 'Battlemap' | 'WorldMap' | 'Illustration' | 'Handout' | 'Background'
 
-export type AssetSort =
-    | 'createdAt'
-    | 'name'
-    | 'size'
+export type AssetSort = 'createdAt' | 'name' | 'size'
 
 export type SortDirection = 'asc' | 'desc'
 

@@ -1,9 +1,26 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
+import { useTranslation } from 'react-i18next'
+
+import { RefreshCw } from 'lucide-react'
+
 import { getHealth } from '../../api/healthApi'
+
 import { BrandLogo } from '../../components/branding/BrandLogo'
 
+import { LanguageSelector } from '../../components/localization/LanguageSelector'
+
+import { Button } from '../../components/ui/Controls'
+
+import { HudPanel } from '../../components/layout/HudPanel'
+
+import { StatusBadge } from '../../components/feedback/Feedback'
+
+import { AppearanceSettings } from '../settings/AppearanceSettings'
+
 export function DashboardPage() {
+    const { t } = useTranslation(['common', 'system', 'navigation'])
+
     const health = useQuery({
         queryKey: ['health'],
         queryFn: ({ signal }) => getHealth(signal),
@@ -16,33 +33,64 @@ export function DashboardPage() {
                 <BrandLogo />
             </h1>
 
-            <p>Game Master Panel</p>
+            <p>
+                {t('dashboard.title', {
+                    ns: 'system',
+                })}
+            </p>
 
-            <section>
-                <h2>Backend status</h2>
+            <HudPanel
+                title={t('backend.title', {
+                    ns: 'system',
+                })}
+                accent="secondary"
+            >
+                <div role="status" aria-live="polite" aria-atomic="true">
+                    {health.isPending ? (
+                        <StatusBadge tone="info">{t('status.connecting')}</StatusBadge>
+                    ) : health.isError ? (
+                        <StatusBadge tone="danger">{t('status.offline')}</StatusBadge>
+                    ) : (
+                        <StatusBadge tone={health.data.status === 'Online' ? 'success' : 'warning'}>
+                            {health.data.status === 'Online'
+                                ? t('status.online')
+                                : t('status.unknown')}
+                        </StatusBadge>
+                    )}
+                </div>
 
-                {health.isPending ? (
-                    <p>Connecting...</p>
-                ) : health.isError ? (
-                    <p>Backend unavailable</p>
-                ) : (
-                    <>
-                        <p>Status: {health.data.status}</p>
-                        <p>Version: {health.data.version}</p>
-                    </>
+                {health.isSuccess && (
+                    <div>
+                        {t('backend.version', { ns: 'system' })}
+                        {': '}
+                        {health.data.version}
+                    </div>
                 )}
 
-                <button
-                    type="button"
-                    disabled={health.isFetching}
-                    onClick={() => void health.refetch()}
-                >
-                    Refresh status
-                </button>
-            </section>
+                <Button disabled={health.isFetching} onClick={() => void health.refetch()}>
+                    <RefreshCw aria-hidden="true" />
+
+                    {t('actions.refresh')}
+                </Button>
+            </HudPanel>
+
+            <HudPanel
+                title={t('preferences.title', {
+                    ns: 'system',
+                })}
+                accent="primary"
+            >
+                <LanguageSelector scope="admin" />
+
+                <LanguageSelector scope="display" />
+            </HudPanel>
+
+            <AppearanceSettings />
 
             <Link to="/display">
-                Open tabletop display
+                {t('openDisplay', {
+                    ns: 'navigation',
+                })}
             </Link>
         </main>
     )

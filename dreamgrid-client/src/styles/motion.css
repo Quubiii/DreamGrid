@@ -1,0 +1,139 @@
+/* Digital reveal */
+
+@keyframes dg-digital-reveal {
+    0% {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    40% {
+        opacity: 0.65;
+    }
+
+    75% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Neutral fade */
+
+@keyframes dg-fade-in {
+    from {
+        opacity: 0.85;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Chromatic branding effect */
+
+@keyframes dg-chromatic-glitch {
+    0%,
+    100% {
+        transform: translateX(0) skewX(0);
+
+        text-shadow: var(--brand-wordmark-shadow);
+    }
+
+    15% {
+        transform: translateX(-2px) skewX(-1deg);
+
+        text-shadow:
+            3px 0 var(--color-action-primary),
+            -3px 0 var(--color-action-secondary),
+            var(--brand-wordmark-shadow);
+    }
+
+    35% {
+        transform: translateX(3px) skewX(2deg);
+
+        text-shadow:
+            -4px 1px var(--color-action-primary),
+            4px -1px var(--color-action-secondary),
+            var(--brand-wordmark-shadow);
+    }
+
+    55% {
+        transform: translateX(-2px) skewX(-1deg);
+
+        text-shadow:
+            3px -1px var(--color-action-primary),
+            -3px 1px var(--color-action-secondary),
+            var(--brand-wordmark-shadow);
+    }
+
+    75% {
+        transform: translateX(1px) skewX(0);
+
+        text-shadow:
+            -2px 0 var(--color-action-primary),
+            2px 0 var(--color-action-secondary),
+            var(--brand-wordmark-shadow);
+    }
+
+    90% {
+        transform: translateX(0) skewX(0);
+
+        text-shadow: var(--brand-wordmark-shadow);
+    }
+}
+
+/* Decorative transmission pulse */
+
+@keyframes dg-transmission-pulse {
+    from {
+        opacity: 0.35;
+        transform: scaleX(0.15);
+    }
+
+    to {
+        opacity: 1;
+        transform: scaleX(1);
+    }
+}
+
+/* Opt-in motion effects */
+
+@media (prefers-reduced-motion: no-preference) {
+    :root[data-motion='on'] [data-motion-effect='reveal'] {
+        animation: dg-digital-reveal var(--duration-reveal) var(--ease-enter)
+            var(--reveal-delay, 0ms) backwards;
+    }
+
+    :root[data-motion='on'][data-theme='cloud'] [data-motion-effect='reveal'] {
+        animation: dg-fade-in var(--duration-slow) var(--ease-standard);
+    }
+
+    :root[data-motion='on']:not([data-theme='cloud']) [data-motion-effect='chromatic'] {
+        animation: dg-chromatic-glitch var(--duration-glitch) steps(2, end);
+    }
+
+    :root[data-motion='on']:not([data-theme='cloud']) [data-motion-effect='transmission'] {
+        transform-origin: left center;
+
+        animation: dg-transmission-pulse var(--duration-pulse) var(--ease-enter);
+    }
+
+    /* Staggered dashboard reveal */
+
+    .foundation-page > section[data-motion-effect='reveal']:nth-of-type(2) {
+        --reveal-delay: var(--duration-fast);
+    }
+
+    .foundation-page > section[data-motion-effect='reveal']:nth-of-type(3) {
+        --reveal-delay: calc(var(--duration-fast) * 2);
+    }
+
+    /* Keep focused controls immediately visible */
+
+    :root[data-motion='on'] [data-motion-effect='reveal']:focus-within {
+        animation: none;
+    }
+}

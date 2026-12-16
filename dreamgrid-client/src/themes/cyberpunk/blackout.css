@@ -18,6 +18,15 @@
     --theme-link: #00e5ff;
     --theme-focus: #00e5ff;
 
+    --theme-control-border: #7a873d;
+
+    /* Operational status */
+
+    --theme-success: #55f0a3;
+    --theme-warning: #ffd166;
+    --theme-danger: #ff728c;
+    --theme-info: #71d9ff;
+
     /* Typography */
 
     --theme-font-body: var(--font-terminal);
@@ -26,29 +35,30 @@
     /* Geometry */
 
     --theme-radius: 0px;
+    --theme-hud-cut: 10px;
 
     /* Ambient lighting */
 
-    --theme-ambient-primary: rgb(244 255 0 / 12%);
-    --theme-ambient-secondary: rgb(0 229 255 / 7%);
+    --theme-ambient-primary: rgb(244 255 0 / 24%);
+    --theme-ambient-secondary: rgb(0 229 255 / 18%);
+    --theme-ambient-accent: rgb(244 255 0 / 10%);
 
-    --theme-grid-color: rgb(0 229 255 / 5%);
+    --theme-grid-color: rgb(0 229 255 / 8%);
     --theme-grid-size: 32px;
 
     /* Neon effects */
 
     --theme-glow:
-            0 0 8px rgb(244 255 0 / 45%),
-            0 0 24px rgb(244 255 0 / 20%);
+        0 0 8px rgb(244 255 0 / calc(45% * var(--effect-neon-intensity))),
+        0 0 24px rgb(244 255 0 / calc(20% * var(--effect-neon-intensity)));
 
     --theme-panel-shadow:
-            0 0 16px rgb(0 229 255 / 10%),
-            inset 0 0 20px rgb(244 255 0 / 4%);
+        0 0 16px rgb(0 229 255 / calc(10% * var(--effect-neon-intensity))),
+        inset 0 0 20px rgb(244 255 0 / calc(4% * var(--effect-neon-intensity)));
 
-    --theme-wordmark-shadow:
-            0 0 12px rgb(244 255 0 / 45%);
+    --theme-wordmark-shadow: 0 0 12px rgb(244 255 0 / calc(45% * var(--effect-neon-intensity)));
 
     --theme-separator-shadow:
-            0 0 6px rgb(244 255 0 / 90%),
-            0 0 18px rgb(244 255 0 / 60%);
+        0 0 6px rgb(244 255 0 / calc(90% * var(--effect-neon-intensity))),
+        0 0 18px rgb(244 255 0 / calc(60% * var(--effect-neon-intensity)));
 }

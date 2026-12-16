@@ -1,0 +1,222 @@
+.picker {
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+}
+
+.legend {
+    margin-bottom: var(--space-3);
+    padding: 0;
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+}
+
+.grid {
+    display: grid;
+
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+
+    gap: var(--space-2);
+}
+
+.option {
+    position: relative;
+
+    display: block;
+
+    min-width: 0;
+
+    cursor: pointer;
+}
+
+.radio {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    margin: 0;
+
+    opacity: 0;
+}
+
+.tile {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    height: 100%;
+
+    gap: var(--space-2);
+    padding: var(--space-2);
+
+    background-color: var(--color-background);
+
+    border: 2px solid var(--color-control-border);
+    border-radius: var(--radius-control);
+}
+
+.option:hover .tile {
+    border-color: var(--color-action-secondary);
+}
+
+.radio:checked + .tile {
+    border-color: var(--color-action-primary);
+
+    box-shadow: var(--shadow-accent);
+}
+
+.radio:focus-visible + .tile {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+}
+
+/* Isolated theme preview */
+
+.preview {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    min-height: 4.5rem;
+
+    gap: var(--space-2);
+    padding: var(--space-2);
+
+    background-image:
+        radial-gradient(ellipse at 0% 0%, var(--theme-ambient-primary), transparent 80%),
+        radial-gradient(ellipse at 100% 100%, var(--theme-ambient-accent), transparent 80%);
+
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-panel);
+}
+
+.previewLogo {
+    color: var(--brand-wordmark-color);
+
+    font-family: var(--brand-font-family);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+
+    line-height: 1.1;
+
+    text-shadow: var(--brand-wordmark-shadow);
+}
+
+.previewLogo > span {
+    color: var(--brand-accent-color);
+
+    text-shadow: var(--brand-separator-shadow);
+}
+
+/* Theme swatches */
+
+.swatches {
+    display: flex;
+
+    gap: var(--space-1);
+}
+
+.swatches > span {
+    display: block;
+
+    width: 1rem;
+    height: 0.375rem;
+
+    border-radius: var(--radius-control);
+}
+
+.primarySwatch {
+    background-color: var(--color-action-primary);
+}
+
+.secondarySwatch {
+    background-color: var(--color-action-secondary);
+}
+
+.tertiarySwatch {
+    background-color: var(--color-accent);
+}
+
+/* Selection indicator */
+
+.name {
+    color: var(--color-text);
+
+    font-family: var(--font-heading);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.selectedMark {
+    position: absolute;
+
+    top: var(--space-1);
+    right: var(--space-1);
+
+    display: grid;
+    place-items: center;
+
+    width: 1.125rem;
+    height: 1.125rem;
+
+    color: var(--color-on-primary);
+    background-color: var(--color-action-primary);
+
+    border-radius: var(--radius-control);
+
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+
+    opacity: 0;
+}
+
+.radio:checked + .tile .selectedMark {
+    opacity: 1;
+}
+
+.description {
+    margin: var(--space-3) 0 0;
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+}
+
+@media (forced-colors: active) {
+    .radio:checked + .tile {
+        border-color: Highlight;
+    }
+
+    .selectedMark {
+        color: HighlightText;
+        background-color: Highlight;
+        forced-color-adjust: none;
+    }
+}
+
+/* Theme selection motion */
+
+@media (prefers-reduced-motion: no-preference) {
+    :root[data-motion='on'] .tile {
+        transition:
+            border-color var(--duration-fast) var(--ease-standard),
+            box-shadow var(--duration-normal) var(--ease-standard);
+    }
+
+    :root[data-motion='on'] .selectedMark {
+        transition: opacity var(--duration-fast) var(--ease-standard);
+    }
+}

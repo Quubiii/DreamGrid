@@ -1,0 +1,128 @@
+.frame {
+    --frame-cut: var(--shape-cut-size);
+
+    position: relative;
+    isolation: isolate;
+
+    background: transparent;
+    border: 0;
+    border-radius: var(--frame-radius, var(--radius-control));
+    box-shadow: none;
+}
+
+.decoration {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    pointer-events: none;
+
+    border-radius: inherit;
+
+    filter: drop-shadow(
+        0 0 8px
+            color-mix(
+                in srgb,
+                var(--frame-color, var(--color-action-primary))
+                    var(--frame-glow, calc(55% * var(--effect-neon-intensity))),
+                transparent
+            )
+    );
+}
+
+.decoration::before,
+.decoration::after {
+    content: '';
+
+    position: absolute;
+
+    pointer-events: none;
+
+    border-radius: inherit;
+
+    clip-path: polygon(
+        var(--frame-cut) 0,
+        100% 0,
+        100% calc(100% - var(--frame-cut)),
+        calc(100% - var(--frame-cut)) 100%,
+        0 100%,
+        0 var(--frame-cut)
+    );
+}
+
+.decoration::before {
+    inset: 0;
+
+    background: var(--frame-color, var(--color-action-primary));
+}
+
+.decoration::after {
+    inset: var(--border-width);
+
+    background: var(--frame-fill, var(--color-surface));
+}
+
+[data-theme='cloud'] .decoration {
+    filter: none;
+}
+
+.frame:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+
+    outline-offset: var(--focus-offset);
+}
+
+.frame:disabled .decoration {
+    filter: none;
+}
+
+/* Interactive frame transitions */
+
+@media (prefers-reduced-motion: no-preference) {
+    :root[data-motion='on'] button.frame .decoration {
+        transition: filter var(--duration-normal) var(--ease-standard);
+    }
+
+    :root[data-motion='on'] button.frame .decoration::after {
+        transition: background-color var(--duration-fast) var(--ease-standard);
+    }
+}
+
+/* Forced colors fallback */
+
+@media (forced-colors: active) {
+    .frame {
+        border: var(--border-width) solid CanvasText;
+
+        color: CanvasText;
+        background-color: Canvas;
+
+        box-shadow: none;
+    }
+
+    .decoration {
+        display: none;
+    }
+
+    button.frame {
+        color: ButtonText;
+        background-color: ButtonFace;
+
+        border-color: ButtonText;
+    }
+
+    button.frame:disabled {
+        color: GrayText;
+        border-color: GrayText;
+    }
+
+    .frame:focus-visible {
+        outline-color: Highlight;
+    }
+}
+
+/* Disable unnecessary filters at zero neon intensity */
+
+:root[data-neon='off'] .decoration {
+    filter: none;
+}
