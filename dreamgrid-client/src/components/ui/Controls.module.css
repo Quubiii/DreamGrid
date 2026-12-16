@@ -108,16 +108,23 @@
     min-width: 0;
     min-height: var(--size-control-min);
 
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-3);
 
     color: var(--color-text);
     background-color: var(--color-surface);
 
-    border: var(--border-width) solid var(--color-control-border);
+    background-image: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--color-action-primary) 7%, transparent),
+        transparent 70%
+    );
 
+    border: var(--border-width) solid var(--color-control-border);
     border-radius: var(--radius-control);
 
     font-family: var(--font-body);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-body);
 }
 
 .input::placeholder {
@@ -147,8 +154,47 @@
     opacity: 0.5;
 }
 
-.select {
+/* Select shell */
+
+.selectShell {
+    position: relative;
+
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+}
+
+.selectShell > .select {
+    appearance: none;
+    -webkit-appearance: none;
+
+    min-height: var(--size-control-min);
+
+    padding-inline-end: var(--space-8);
+
     cursor: pointer;
+}
+
+.selectArrow {
+    position: absolute;
+
+    top: 50%;
+    right: var(--space-4);
+
+    width: 0.5rem;
+    height: 0.5rem;
+
+    border-right: 2px solid var(--color-action-secondary);
+    border-bottom: 2px solid var(--color-action-secondary);
+
+    transform: translateY(-70%) rotate(45deg);
+
+    pointer-events: none;
+}
+
+.selectShell:has(.select:disabled) .selectArrow {
+    opacity: 0.5;
 }
 
 .select option {
@@ -156,12 +202,28 @@
     background-color: var(--color-surface);
 }
 
-/* Range slider */
+/* Segmented range slider */
 
 .slider {
-    --track-height: 0.5rem;
-    --thumb-width: 0.75rem;
-    --thumb-height: 1.5rem;
+    --track-height: 0.75rem;
+    --thumb-width: 0.875rem;
+    --thumb-height: 1.625rem;
+
+    --range-segments: repeating-linear-gradient(
+        90deg,
+        transparent 0,
+        transparent 0.4375rem,
+        var(--color-surface) 0.4375rem,
+        var(--color-surface) 0.5625rem
+    );
+
+    --range-track:
+        var(--range-segments),
+        linear-gradient(
+            to right,
+            var(--color-action-primary) var(--range-progress),
+            var(--color-control-border) var(--range-progress)
+        );
 
     appearance: none;
     -webkit-appearance: none;
@@ -169,9 +231,11 @@
     display: block;
 
     width: 100%;
+    min-width: 0;
     min-height: var(--size-control-min);
 
     margin: 0;
+    padding: 0;
 
     background: transparent;
 
@@ -181,11 +245,15 @@
 .slider::-webkit-slider-runnable-track {
     height: var(--track-height);
 
-    background: linear-gradient(
-        to right,
-        var(--color-action-primary) var(--range-progress),
-        var(--color-control-border) var(--range-progress)
-    );
+    background: var(--range-track);
+
+    border-radius: var(--radius-control);
+}
+
+.slider::-moz-range-track {
+    height: var(--track-height);
+
+    background: var(--range-track);
 
     border-radius: var(--radius-control);
 }
@@ -205,18 +273,6 @@
     border-radius: var(--radius-control);
 
     box-shadow: var(--shadow-accent);
-}
-
-.slider::-moz-range-track {
-    height: var(--track-height);
-
-    background: linear-gradient(
-        to right,
-        var(--color-action-primary) var(--range-progress),
-        var(--color-control-border) var(--range-progress)
-    );
-
-    border-radius: var(--radius-control);
 }
 
 .slider::-moz-range-thumb {
@@ -244,11 +300,12 @@
     box-shadow: none;
 }
 
-/* Checkbox */
+/* Custom checkbox */
 
 .checkboxField {
-    display: flex;
+    position: relative;
 
+    display: flex;
     align-items: center;
 
     min-height: var(--size-control-min);
@@ -259,25 +316,137 @@
 }
 
 .checkbox {
-    width: 1.125rem;
-    height: 1.125rem;
+    position: absolute;
 
-    flex-shrink: 0;
+    width: 1px;
+    height: 1px;
 
     margin: 0;
 
-    accent-color: var(--color-action-primary);
-
-    cursor: pointer;
+    opacity: 0;
 }
 
-.checkbox:disabled {
-    cursor: not-allowed;
+.checkboxIndicator {
+    position: relative;
+
+    display: block;
+
+    width: 1.25rem;
+    height: 1.25rem;
+
+    flex-shrink: 0;
+
+    background-color: var(--color-background);
+
+    border: var(--border-width) solid var(--color-control-border);
+    border-radius: var(--radius-control);
+}
+
+.checkboxIndicator::after {
+    content: '';
+
+    position: absolute;
+
+    top: 42%;
+    left: 50%;
+
+    width: 0.3rem;
+    height: 0.6rem;
+
+    border-right: 2px solid var(--color-on-primary);
+    border-bottom: 2px solid var(--color-on-primary);
+
+    transform: translate(-50%, -50%) rotate(45deg);
+
+    opacity: 0;
+}
+
+.checkbox:checked + .checkboxIndicator {
+    background-color: var(--color-action-primary);
+    border-color: var(--color-action-primary);
+
+    box-shadow: var(--shadow-accent);
+}
+
+.checkbox:checked + .checkboxIndicator::after {
+    opacity: 1;
+}
+
+.checkbox:focus-visible + .checkboxIndicator {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+}
+
+.checkboxLabel {
+    min-width: 0;
+
+    overflow-wrap: anywhere;
 }
 
 .checkboxField:has(.checkbox:disabled) {
     cursor: not-allowed;
     opacity: 0.5;
+}
+
+.checkbox:disabled + .checkboxIndicator {
+    box-shadow: none;
+}
+
+/* Switch variant */
+
+.switchField {
+    justify-content: space-between;
+}
+
+.switchField .checkboxLabel {
+    order: 1;
+}
+
+.switchField .checkboxIndicator {
+    order: 2;
+
+    width: 3rem;
+    height: 1.625rem;
+
+    background-color: var(--color-background);
+}
+
+.switchField .checkboxIndicator::after {
+    top: 50%;
+    left: 0.1875rem;
+
+    width: 1.125rem;
+    height: 1.125rem;
+
+    background-color: var(--color-control-border);
+
+    border: 0;
+    border-radius: 0;
+
+    opacity: 1;
+
+    transform: translateY(-50%);
+}
+
+.switchField .checkbox:checked + .checkboxIndicator {
+    background-color: color-mix(in srgb, var(--color-action-primary) 12%, var(--color-background));
+}
+
+.switchField .checkbox:checked + .checkboxIndicator::after {
+    left: auto;
+    right: 0.1875rem;
+
+    background-color: var(--color-action-primary);
+
+    transform: translateY(-50%);
+}
+
+/* Ghost button interaction */
+
+.ghost:hover:not(:disabled) {
+    --frame-color: var(--color-action-secondary);
+
+    color: var(--color-action-secondary);
 }
 
 /* CLOUD visual identity */
@@ -292,9 +461,17 @@
     --frame-fill: color-mix(in srgb, var(--color-action-primary) 92%, black);
 }
 
+[data-theme='cloud'] .input,
+[data-theme='cloud'] .select {
+    background-image: none;
+}
+
 [data-theme='cloud'] .slider {
+    --track-height: 0.5rem;
     --thumb-width: 1.25rem;
     --thumb-height: 1.25rem;
+
+    --range-segments: none;
 }
 
 [data-theme='cloud'] .slider::-webkit-slider-thumb {
@@ -303,4 +480,42 @@
 
 [data-theme='cloud'] .slider::-moz-range-thumb {
     border-radius: 50%;
+}
+
+[data-theme='cloud'] .checkboxIndicator {
+    border-radius: 4px;
+}
+
+[data-theme='cloud'] .switchField .checkboxIndicator {
+    border-radius: 999px;
+}
+
+[data-theme='cloud'] .switchField .checkboxIndicator::after {
+    border-radius: 50%;
+}
+
+/* Native fallback for forced colors */
+
+@media (forced-colors: active) {
+    .selectShell > .select {
+        appearance: auto;
+        -webkit-appearance: auto;
+    }
+
+    .selectArrow {
+        display: none;
+    }
+
+    .checkbox {
+        position: static;
+
+        width: 1.25rem;
+        height: 1.25rem;
+
+        opacity: 1;
+    }
+
+    .checkboxIndicator {
+        display: none;
+    }
 }

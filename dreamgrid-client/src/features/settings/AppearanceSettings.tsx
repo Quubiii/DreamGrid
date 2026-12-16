@@ -3,15 +3,16 @@ import { useTranslation } from 'react-i18next'
 
 import { useAppearanceStore } from '../../stores/appearanceStore'
 
-import { isSupportedTheme, supportedThemes } from '../../themes/appearancePreferences'
-
 import type { AppearanceScope } from '../../themes/appearancePreferences'
+
+import { Button, Checkbox, Slider } from '../../components/ui/Controls'
+import { HudPanel } from '../../components/layout/HudPanel'
+
+import { ThemePicker } from './ThemePicker'
 
 import styles from './AppearanceSettings.module.css'
 
-import { Button, Checkbox, Select, Slider } from '../../components/ui/Controls'
-
-import { HudPanel } from '../../components/layout/HudPanel'
+import { Laptop, Monitor } from 'lucide-react'
 
 interface AppearanceControlsProps {
     scope: AppearanceScope
@@ -20,9 +21,10 @@ interface AppearanceControlsProps {
 function AppearanceControls({ scope }: AppearanceControlsProps) {
     const { t } = useTranslation('system')
 
-    const themeId = useId()
     const intensityId = useId()
-    const descriptionId = useId()
+
+    const headingId = useId()
+    const ScopeIcon = scope === 'admin' ? Laptop : Monitor
 
     const preferences = useAppearanceStore(state => state[scope])
 
@@ -39,37 +41,16 @@ function AppearanceControls({ scope }: AppearanceControlsProps) {
     const effectiveIntensity = isCyberpunk ? preferences.neonIntensity : 0
 
     return (
-        <fieldset className={styles.group}>
-            <legend className={styles.legend}>
-                {scope === 'admin' ? t('appearance.admin') : t('appearance.display')}
-            </legend>
+        <div className={styles.group} role="group" aria-labelledby={headingId}>
+            <header className={styles.groupHeader}>
+                <ScopeIcon className={styles.groupIcon} aria-hidden="true" />
 
-            <div className={styles.field}>
-                <label htmlFor={themeId}>{t('appearance.theme')}</label>
+                <h3 id={headingId} className={styles.groupTitle}>
+                    {scope === 'admin' ? t('appearance.admin') : t('appearance.display')}
+                </h3>
+            </header>
 
-                <Select
-                    id={themeId}
-                    value={preferences.theme}
-                    aria-describedby={descriptionId}
-                    onChange={event => {
-                        const value = event.currentTarget.value
-
-                        if (isSupportedTheme(value)) {
-                            setTheme(scope, value)
-                        }
-                    }}
-                >
-                    {supportedThemes.map(theme => (
-                        <option key={theme} value={theme}>
-                            {theme.toUpperCase()}
-                        </option>
-                    ))}
-                </Select>
-
-                <p id={descriptionId} className={styles.description}>
-                    {t(`appearance.themeDescription.${preferences.theme}`)}
-                </p>
-            </div>
+            <ThemePicker value={preferences.theme} onChange={theme => setTheme(scope, theme)} />
 
             <div className={styles.field}>
                 <div className={styles.rangeHeader}>
@@ -92,19 +73,30 @@ function AppearanceControls({ scope }: AppearanceControlsProps) {
                     }}
                 />
 
+                <div className={styles.rangeScale} aria-hidden="true">
+                    <span>0%</span>
+                    <span>25%</span>
+                    <span>50%</span>
+                    <span>75%</span>
+                    <span>100%</span>
+                </div>
+
                 {!isCyberpunk && (
                     <p className={styles.description}>{t('appearance.cloudNotice')}</p>
                 )}
             </div>
 
-            <Checkbox
-                checked={preferences.animationsEnabled}
-                onChange={event => {
-                    setAnimationsEnabled(scope, event.currentTarget.checked)
-                }}
-            >
-                {t('appearance.animations')}
-            </Checkbox>
+            <div className={styles.motionRow}>
+                <Checkbox
+                    variant="switch"
+                    checked={preferences.animationsEnabled}
+                    onChange={event => {
+                        setAnimationsEnabled(scope, event.currentTarget.checked)
+                    }}
+                >
+                    {t('appearance.animations')}
+                </Checkbox>
+            </div>
 
             <Button
                 variant="ghost"
@@ -113,7 +105,7 @@ function AppearanceControls({ scope }: AppearanceControlsProps) {
             >
                 {t('appearance.reset')}
             </Button>
-        </fieldset>
+        </div>
     )
 }
 

@@ -14,20 +14,60 @@
     margin: 0;
     padding: var(--space-4);
 
-    gap: var(--space-4);
+    gap: var(--space-5);
+
+    background-color: color-mix(in srgb, var(--color-background) 35%, var(--color-surface));
+
+    background-image: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--color-action-secondary) 5%, transparent),
+        transparent 60%
+    );
 
     border: var(--border-width) solid var(--color-border);
+    border-inline-start: 2px solid var(--color-action-secondary);
 
     border-radius: var(--radius-panel);
 }
 
-.legend {
-    padding-inline: var(--space-2);
+.groupHeader {
+    display: flex;
+    align-items: center;
+
+    gap: var(--space-3);
+    padding: var(--space-3);
 
     color: var(--color-action-secondary);
 
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-action-secondary) 12%, transparent),
+        transparent
+    );
+
+    border-bottom: var(--border-width) solid
+        color-mix(in srgb, var(--color-action-secondary) 35%, transparent);
+}
+
+.groupIcon {
+    width: 1.25rem;
+    height: 1.25rem;
+
+    flex-shrink: 0;
+}
+
+.groupTitle {
+    margin: 0;
+
     font-family: var(--font-heading);
-    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-bold);
+
+    line-height: var(--line-height-heading);
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+
+    overflow-wrap: anywhere;
 }
 
 .field {
@@ -35,12 +75,17 @@
     flex-direction: column;
 
     gap: var(--space-2);
+
+    padding-top: var(--space-4);
+
+    border-top: var(--border-width) solid var(--color-border);
 }
 
 .field label {
-    color: var(--color-text-muted);
+    color: var(--color-text);
 
     font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
 }
 
 .description {
@@ -64,10 +109,59 @@
 .value {
     color: var(--color-action-primary);
 
-    font-weight: var(--font-weight-semibold);
+    font-family: var(--font-heading);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+
     font-variant-numeric: tabular-nums;
+}
+
+.rangeScale {
+    display: flex;
+
+    justify-content: space-between;
+
+    gap: var(--space-1);
+
+    color: var(--color-text-muted);
+
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.motionRow {
+    padding-block: var(--space-2);
+
+    border-top: var(--border-width) solid var(--color-border);
+    border-bottom: var(--border-width) solid var(--color-border);
 }
 
 .resetButton {
     width: 100%;
+}
+
+/* CLOUD visual identity */
+
+[data-theme='cloud'] .group {
+    background-color: var(--color-surface);
+    background-image: none;
+
+    border: var(--border-width) solid var(--color-border);
+}
+
+[data-theme='cloud'] .groupHeader {
+    color: var(--color-text);
+
+    background: transparent;
+
+    border-bottom-color: var(--color-border);
+}
+
+[data-theme='cloud'] .groupIcon {
+    color: var(--color-action-primary);
+}
+
+[data-theme='cloud'] .groupTitle {
+    letter-spacing: normal;
+    text-transform: none;
 }

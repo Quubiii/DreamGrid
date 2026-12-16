@@ -69,10 +69,24 @@ export function Input({ className = '', ...props }: InputProps) {
 type SelectProps = ComponentPropsWithoutRef<'select'>
 
 export function Select({ className = '', children, ...props }: SelectProps) {
-    return (
+    const isList = props.multiple || (props.size ?? 1) > 1
+
+    const select = (
         <select {...props} className={`${styles.select} ${className}`}>
             {children}
         </select>
+    )
+
+    if (isList) {
+        return select
+    }
+
+    return (
+        <span className={styles.selectShell}>
+            {select}
+
+            <span className={styles.selectArrow} aria-hidden="true" />
+        </span>
     )
 }
 
@@ -116,14 +130,33 @@ export function Slider({
 
 interface CheckboxProps extends Omit<ComponentPropsWithoutRef<'input'>, 'type' | 'children'> {
     children: ReactNode
+    variant?: 'checkbox' | 'switch'
 }
 
-export function Checkbox({ children, className = '', ...props }: CheckboxProps) {
-    return (
-        <label className={styles.checkboxField}>
-            <input {...props} type="checkbox" className={`${styles.checkbox} ${className}`} />
+export function Checkbox({
+    children,
+    className = '',
+    variant = 'checkbox',
+    ...props
+}: CheckboxProps) {
+    const isSwitch = variant === 'switch'
 
-            <span>{children}</span>
+    return (
+        <label
+            className={[styles.checkboxField, isSwitch ? styles.switchField : '']
+                .filter(Boolean)
+                .join(' ')}
+        >
+            <input
+                {...props}
+                type="checkbox"
+                role={isSwitch ? 'switch' : undefined}
+                className={`${styles.checkbox} ${className}`}
+            />
+
+            <span className={styles.checkboxIndicator} aria-hidden="true" />
+
+            <span className={styles.checkboxLabel}>{children}</span>
         </label>
     )
 }
