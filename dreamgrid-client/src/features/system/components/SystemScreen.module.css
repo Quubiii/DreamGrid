@@ -1,0 +1,755 @@
+.screen:global(.display-foundation) {
+    position: relative;
+    isolation: isolate;
+
+    min-height: 100dvh;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: var(--space-6);
+
+    padding: clamp(var(--space-4), 4vw, var(--space-8));
+
+    background-attachment: scroll;
+
+    background-image:
+        linear-gradient(
+            color-mix(in srgb, var(--theme-grid-color) 55%, transparent) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            color-mix(in srgb, var(--theme-grid-color) 55%, transparent) 1px,
+            transparent 1px
+        ),
+        radial-gradient(
+            ellipse at 10% 0%,
+            color-mix(in srgb, var(--theme-ambient-primary) 35%, transparent),
+            transparent 65%
+        ),
+        radial-gradient(
+            ellipse at 85% 20%,
+            color-mix(in srgb, var(--theme-ambient-secondary) 35%, transparent),
+            transparent 60%
+        ),
+        radial-gradient(
+            ellipse at 100% 100%,
+            color-mix(in srgb, var(--theme-ambient-accent) 35%, transparent),
+            transparent 65%
+        );
+}
+
+/* System chrome */
+
+.header,
+.footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    width: 100%;
+
+    gap: var(--space-3);
+
+    font-size: var(--font-size-sm);
+
+    color: var(--color-text-muted);
+}
+
+.header {
+    padding-bottom: var(--space-3);
+}
+
+.footer {
+    padding-top: var(--space-3);
+
+    border-top: var(--border-width) solid var(--color-border);
+}
+
+/* Main composition */
+
+.content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 100%;
+
+    gap: var(--space-4);
+}
+
+.brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 100%;
+}
+
+.brand h1 {
+    max-width: 100%;
+
+    margin: 0;
+}
+
+/* Oversized system wordmark */
+
+.brand h1 > span {
+    font-size: clamp(2rem, 11vw, 14rem);
+
+    white-space: nowrap;
+
+    line-height: 1.15;
+}
+
+/* Independent neon circuits */
+
+.brand [data-brand-part] {
+    display: inline;
+}
+
+/* Reset inherited logo shadows */
+
+.brand h1,
+.brand h1 span {
+    text-shadow: none;
+}
+
+/* System information */
+
+.details {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: min(100%, 48rem);
+
+    gap: var(--space-6);
+}
+
+.heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: var(--space-2);
+}
+
+.title {
+    margin: 0;
+
+    font-size: clamp(1.25rem, 3.5vw, 2rem);
+
+    color: var(--color-text);
+}
+
+.screen .description {
+    max-width: 42rem;
+
+    margin: 0;
+
+    font-size: clamp(0.875rem, 2vw, 1.125rem);
+
+    color: var(--color-text-muted);
+
+    text-wrap: pretty;
+}
+
+.screen[data-state='welcome'] .description {
+    color: var(--color-action-secondary);
+
+    font-family: var(--font-heading);
+
+    font-size: clamp(0.875rem, 2vw, 1.5rem);
+
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+}
+
+.screen[data-state='connection-lost'] .title {
+    color: var(--color-warning);
+}
+
+.screen[data-state='system-error'] .title {
+    color: var(--color-danger);
+}
+
+/* System diagnostics */
+
+.diagnostics {
+    width: min(100%, 38rem);
+
+    text-align: left;
+}
+
+.serviceList {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--space-3);
+
+    list-style: none;
+
+    margin: 0;
+    padding: 0;
+}
+
+.serviceRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: var(--space-3);
+
+    padding-bottom: var(--space-3);
+
+    border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.serviceRow:last-child {
+    padding-bottom: 0;
+
+    border-bottom: 0;
+}
+
+.recovery {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: var(--space-3);
+
+    margin-top: var(--space-5);
+}
+
+.screen .recoveryMessage {
+    margin: 0;
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+}
+/* System initialization terminal */
+
+.initializationTerminal {
+    width: min(100%, 48rem);
+
+    font-family: var(--font-body);
+
+    text-align: left;
+}
+
+.initializationServices {
+    display: flex;
+    flex-direction: column;
+
+    list-style: none;
+
+    margin: 0;
+    padding: 0;
+
+    border-top: 1px solid var(--color-border);
+}
+
+.initializationService {
+    display: grid;
+
+    grid-template-columns: 2rem 3rem minmax(0, 1fr) auto;
+
+    align-items: center;
+
+    gap: var(--space-3);
+
+    padding: var(--space-3) 0;
+
+    border-bottom: 1px solid var(--color-border);
+
+    font-size: clamp(0.75rem, 1.4vw, 1rem);
+}
+
+.serviceIndex {
+    color: var(--color-text-muted);
+
+    opacity: 0.6;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.serviceCode {
+    color: var(--color-action-secondary);
+
+    font-weight: var(--font-weight-bold);
+
+    letter-spacing: 0.08em;
+}
+
+.serviceLabel {
+    color: var(--color-text);
+}
+
+.initializationStatus {
+    color: var(--color-action-secondary);
+
+    font-weight: var(--font-weight-semibold);
+
+    white-space: nowrap;
+}
+
+/* Initialization heading */
+
+.screen[data-state='initializing'] .title {
+    color: var(--color-action-secondary);
+
+    font-size: clamp(1rem, 2vw, 1.5rem);
+
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.screen[data-state='initializing'] .description {
+    font-size: var(--font-size-sm);
+}
+
+/* Compact initialization layout */
+
+@media (max-width: 600px) {
+    .initializationService {
+        grid-template-columns: 1.5rem 2.5rem minmax(0, 1fr);
+
+        gap: var(--space-2);
+    }
+
+    .initializationStatus {
+        grid-column: 3;
+
+        font-size: 0.75rem;
+    }
+}
+
+/* Neon tube glow */
+
+@media (forced-colors: none) {
+    :global(:root[data-neon='on']:not([data-theme='cloud'])) .brand [data-brand-part] {
+        text-shadow:
+            0 0 2px var(--color-action-primary),
+            0 0 5px var(--color-action-primary),
+            0 0 10px var(--color-action-primary),
+            0 0 20px
+                color-mix(
+                    in srgb,
+                    var(--color-action-primary) calc(95% * var(--effect-neon-intensity)),
+                    transparent
+                ),
+            0 0 35px
+                color-mix(
+                    in srgb,
+                    var(--color-action-primary) calc(65% * var(--effect-neon-intensity)),
+                    transparent
+                );
+    }
+}
+
+/* Mechanical neon ignition profiles */
+
+@keyframes ignitionClean {
+    0% {
+        opacity: 0;
+    }
+
+    20%,
+    100% {
+        opacity: 1;
+    }
+}
+
+@keyframes ignitionUnstable {
+    0% {
+        opacity: 0;
+    }
+
+    15% {
+        opacity: 0.9;
+    }
+
+    35% {
+        opacity: 0;
+    }
+
+    60%,
+    100% {
+        opacity: 1;
+    }
+}
+
+@keyframes ignitionStutter {
+    0% {
+        opacity: 0;
+    }
+
+    12% {
+        opacity: 0.7;
+    }
+
+    25% {
+        opacity: 0.1;
+    }
+
+    45% {
+        opacity: 1;
+    }
+
+    65% {
+        opacity: 0.35;
+    }
+
+    88%,
+    100% {
+        opacity: 1;
+    }
+}
+
+@keyframes ignitionWeak {
+    0% {
+        opacity: 0;
+    }
+
+    18% {
+        opacity: 0.25;
+    }
+
+    42% {
+        opacity: 0.7;
+    }
+
+    78%,
+    100% {
+        opacity: 1;
+    }
+}
+
+@keyframes ignitionDelayed {
+    0% {
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 0.8;
+    }
+
+    25% {
+        opacity: 0;
+    }
+
+    72% {
+        opacity: 0.6;
+    }
+
+    85%,
+    100% {
+        opacity: 1;
+    }
+}
+
+/* Reveal the system background */
+
+@keyframes backgroundReveal {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
+
+/* Reveal system information */
+
+@keyframes interfaceReveal {
+    from {
+        visibility: hidden;
+        opacity: 0;
+    }
+
+    to {
+        visibility: visible;
+        opacity: 1;
+    }
+}
+
+/* Startup sequence */
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    :global(:root[data-motion='on'][data-neon='on']:not([data-theme='cloud'])) .screen::before {
+        content: '';
+
+        position: absolute;
+        inset: 0;
+
+        z-index: -1;
+
+        background: #000;
+
+        pointer-events: none;
+
+        animation: backgroundReveal 750ms ease-out 2850ms both;
+    }
+
+    :global(:root[data-motion='on'][data-neon='on']:not([data-theme='cloud']))
+        .brand
+        [data-brand-part] {
+        animation-duration: var(--ignition-duration, 500ms);
+        animation-delay: var(--ignition-delay, 600ms);
+
+        animation-timing-function: steps(1, end);
+        animation-fill-mode: both;
+        animation-iteration-count: 1;
+    }
+
+    /* D */
+
+    .brand [data-brand-part='dream-0'] {
+        animation-name: ignitionDelayed;
+        --ignition-duration: 950ms;
+        --ignition-delay: 760ms;
+    }
+
+    /* R */
+
+    .brand [data-brand-part='dream-1'] {
+        animation-name: ignitionClean;
+        --ignition-duration: 220ms;
+        --ignition-delay: 1110ms;
+    }
+
+    /* E */
+
+    .brand [data-brand-part='dream-2'] {
+        animation-name: ignitionStutter;
+        --ignition-duration: 1050ms;
+        --ignition-delay: 1500ms;
+    }
+
+    /* A */
+
+    .brand [data-brand-part='dream-3'] {
+        animation-name: ignitionUnstable;
+        --ignition-duration: 620ms;
+        --ignition-delay: 1760ms;
+    }
+
+    /* M */
+
+    .brand [data-brand-part='dream-4'] {
+        animation-name: ignitionClean;
+        --ignition-duration: 500ms;
+        --ignition-delay: 2200ms;
+    }
+
+    /* First slash */
+
+    .brand [data-brand-part='slash-0'] {
+        animation-name: ignitionClean;
+        --ignition-duration: 180ms;
+        --ignition-delay: 580ms;
+    }
+
+    /* Second slash */
+
+    .brand [data-brand-part='slash-1'] {
+        animation-name: ignitionStutter;
+        --ignition-duration: 850ms;
+        --ignition-delay: 1660ms;
+    }
+
+    /* G */
+
+    .brand [data-brand-part='grid-0'] {
+        animation-name: ignitionWeak;
+        --ignition-duration: 540ms;
+        --ignition-delay: 930ms;
+    }
+
+    /* R */
+
+    .brand [data-brand-part='grid-1'] {
+        animation-name: ignitionDelayed;
+        --ignition-duration: 800ms;
+        --ignition-delay: 1920ms;
+    }
+
+    /* I */
+
+    .brand [data-brand-part='grid-2'] {
+        animation-name: ignitionClean;
+        --ignition-duration: 190ms;
+        --ignition-delay: 1340ms;
+    }
+
+    /* D */
+
+    .brand [data-brand-part='grid-3'] {
+        animation-name: ignitionUnstable;
+        --ignition-duration: 780ms;
+        --ignition-delay: 1050ms;
+    }
+
+    /* System interface activation */
+
+    :global(:root[data-motion='on'][data-neon='on']:not([data-theme='cloud']))
+        .screen
+        :is(.header, .footer, .details) {
+        animation: interfaceReveal 650ms ease-out 3000ms both;
+    }
+
+    :global(:root[data-motion='on'][data-theme='cloud']) .brand {
+        animation: dg-fade-in var(--duration-slow) var(--ease-standard);
+    }
+}
+
+/* Responsive layouts */
+
+@media (max-width: 600px) {
+    .header,
+    .footer {
+        justify-content: center;
+
+        text-align: center;
+    }
+
+    .header {
+        flex-direction: column;
+    }
+
+    .serviceRow {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-height: 600px) and (min-width: 601px) {
+    .screen:global(.display-foundation) {
+        gap: var(--space-3);
+
+        padding: var(--space-3);
+    }
+
+    .content,
+    .details {
+        gap: var(--space-3);
+    }
+
+    .screen:not([data-state='welcome']) .brand h1 > span {
+        font-size: clamp(2rem, 7vw, 5rem);
+    }
+}
+
+.initializationStatus[data-ready='true'] {
+    color: var(--color-success);
+}
+
+.initializationStatus[data-ready='false'] {
+    color: var(--color-danger);
+}
+
+@keyframes diagnosticReveal {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    :global(:root[data-motion='on'][data-neon='on']:not([data-theme='cloud']))
+        .initializationService {
+        animation: diagnosticReveal 150ms ease-out both;
+    }
+
+    .initializationService:nth-child(1) {
+        animation-delay: 3300ms;
+    }
+
+    .initializationService:nth-child(2) {
+        animation-delay: 3500ms;
+    }
+
+    .initializationService:nth-child(3) {
+        animation-delay: 3700ms;
+    }
+}
+
+.screen .description[data-operational='true'] {
+    color: var(--color-success);
+}
+
+.screen .description[data-degraded='true'] {
+    color: var(--color-danger);
+}
+
+@media (forced-colors: none) {
+    :global(:root[data-neon='on']:not([data-theme='cloud']))
+        .initializationStatus[data-ready='true'] {
+        text-shadow:
+            0 0 4px var(--color-success),
+            0 0 10px
+                color-mix(
+                    in srgb,
+                    var(--color-success) calc(75% * var(--effect-neon-intensity)),
+                    transparent
+                );
+    }
+
+    :global(:root[data-neon='on']:not([data-theme='cloud']))
+        .initializationStatus[data-ready='false'] {
+        text-shadow:
+            0 0 4px var(--color-danger),
+            0 0 10px
+                color-mix(
+                    in srgb,
+                    var(--color-danger) calc(75% * var(--effect-neon-intensity)),
+                    transparent
+                );
+    }
+}
+
+/* Initialization progress */
+
+.initializationResult {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    width: 10rem;
+    min-height: 1.5rem;
+
+    text-align: right;
+}
+
+.initializationStatus[data-ready='true'] {
+    color: var(--color-success);
+}
+
+.initializationStatus[data-ready='false'] {
+    color: var(--color-danger);
+}
+
+.screen .description[data-operational='true'] {
+    color: var(--color-success);
+}
+
+.screen .description[data-degraded='true'] {
+    color: var(--color-danger);
+}
+
+@media (max-width: 600px) {
+    .initializationResult {
+        grid-column: 3;
+
+        width: min(100%, 10rem);
+    }
+}

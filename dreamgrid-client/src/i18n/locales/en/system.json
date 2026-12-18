@@ -1,4 +1,44 @@
 {
+  "screens": {
+    "designation": "TACTICAL TABLETOP TERMINAL",
+    "boot": "System initialization",
+    "operational": "System operational",
+    "retry": "Reconnect",
+    "retrying": "Connecting...",
+    "automaticRecovery": "Automatic connection recovery enabled.",
+    "version": "System version",
+    "diagnostics": "System diagnostics",
+    "initializing": {
+      "title": "System initialization",
+      "description": "Awaiting system service response..."
+    },
+    "welcome": {
+      "title": "Welcome to DREAM//GRID",
+      "description": "Wrocław Dream 2137",
+      "ready": "Ready for adventure",
+      "dedication": "For you — and all the worlds we have yet to discover together."
+    },
+    "connectionLost": {
+      "title": "Connection lost",
+      "description": "Unable to communicate with the local DREAM//GRID server."
+    },
+    "systemError": {
+      "title": "System error",
+      "description": "One or more system services are unavailable or have returned an invalid response."
+    },
+    "services": {
+      "api": "API communication interface",
+      "database": "SQLite database",
+      "storage": "Asset storage directories"
+    },
+    "status": {
+      "online": "ONLINE",
+      "offline": "UNAVAILABLE",
+      "checking": "VERIFYING",
+      "unknown": "UNKNOWN",
+      "degraded": "DEGRADED"
+    }
+  },
   "dashboard": {
     "title": "Game Master Panel"
   },

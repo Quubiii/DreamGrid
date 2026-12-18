@@ -56,15 +56,24 @@ export function Alert({ tone, title, children, announce = false }: AlertProps) {
 
 interface ProgressBarProps {
     label: string
-    value: number
+    value?: number
     max?: number
     showValue?: boolean
+    showLabel?: boolean
 }
 
-export function ProgressBar({ label, value, max = 100, showValue = true }: ProgressBarProps) {
+export function ProgressBar({
+    label,
+    value,
+    max = 100,
+    showValue = true,
+    showLabel = true,
+}: ProgressBarProps) {
+    const indeterminate = value === undefined
+
     const safeMax = Number.isFinite(max) && max > 0 ? max : 100
 
-    const safeValue = Number.isFinite(value) ? Math.min(safeMax, Math.max(0, value)) : 0
+    const safeValue = Number.isFinite(value) ? Math.min(safeMax, Math.max(0, value ?? 0)) : 0
 
     const percentage = (safeValue / safeMax) * 100
 
@@ -74,23 +83,26 @@ export function ProgressBar({ label, value, max = 100, showValue = true }: Progr
 
     return (
         <div className={styles.progress}>
-            <div className={styles.progressHeader}>
-                <span>{label}</span>
+            {(showLabel || (showValue && !indeterminate)) && (
+                <div className={styles.progressHeader}>
+                    {showLabel && <span>{label}</span>}
 
-                {showValue && (
-                    <span aria-hidden="true" className={styles.progressValue}>
-                        {Math.round(percentage)}%
-                    </span>
-                )}
-            </div>
+                    {showValue && !indeterminate && (
+                        <span aria-hidden="true" className={styles.progressValue}>
+                            {Math.round(percentage)}%
+                        </span>
+                    )}
+                </div>
+            )}
 
             <div
                 role="progressbar"
                 aria-label={label}
                 aria-valuemin={0}
                 aria-valuemax={safeMax}
-                aria-valuenow={safeValue}
+                aria-valuenow={indeterminate ? undefined : safeValue}
                 className={styles.progressTrack}
+                data-indeterminate={indeterminate}
                 style={style}
             >
                 <div className={styles.progressFill} />

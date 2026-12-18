@@ -56,6 +56,7 @@ builder.Services.AddSingleton<ISceneRepository, SqliteSceneRepository>();
 builder.Services.AddSingleton<SceneService>();
 builder.Services.AddSingleton<AssetDeletionRepository>();
 builder.Services.AddSingleton<AssetDeletionService>();
+builder.Services.AddSingleton<SystemHealthService>();
 
 var app = builder.Build();
 
@@ -82,13 +83,7 @@ app.UseRouting();
 
 app.UseRateLimiter();
 
-app.MapGet("/api/health", () => new
-{
-    Name = "DREAM//GRID",
-    Status = "Online",
-    Version = "0.1.0"
-});
-
+app.MapHealthEndpoints();
 app.MapSceneEndpoints();
 app.MapAssetEndpoints();
 app.MapStorageEndpoints();
