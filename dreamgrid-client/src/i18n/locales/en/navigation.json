@@ -1,4 +1,32 @@
 {
   "openDisplay": "Open tabletop display",
-  "returnToDashboard": "Return to dashboard"
+  "returnToDashboard": "Return to dashboard",
+  "skipToWorkspace": "Skip to workspace",
+  "navigationLabel": "Game Master navigation",
+  "commandInterface": "Command interface",
+  "operations": "Operations",
+  "configuration": "Configuration",
+  "workspace": "Workspace",
+  "modules": {
+    "dashboard": "Command Center",
+    "assets": "Asset Library",
+    "scenes": "Scenes",
+    "sessions": "Game Sessions",
+    "live": "Live Control",
+    "storage": "Storage Management",
+    "settings": "Settings"
+  },
+  "dashboard": {
+    "description": "Operational status of the DREAM//GRID device.",
+    "displayDescription": "Open the tabletop display interface in a separate tab.",
+    "settingsDescription": "Manage themes, languages, neon intensity and animations.",
+    "openSettings": "Open settings"
+  },
+  "settings": {
+    "description": "Configure device appearance and preferences."
+  },
+  "pending": {
+    "title": "Module under development",
+    "description": "This module will become available during the next implementation stages."
+  }
 }

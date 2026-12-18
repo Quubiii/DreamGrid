@@ -1,4 +1,32 @@
 {
   "openDisplay": "Otwórz wyświetlacz stołowy",
-  "returnToDashboard": "Wróć do panelu mistrza gry"
+  "returnToDashboard": "Wróć do panelu mistrza gry",
+  "skipToWorkspace": "Przejdź do przestrzeni roboczej",
+  "navigationLabel": "Nawigacja panelu mistrza gry",
+  "commandInterface": "Interfejs dowodzenia",
+  "operations": "Operacje",
+  "configuration": "Konfiguracja",
+  "workspace": "Przestrzeń robocza",
+  "modules": {
+    "dashboard": "Centrum dowodzenia",
+    "assets": "Biblioteka zasobów",
+    "scenes": "Sceny",
+    "sessions": "Sesje gry",
+    "live": "Sterowanie Live",
+    "storage": "Magazyn danych",
+    "settings": "Ustawienia"
+  },
+  "dashboard": {
+    "description": "Stan operacyjny urządzenia DREAM//GRID.",
+    "displayDescription": "Otwórz interfejs wyświetlacza stołowego w osobnej karcie.",
+    "settingsDescription": "Zarządzaj motywami, językiem, neonami i animacjami.",
+    "openSettings": "Przejdź do ustawień"
+  },
+  "settings": {
+    "description": "Konfiguracja wyglądu i preferencji urządzenia."
+  },
+  "pending": {
+    "title": "Moduł w przygotowaniu",
+    "description": "Funkcjonalność tego modułu zostanie udostępniona w kolejnym etapie implementacji."
+  }
 }

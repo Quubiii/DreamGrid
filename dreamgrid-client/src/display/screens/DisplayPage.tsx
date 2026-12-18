@@ -1,6 +1,3 @@
-import { InvalidHealthResponseError } from '../../api/healthApi'
-import { ApiError } from '../../api/httpClient'
-
 import { SystemScreen } from '../../features/system/components/SystemScreen'
 import { useSystemHealth } from '../../features/system/hooks/useSystemHealth'
 
@@ -8,42 +5,7 @@ import { useEffect, useState } from 'react'
 
 import { useAppearanceStore } from '../../stores/appearanceStore'
 
-import type { SystemScreenState } from '../../features/system/types'
-
-function resolveSystemScreen(health: ReturnType<typeof useSystemHealth>): SystemScreenState {
-    if (health.isPending || (!health.isFetchedAfterMount && health.isFetching)) {
-        return 'initializing'
-    }
-
-    if (health.isError) {
-        const error = health.error
-
-        if (error instanceof InvalidHealthResponseError || error instanceof SyntaxError) {
-            return 'system-error'
-        }
-
-        if (
-            error instanceof ApiError &&
-            error.status >= 400 &&
-            error.status < 500 &&
-            error.status !== 408
-        ) {
-            return 'system-error'
-        }
-
-        return 'connection-lost'
-    }
-
-    if (!health.data) {
-        return 'initializing'
-    }
-
-    const { status, checks } = health.data
-
-    const isOperational = status === 'Online' && checks.api && checks.database && checks.storage
-
-    return isOperational ? 'welcome' : 'system-error'
-}
+import { resolveSystemScreen } from '../../features/system/resolveSystemScreen'
 
 const DIAGNOSTICS_REVEAL_DELAY = 4000
 const DIAGNOSTICS_STEP_DURATION = 500
