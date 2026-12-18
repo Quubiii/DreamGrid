@@ -1,10 +1,7 @@
-import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 
 import { RefreshCw } from 'lucide-react'
-
-import { getHealth } from '../../api/healthApi'
 
 import { BrandLogo } from '../../components/branding/BrandLogo'
 
@@ -18,14 +15,12 @@ import { StatusBadge } from '../../components/feedback/Feedback'
 
 import { AppearanceSettings } from '../settings/AppearanceSettings'
 
+import { useSystemHealth } from '../system/hooks/useSystemHealth'
+
 export function DashboardPage() {
     const { t } = useTranslation(['common', 'system', 'navigation'])
 
-    const health = useQuery({
-        queryKey: ['health'],
-        queryFn: ({ signal }) => getHealth(signal),
-        refetchInterval: 10_000,
-    })
+    const health = useSystemHealth()
 
     return (
         <main className="foundation-page">
@@ -54,7 +49,9 @@ export function DashboardPage() {
                         <StatusBadge tone={health.data.status === 'Online' ? 'success' : 'warning'}>
                             {health.data.status === 'Online'
                                 ? t('status.online')
-                                : t('status.unknown')}
+                                : t('screens.status.degraded', {
+                                      ns: 'system',
+                                  })}
                         </StatusBadge>
                     )}
                 </div>

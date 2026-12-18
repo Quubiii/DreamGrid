@@ -227,3 +227,27 @@
         transition: width var(--duration-normal) var(--ease-enter);
     }
 }
+
+/* Indeterminate progress */
+
+.progressTrack[data-indeterminate='true'] .progressFill {
+    width: 40%;
+
+    transition: none;
+}
+
+@keyframes indeterminateProgress {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(250%);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    :global(:root[data-motion='on']) .progressTrack[data-indeterminate='true'] .progressFill {
+        animation: indeterminateProgress 950ms linear infinite;
+    }
+}

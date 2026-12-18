@@ -1,4 +1,44 @@
 {
+  "screens": {
+    "designation": "TAKTYCZNY TERMINAL STOŁOWY",
+    "boot": "Inicjalizacja systemu",
+    "operational": "System działa prawidłowo",
+    "retry": "Ponów połączenie",
+    "retrying": "Nawiązywanie połączenia...",
+    "automaticRecovery": "Automatyczne odzyskiwanie połączenia aktywne.",
+    "version": "Wersja systemu",
+    "diagnostics": "Diagnostyka systemowa",
+    "initializing": {
+      "title": "Inicjalizacja systemu",
+      "description": "Oczekiwanie na odpowiedź usług systemowych..."
+    },
+    "welcome": {
+      "title": "Witaj w DREAM//GRID",
+      "description": "Wrocław Dream 2137",
+      "ready": "Gotowy do rozpoczęcia sesji",
+      "dedication": "Dla Ciebie — za wszystkie światy, które jeszcze razem odkryjemy."
+    },
+    "connectionLost": {
+      "title": "Utracono połączenie",
+      "description": "Nie można nawiązać komunikacji z lokalnym serwerem DREAM//GRID."
+    },
+    "systemError": {
+      "title": "Błąd systemowy",
+      "description": "Co najmniej jedna z usług systemowych jest niedostępna lub zwróciła nieprawidłową odpowiedź."
+    },
+    "services": {
+      "api": "Interfejs komunikacyjny API",
+      "database": "Baza danych SQLite",
+      "storage": "Katalogi magazynu zasobów"
+    },
+    "status": {
+      "online": "AKTYWNY",
+      "offline": "NIEDOSTĘPNY",
+      "checking": "WERYFIKACJA",
+      "unknown": "NIEZNANY",
+      "degraded": "OGRANICZONE DZIAŁANIE"
+    }
+  },
   "dashboard": {
     "title": "Panel mistrza gry"
   },
