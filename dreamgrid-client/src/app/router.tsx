@@ -13,6 +13,8 @@ import { SettingsPage } from '../features/settings/SettingsPage'
 
 import { DisplayPage } from '../display/screens/DisplayPage'
 
+import { AssetLibraryPage } from '../features/assets/AssetLibraryPage'
+
 function NotFoundPage() {
     const { t } = useTranslation(['system', 'navigation'])
 
@@ -52,7 +54,7 @@ export function AppRouter() {
             >
                 <Route index element={<DashboardPage />} />
 
-                <Route path="assets" element={<PendingModulePage module="assets" />} />
+                <Route path="assets" element={<AssetLibraryPage />} />
 
                 <Route path="scenes" element={<PendingModulePage module="scenes" />} />
 

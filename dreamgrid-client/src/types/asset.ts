@@ -18,3 +18,35 @@ export interface Asset {
     aspectRatio: number
     createdAt: string
 }
+
+export interface UpdateAssetInput {
+    name: string
+    category: AssetCategory
+}
+
+export interface AssetSceneReference {
+    id: string
+    name: string
+}
+
+export interface AssetUsageResponse {
+    id: string
+    name: string | null
+    totalBytes: number
+    scenes: AssetSceneReference[]
+    canDelete: boolean
+    blockedReason: string | null
+}
+
+export interface AssetDeletionPreview {
+    assets: AssetUsageResponse[]
+    canDelete: boolean
+    estimatedRecoverableBytes: number
+}
+
+export interface AssetDeletionResponse {
+    preview: AssetDeletionPreview
+    accepted: boolean
+    pendingAssetIds: string[]
+    completed: boolean
+}
