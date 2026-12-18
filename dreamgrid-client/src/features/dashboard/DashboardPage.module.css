@@ -1,0 +1,118 @@
+.serviceList {
+    display: flex;
+    flex-direction: column;
+
+    list-style: none;
+
+    margin: 0;
+    padding: 0;
+}
+
+.serviceRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: var(--space-3);
+
+    padding: var(--space-4) 0;
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+.serviceRow:first-child {
+    padding-top: 0;
+}
+
+.serviceRow:last-child {
+    border-bottom: 0;
+}
+
+.versionRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: var(--space-3);
+
+    padding-top: var(--space-3);
+
+    border-top: 1px solid var(--color-border);
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+}
+
+.healthError {
+    margin: 0;
+
+    color: var(--color-warning);
+
+    font-size: var(--font-size-sm);
+}
+
+/* Quick actions */
+
+.quickActions {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: var(--space-5);
+}
+
+.moduleIcon {
+    color: var(--color-action-secondary);
+}
+
+.description {
+    margin: 0;
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+}
+
+.actionLink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: var(--space-3);
+
+    min-height: var(--size-control-min);
+
+    padding: var(--space-3);
+
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-control);
+
+    color: var(--color-action-secondary);
+
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-semibold);
+
+    text-decoration: none;
+
+    transition:
+        border-color var(--duration-fast),
+        background-color var(--duration-fast);
+}
+
+.actionLink:hover {
+    border-color: var(--color-action-secondary);
+
+    background-color: color-mix(in srgb, var(--color-action-secondary) 8%, transparent);
+}
+
+.actionLink svg {
+    flex-shrink: 0;
+}
+
+@media (max-width: 1000px) {
+    .quickActions {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

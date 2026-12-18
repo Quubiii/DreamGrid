@@ -5,7 +5,11 @@ import { useTranslation } from 'react-i18next'
 import { LocaleProvider } from '../i18n/LocaleProvider'
 import { ThemeProvider } from '../themes/ThemeProvider'
 
+import { AdminShell } from '../admin/layout/AdminShell'
+import { PendingModulePage } from '../admin/screens/PendingModulePage'
+
 import { DashboardPage } from '../features/dashboard/DashboardPage'
+import { SettingsPage } from '../features/settings/SettingsPage'
 
 import { DisplayPage } from '../display/screens/DisplayPage'
 
@@ -41,11 +45,25 @@ export function AppRouter() {
                 element={
                     <ThemeProvider scope="admin">
                         <LocaleProvider scope="admin">
-                            <DashboardPage />
+                            <AdminShell />
                         </LocaleProvider>
                     </ThemeProvider>
                 }
-            />
+            >
+                <Route index element={<DashboardPage />} />
+
+                <Route path="assets" element={<PendingModulePage module="assets" />} />
+
+                <Route path="scenes" element={<PendingModulePage module="scenes" />} />
+
+                <Route path="sessions" element={<PendingModulePage module="sessions" />} />
+
+                <Route path="live" element={<PendingModulePage module="live" />} />
+
+                <Route path="storage" element={<PendingModulePage module="storage" />} />
+
+                <Route path="settings" element={<SettingsPage />} />
+            </Route>
 
             <Route
                 path="/display"

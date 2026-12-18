@@ -1,94 +1,151 @@
-import { Link } from 'react-router'
+import { Link, useOutletContext } from 'react-router'
 import { useTranslation } from 'react-i18next'
 
-import { RefreshCw } from 'lucide-react'
-
-import { BrandLogo } from '../../components/branding/BrandLogo'
-
-import { LanguageSelector } from '../../components/localization/LanguageSelector'
-
-import { Button } from '../../components/ui/Controls'
+import { ExternalLink, Monitor, RefreshCw, Settings } from 'lucide-react'
+import { resolveSystemScreen } from '../system/resolveSystemScreen'
 
 import { HudPanel } from '../../components/layout/HudPanel'
-
 import { StatusBadge } from '../../components/feedback/Feedback'
+import { Button } from '../../components/ui/Controls'
 
-import { AppearanceSettings } from '../settings/AppearanceSettings'
+import type { AdminOutletContext } from '../../admin/layout/AdminShell'
 
-import { useSystemHealth } from '../system/hooks/useSystemHealth'
+import layout from '../../admin/layout/AdminShell.module.css'
+import styles from './DashboardPage.module.css'
 
 export function DashboardPage() {
-    const { t } = useTranslation(['common', 'system', 'navigation'])
+    const { t } = useTranslation('system')
 
-    const health = useSystemHealth()
+    const { t: navigation } = useTranslation('navigation')
+    const { t: common } = useTranslation('common')
+
+    const { health } = useOutletContext<AdminOutletContext>()
+
+    const data = health.isSuccess ? health.data : undefined
+    const isConnectionLost = resolveSystemScreen(health) === 'connection-lost'
+
+    const services = [
+        {
+            id: 'api',
+            label: t('screens.services.api'),
+            ready: isConnectionLost ? false : data?.checks.api,
+        },
+        {
+            id: 'database',
+            label: t('screens.services.database'),
+            ready: data?.checks.database,
+        },
+        {
+            id: 'storage',
+            label: t('screens.services.storage'),
+            ready: data?.checks.storage,
+        },
+    ]
 
     return (
-        <main className="foundation-page">
-            <h1>
-                <BrandLogo />
-            </h1>
+        <section className={layout.page}>
+            <header className={layout.pageHeader}>
+                <span className={layout.pageEyebrow}>DG // {navigation('operations')}</span>
 
-            <p>
-                {t('dashboard.title', {
-                    ns: 'system',
-                })}
-            </p>
+                <h1 className={layout.pageTitle}>{navigation('modules.dashboard')}</h1>
+
+                <p className={layout.pageDescription}>{navigation('dashboard.description')}</p>
+            </header>
 
             <HudPanel
-                title={t('backend.title', {
-                    ns: 'system',
-                })}
+                title={t('screens.diagnostics')}
                 accent="secondary"
-            >
-                <div role="status" aria-live="polite" aria-atomic="true">
-                    {health.isPending ? (
-                        <StatusBadge tone="info">{t('status.connecting')}</StatusBadge>
-                    ) : health.isError ? (
-                        <StatusBadge tone="danger">{t('status.offline')}</StatusBadge>
-                    ) : (
-                        <StatusBadge tone={health.data.status === 'Online' ? 'success' : 'warning'}>
-                            {health.data.status === 'Online'
-                                ? t('status.online')
-                                : t('screens.status.degraded', {
-                                      ns: 'system',
-                                  })}
-                        </StatusBadge>
-                    )}
-                </div>
+                animateIn={false}
+                actions={
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={health.isFetching}
+                        onClick={() => void health.refetch()}
+                    >
+                        <RefreshCw size={16} aria-hidden="true" />
 
-                {health.isSuccess && (
-                    <div>
-                        {t('backend.version', { ns: 'system' })}
-                        {': '}
-                        {health.data.version}
-                    </div>
+                        {common('actions.refresh')}
+                    </Button>
+                }
+            >
+                {health.isError && (
+                    <p className={styles.healthError} role="status">
+                        {t('backend.unavailable')}
+                    </p>
                 )}
 
-                <Button disabled={health.isFetching} onClick={() => void health.refetch()}>
-                    <RefreshCw aria-hidden="true" />
+                <ul className={styles.serviceList}>
+                    {services.map(service => (
+                        <li key={service.id} className={styles.serviceRow}>
+                            <span>{service.label}</span>
 
-                    {t('actions.refresh')}
-                </Button>
+                            <StatusBadge
+                                tone={
+                                    service.ready === true
+                                        ? 'success'
+                                        : service.ready === false
+                                          ? 'danger'
+                                          : health.isPending
+                                            ? 'info'
+                                            : 'warning'
+                                }
+                            >
+                                {service.ready === true
+                                    ? t('screens.status.online')
+                                    : service.ready === false
+                                      ? t('screens.status.offline')
+                                      : health.isPending
+                                        ? t('screens.status.checking')
+                                        : t('screens.status.unknown')}
+                            </StatusBadge>
+                        </li>
+                    ))}
+                </ul>
+
+                <div className={styles.versionRow}>
+                    <span>{t('backend.version')}</span>
+
+                    <span>{data?.version ?? '—'}</span>
+                </div>
             </HudPanel>
 
-            <HudPanel
-                title={t('preferences.title', {
-                    ns: 'system',
-                })}
-                accent="primary"
-            >
-                <LanguageSelector scope="admin" />
+            <div className={styles.quickActions}>
+                <HudPanel title={t('display.title')} accent="primary" animateIn={false}>
+                    <Monitor className={styles.moduleIcon} size={32} aria-hidden="true" />
 
-                <LanguageSelector scope="display" />
-            </HudPanel>
+                    <p className={styles.description}>
+                        {navigation('dashboard.displayDescription')}
+                    </p>
 
-            <AppearanceSettings />
+                    <Link
+                        to="/display"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.actionLink}
+                    >
+                        {navigation('openDisplay')}
 
-            <Link to="/display">
-                {t('openDisplay', {
-                    ns: 'navigation',
-                })}
-            </Link>
-        </main>
+                        <ExternalLink size={16} aria-hidden="true" />
+                    </Link>
+                </HudPanel>
+
+                <HudPanel
+                    title={navigation('modules.settings')}
+                    accent="secondary"
+                    animateIn={false}
+                >
+                    <Settings className={styles.moduleIcon} size={32} aria-hidden="true" />
+
+                    <p className={styles.description}>
+                        {navigation('dashboard.settingsDescription')}
+                    </p>
+
+                    <Link to="/admin/settings" className={styles.actionLink}>
+                        {navigation('dashboard.openSettings')}
+                    </Link>
+                </HudPanel>
+            </div>
+        </section>
     )
 }
