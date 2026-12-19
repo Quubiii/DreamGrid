@@ -4,7 +4,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { useTranslation } from 'react-i18next'
 
-import { Search, ChevronLeft, ChevronRight, RefreshCw, Images } from 'lucide-react'
+import { Search, ChevronLeft, ChevronRight, RefreshCw, Images, Trash2 } from 'lucide-react'
+
+import { AssetDeletionDialog } from './components/AssetDeletionDialog'
+
+import type { AssetDeletionResponse } from '../../types/asset'
 
 import { assetCategories, getAssets } from '../../api/assetApi'
 
@@ -45,6 +49,11 @@ export function AssetLibraryPage() {
     const [params, setParams] = useState(defaultParams)
     const [search, setSearch] = useState('')
     const [selectedId, setSelectedId] = useState<string | null>(null)
+    const [checkedAssetIds, setCheckedAssetIds] = useState<string[]>([])
+
+    const [deletionIds, setDeletionIds] = useState<string[] | null>(null)
+
+    const [deletionNotice, setDeletionNotice] = useState<'completed' | 'pending' | null>(null)
 
     const previewRef = useRef<HTMLDivElement>(null)
 
@@ -65,6 +74,11 @@ export function AssetLibraryPage() {
     })
 
     const assets = (assetsQuery.data ?? []).slice(0, PAGE_SIZE)
+    const checkedAssets = assets.filter(asset => checkedAssetIds.includes(asset.id))
+
+    const checkedCount = checkedAssets.length
+
+    const allAssetsChecked = assets.length > 0 && checkedCount === assets.length
 
     const selectedAsset = assets.find(asset => asset.id === selectedId)
 
@@ -134,6 +148,8 @@ export function AssetLibraryPage() {
         }))
 
         setSelectedId(null)
+        setCheckedAssetIds([])
+        setDeletionNotice(null)
     }
 
     function changePage(offset: number) {
@@ -143,6 +159,8 @@ export function AssetLibraryPage() {
         }))
 
         setSelectedId(null)
+        setCheckedAssetIds([])
+        setDeletionNotice(null)
     }
 
     function handleUploaded() {
@@ -153,6 +171,9 @@ export function AssetLibraryPage() {
         void queryClient.invalidateQueries({
             queryKey: ['assets'],
         })
+
+        setCheckedAssetIds([])
+        setDeletionNotice(null)
     }
 
     function closePreview() {
@@ -174,6 +195,51 @@ export function AssetLibraryPage() {
         }
 
         setSelectedId(assetId)
+    }
+
+    function toggleAssetSelection(id: string, checked: boolean) {
+        setCheckedAssetIds(previous => {
+            if (checked) {
+                return previous.includes(id) ? previous : [...previous, id]
+            }
+
+            return previous.filter(item => item !== id)
+        })
+
+        setDeletionNotice(null)
+    }
+
+    function toggleAllAssets(checked: boolean) {
+        setCheckedAssetIds(checked ? assets.map(asset => asset.id) : [])
+
+        setDeletionNotice(null)
+    }
+
+    function openDeletionDialog() {
+        if (!assetsQuery.isSuccess || checkedCount === 0) {
+            return
+        }
+
+        setDeletionNotice(null)
+
+        setDeletionIds(checkedAssets.map(asset => asset.id))
+    }
+
+    function handleAssetsDeleted(result: AssetDeletionResponse) {
+        setDeletionIds(null)
+        setCheckedAssetIds([])
+        setSelectedId(null)
+
+        setDeletionNotice(result.completed ? 'completed' : 'pending')
+
+        setParams(previous => ({
+            ...previous,
+            offset: 0,
+        }))
+
+        void queryClient.invalidateQueries({
+            queryKey: ['assets'],
+        })
     }
 
     return (
@@ -309,6 +375,62 @@ export function AssetLibraryPage() {
                 </Button>
             </div>
 
+            {assetsQuery.isSuccess && assets.length > 0 && (
+                <div className={styles.selectionToolbar}>
+                    <Checkbox
+                        checked={allAssetsChecked}
+                        onChange={event => {
+                            toggleAllAssets(event.target.checked)
+                        }}
+                    >
+                        {t('management.selectAll')}
+                    </Checkbox>
+
+                    <span className={styles.selectionCount}>
+                        {t('management.selectedCount', {
+                            count: checkedCount,
+                        })}
+                    </span>
+
+                    {checkedCount > 0 && (
+                        <div className={styles.selectionActions}>
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                    setCheckedAssetIds([])
+                                }}
+                            >
+                                {t('management.clearSelection')}
+                            </Button>
+
+                            <Button
+                                variant="danger"
+                                size="sm"
+                                disabled={assetsQuery.isFetching}
+                                onClick={openDeletionDialog}
+                            >
+                                <Trash2 size={16} aria-hidden="true" />
+
+                                {t('management.deleteSelected')}
+                            </Button>
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {deletionNotice && (
+                <Alert
+                    tone={deletionNotice === 'completed' ? 'success' : 'warning'}
+                    title={
+                        deletionNotice === 'completed'
+                            ? t('management.deleted')
+                            : t('management.deletionPending')
+                    }
+                    announce
+                />
+            )}
+
             {assetsQuery.isPending && (
                 <ProgressBar label={t('gallery.loading')} showValue={false} />
             )}
@@ -338,7 +460,11 @@ export function AssetLibraryPage() {
                             role="region"
                             aria-label={t('details.title')}
                         >
-                            <AssetDetails asset={selectedAsset} onClose={closePreview} />
+                            <AssetDetails
+                                key={selectedAsset.id}
+                                asset={selectedAsset}
+                                onClose={closePreview}
+                            />
                         </div>
                     )}
 
@@ -355,6 +481,10 @@ export function AssetLibraryPage() {
                                     key={asset.id}
                                     asset={asset}
                                     selected={selectedId === asset.id}
+                                    checked={checkedAssetIds.includes(asset.id)}
+                                    onCheckedChange={checked => {
+                                        toggleAssetSelection(asset.id, checked)
+                                    }}
                                     onPreview={trigger => {
                                         openPreview(asset.id, trigger)
                                     }}
@@ -398,6 +528,15 @@ export function AssetLibraryPage() {
                     <ChevronRight size={18} aria-hidden="true" />
                 </Button>
             </nav>
+            {deletionIds && (
+                <AssetDeletionDialog
+                    assetIds={deletionIds}
+                    onClose={() => {
+                        setDeletionIds(null)
+                    }}
+                    onDeleted={handleAssetsDeleted}
+                />
+            )}
         </section>
     )
 }

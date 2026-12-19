@@ -4,26 +4,13 @@ import type { FormEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import {
-    assetCategories,
-    updateAsset,
-} from '../../../api/assetApi'
+import { assetCategories, updateAsset } from '../../../api/assetApi'
 
-import {
-    Button,
-    Input,
-    Select,
-} from '../../../components/ui/Controls'
+import { Button, Input, Select } from '../../../components/ui/Controls'
 
-import {
-    Alert,
-    ProgressBar,
-} from '../../../components/feedback/Feedback'
+import { Alert, ProgressBar } from '../../../components/feedback/Feedback'
 
-import type {
-    Asset,
-    AssetCategory,
-} from '../../../types/asset'
+import type { Asset, AssetCategory } from '../../../types/asset'
 
 import styles from '../AssetLibraryPage.module.css'
 
@@ -33,19 +20,14 @@ interface AssetMetadataEditorProps {
     onSaved: () => void
 }
 
-export function AssetMetadataEditor({
-                                        asset,
-                                        onCancel,
-                                        onSaved,
-                                    }: AssetMetadataEditorProps) {
+export function AssetMetadataEditor({ asset, onCancel, onSaved }: AssetMetadataEditorProps) {
     const { t } = useTranslation('assets')
     const { t: common } = useTranslation('common')
 
     const queryClient = useQueryClient()
 
     const [name, setName] = useState(asset.name)
-    const [category, setCategory] =
-        useState<AssetCategory>(asset.category)
+    const [category, setCategory] = useState<AssetCategory>(asset.category)
 
     const [invalidName, setInvalidName] = useState(false)
 
@@ -67,13 +49,9 @@ export function AssetMetadataEditor({
         },
     })
 
-    const hasChanges =
-        name.trim() !== asset.name ||
-        category !== asset.category
+    const hasChanges = name.trim() !== asset.name || category !== asset.category
 
-    function handleSubmit(
-        event: FormEvent<HTMLFormElement>,
-    ) {
+    function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
 
         if (update.isPending || !hasChanges) {
@@ -90,10 +68,7 @@ export function AssetMetadataEditor({
     }
 
     return (
-        <form
-            className={styles.metadataEditor}
-            onSubmit={handleSubmit}
-        >
+        <form className={styles.metadataEditor} onSubmit={handleSubmit}>
             <label className={styles.field}>
                 <span>{t('upload.name')}</span>
 
@@ -116,9 +91,7 @@ export function AssetMetadataEditor({
                     value={category}
                     disabled={update.isPending}
                     onChange={event => {
-                        setCategory(
-                            event.target.value as AssetCategory,
-                        )
+                        setCategory(event.target.value as AssetCategory)
                     }}
                 >
                     {assetCategories.map(item => (
@@ -129,42 +102,18 @@ export function AssetMetadataEditor({
                 </Select>
             </label>
 
-            {invalidName && (
-                <Alert
-                    tone="danger"
-                    title={t('upload.invalidName')}
-                    announce
-                />
-            )}
+            {invalidName && <Alert tone="danger" title={t('upload.invalidName')} announce />}
 
-            {update.isError && (
-                <Alert
-                    tone="danger"
-                    title={t('management.saveFailed')}
-                    announce
-                />
-            )}
+            {update.isError && <Alert tone="danger" title={t('management.saveFailed')} announce />}
 
-            {update.isPending && (
-                <ProgressBar
-                    label={t('management.saving')}
-                    showValue={false}
-                />
-            )}
+            {update.isPending && <ProgressBar label={t('management.saving')} showValue={false} />}
 
             <div className={styles.managementActions}>
-                <Button
-                    variant="ghost"
-                    disabled={update.isPending}
-                    onClick={onCancel}
-                >
+                <Button variant="ghost" disabled={update.isPending} onClick={onCancel}>
                     {common('actions.cancel')}
                 </Button>
 
-                <Button
-                    type="submit"
-                    disabled={!hasChanges || update.isPending}
-                >
+                <Button type="submit" disabled={!hasChanges || update.isPending}>
                     {common('actions.save')}
                 </Button>
             </div>

@@ -11,6 +11,13 @@ import type { Asset } from '../../../types/asset'
 
 import styles from '../AssetLibraryPage.module.css'
 
+import { useState } from 'react'
+
+import { Alert } from '../../../components/feedback/Feedback'
+
+import { AssetMetadataEditor } from './AssetMetadataEditor'
+import { AssetUsage } from './AssetUsage'
+
 interface AssetDetailsProps {
     asset: Asset
     onClose: () => void
@@ -19,6 +26,8 @@ interface AssetDetailsProps {
 export function AssetDetails({ asset, onClose }: AssetDetailsProps) {
     const { t, i18n } = useTranslation('assets')
     const { t: common } = useTranslation('common')
+    const [isEditing, setIsEditing] = useState(false)
+    const [metadataSaved, setMetadataSaved] = useState(false)
 
     const size = new Intl.NumberFormat(i18n.resolvedLanguage, {
         maximumFractionDigits: 2,
@@ -88,6 +97,35 @@ export function AssetDetails({ asset, onClose }: AssetDetailsProps) {
                             </div>
                         ))}
                     </dl>
+
+                    {isEditing ? (
+                        <AssetMetadataEditor
+                            asset={asset}
+                            onCancel={() => {
+                                setIsEditing(false)
+                            }}
+                            onSaved={() => {
+                                setIsEditing(false)
+                                setMetadataSaved(true)
+                            }}
+                        />
+                    ) : (
+                        <Button
+                            variant="secondary"
+                            onClick={() => {
+                                setMetadataSaved(false)
+                                setIsEditing(true)
+                            }}
+                        >
+                            {t('management.edit')}
+                        </Button>
+                    )}
+
+                    {metadataSaved && (
+                        <Alert tone="success" title={t('management.saved')} announce />
+                    )}
+
+                    <AssetUsage assetId={asset.id} />
 
                     <a
                         href={getAssetDownloadUrl(asset.id)}

@@ -4,7 +4,7 @@ import { Eye } from 'lucide-react'
 
 import { getAssetThumbnailUrl } from '../../../api/assetApi'
 
-import { Button } from '../../../components/ui/Controls'
+import { Button, Checkbox } from '../../../components/ui/Controls'
 
 import type { Asset } from '../../../types/asset'
 
@@ -13,10 +13,18 @@ import styles from '../AssetLibraryPage.module.css'
 interface AssetCardProps {
     asset: Asset
     selected: boolean
+    checked: boolean
+    onCheckedChange: (checked: boolean) => void
     onPreview: (trigger: HTMLButtonElement) => void
 }
 
-export function AssetCard({ asset, selected, onPreview }: AssetCardProps) {
+export function AssetCard({
+    asset,
+    selected,
+    checked,
+    onCheckedChange,
+    onPreview,
+}: AssetCardProps) {
     const { t, i18n } = useTranslation('assets')
 
     const formattedSize = new Intl.NumberFormat(i18n.resolvedLanguage, {
@@ -25,11 +33,26 @@ export function AssetCard({ asset, selected, onPreview }: AssetCardProps) {
 
     return (
         <article className={styles.assetCard} data-selected={selected}>
+            <div className={styles.selectionControl}>
+                <Checkbox
+                    checked={checked}
+                    onChange={event => {
+                        onCheckedChange(event.target.checked)
+                    }}
+                >
+                    <span className="sr-only">
+                        {t('management.selectAsset', {
+                            name: asset.name,
+                        })}
+                    </span>
+                </Checkbox>
+            </div>
             <button
                 type="button"
                 className={styles.thumbnailButton}
                 aria-label={`${t('gallery.preview')}: ${asset.name}`}
                 onClick={event => onPreview(event.currentTarget)}
+                data-checked={checked}
             >
                 <img
                     src={getAssetThumbnailUrl(asset.id)}

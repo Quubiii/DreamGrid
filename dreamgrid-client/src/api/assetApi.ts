@@ -90,70 +90,50 @@ export function getAssetDownloadUrl(id: string): string {
     return `/api/assets/${encodeURIComponent(id)}/download`
 }
 
-export function updateAsset(
-    id: string,
-    input: UpdateAssetInput,
-): Promise<Asset> {
-    return apiJson<Asset>(
-        `/api/assets/${encodeURIComponent(id)}`,
-        {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(input),
+export function updateAsset(id: string, input: UpdateAssetInput): Promise<Asset> {
+    return apiJson<Asset>(`/api/assets/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
         },
-    )
+        body: JSON.stringify(input),
+    })
 }
 
-export function getAssetUsage(
-    id: string,
-    signal?: AbortSignal,
-): Promise<AssetUsageResponse> {
-    return apiJson<AssetUsageResponse>(
-        `/api/assets/${encodeURIComponent(id)}/usage`,
-        {
-            signal,
-            cache: 'no-store',
-        },
-    )
+export function getAssetUsage(id: string, signal?: AbortSignal): Promise<AssetUsageResponse> {
+    return apiJson<AssetUsageResponse>(`/api/assets/${encodeURIComponent(id)}/usage`, {
+        signal,
+        cache: 'no-store',
+    })
 }
 
 export function previewAssetDeletion(
     assetIds: string[],
     signal?: AbortSignal,
 ): Promise<AssetDeletionPreview> {
-    return apiJson<AssetDeletionPreview>(
-        '/api/assets/deletion-preview',
-        {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                assetIds,
-                confirmed: false,
-            }),
-            signal,
-            cache: 'no-store',
+    return apiJson<AssetDeletionPreview>('/api/assets/deletion-preview', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
         },
-    )
+        body: JSON.stringify({
+            assetIds,
+            confirmed: false,
+        }),
+        signal,
+        cache: 'no-store',
+    })
 }
 
-export function deleteAssets(
-    assetIds: string[],
-): Promise<AssetDeletionResponse> {
-    return apiJson<AssetDeletionResponse>(
-        '/api/assets/delete',
-        {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                assetIds,
-                confirmed: true,
-            }),
+export function deleteAssets(assetIds: string[]): Promise<AssetDeletionResponse> {
+    return apiJson<AssetDeletionResponse>('/api/assets/delete', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
         },
-    )
+        body: JSON.stringify({
+            assetIds,
+            confirmed: true,
+        }),
+    })
 }
