@@ -54,6 +54,7 @@ builder.Services.AddSingleton<AssetService>();
 builder.Services.AddSingleton<StorageManagementService>();
 builder.Services.AddSingleton<ISceneRepository, SqliteSceneRepository>();
 builder.Services.AddSingleton<SceneService>();
+builder.Services.AddSingleton<PresentationService>();
 builder.Services.AddSingleton<AssetDeletionRepository>();
 builder.Services.AddSingleton<AssetDeletionService>();
 builder.Services.AddSingleton<SystemHealthService>();
@@ -87,5 +88,6 @@ app.MapHealthEndpoints();
 app.MapSceneEndpoints();
 app.MapAssetEndpoints();
 app.MapStorageEndpoints();
+app.MapPresentationEndpoints();
 
 app.Run();

@@ -10,8 +10,14 @@ public sealed class StorageCapacity
 
     private readonly string _uploadTemporaryPath;
 
-    public long MinimumFreeBytes { get; }
-    public long LowStorageWarningBytes { get; }
+    public long MinimumFreeBytes
+    {
+        get;
+    }
+    public long LowStorageWarningBytes
+    {
+        get;
+    }
 
     public StorageCapacity(
         AssetStorage storage,
@@ -28,7 +34,7 @@ public sealed class StorageCapacity
             "Storage:MinimumFreeBytes",
             512L * 1024 * 1024
         );
-        
+
         var warningBytes = configuration.GetValue<long>(
             "Storage:LowStorageWarningBytes",
             1024L * 1024 * 1024
@@ -51,7 +57,7 @@ public sealed class StorageCapacity
         return GetDriveInfo(_storage.RootPath)
             .AvailableFreeSpace;
     }
-    
+
     public long GetUploadAvailableBytes()
     {
         return GetDriveInfo(_uploadTemporaryPath)

@@ -4,18 +4,30 @@ namespace DreamGrid.Api.Domain.Entities;
 
 public sealed class VisibilityZone
 {
-    public Guid Id { get; }
-    public string Name { get; }
-    
-    public IReadOnlyList<MapPoint> Vertices { get; }
-    
-    public bool IsRevealed { get; private set; }
+    public Guid Id
+    {
+        get;
+    }
+    public string Name
+    {
+        get;
+    }
+
+    public IReadOnlyList<MapPoint> Vertices
+    {
+        get;
+    }
+
+    public bool IsRevealed
+    {
+        get; private set;
+    }
 
     internal VisibilityZone(string name, IEnumerable<MapPoint> vertices)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentNullException.ThrowIfNull(vertices);
-        
+
         var points = vertices.ToArray();
 
         if (points.Length < 3)
@@ -42,7 +54,7 @@ public sealed class VisibilityZone
         {
             throw new ArgumentException("A visibility zone must have a non-zero area.", nameof(vertices));
         }
-        
+
         Id = Guid.NewGuid();
         Name = name.Trim();
         Vertices = Array.AsReadOnly(points);

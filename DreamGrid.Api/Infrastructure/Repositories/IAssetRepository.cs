@@ -14,7 +14,7 @@ public interface IAssetRepository
         bool descending = true,
         bool unusedOnly = false
     );
-    
+
     IReadOnlyList<AssetStorageEntry> GetStorageEntries();
 
     Asset? GetById(Guid id);

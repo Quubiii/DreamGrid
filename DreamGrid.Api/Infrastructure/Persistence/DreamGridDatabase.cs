@@ -5,7 +5,7 @@ namespace DreamGrid.Api.Infrastructure.Persistence;
 
 public sealed class DreamGridDatabase
 {
-    private const int SchemaVersion = 4;
+    private const int SchemaVersion = 5;
 
     private readonly string _connectionString;
 
@@ -213,6 +213,50 @@ public sealed class DreamGridDatabase
                                         );
 
                                         PRAGMA user_version = 4;
+                                        """;
+
+            schemaCommand.ExecuteNonQuery();
+        }
+        if (currentVersion is 0 or 1 or 2 or 3 or 4)
+        {
+            schemaCommand.CommandText = """
+                                        CREATE TABLE presentation_state
+                                        (
+                                            id INTEGER PRIMARY KEY
+                                                CHECK (id = 1),
+
+                                            revision INTEGER NOT NULL DEFAULT 0
+                                                CHECK (revision >= 0),
+
+                                            is_blackout INTEGER NOT NULL DEFAULT 0
+                                                CHECK (is_blackout IN (0, 1)),
+
+                                            scene_id TEXT NULL
+                                                REFERENCES scenes(id) ON DELETE RESTRICT,
+
+                                            asset_id TEXT NULL
+                                                REFERENCES assets(id) ON DELETE RESTRICT,
+
+                                            snapshot_json TEXT NULL,
+
+                                            CHECK (
+                                                (
+                                                    scene_id IS NULL
+                                                    AND asset_id IS NULL
+                                                    AND snapshot_json IS NULL
+                                                )
+                                                OR
+                                                (
+                                                    scene_id IS NOT NULL
+                                                    AND snapshot_json IS NOT NULL
+                                                )
+                                            )
+                                        );
+
+                                        INSERT INTO presentation_state (id)
+                                        VALUES (1);
+
+                                        PRAGMA user_version = 5;
                                         """;
 
             schemaCommand.ExecuteNonQuery();

@@ -1,4 +1,5 @@
-@host = http://localhost:5000
+@host = http://localhost:5080
+@presentationSceneId = 64415664-838e-4747-b810-141023a24721
 
 ### 01. Health check
 GET {{host}}/api/health
@@ -1436,3 +1437,61 @@ GET {{host}}/api/storage
         client.assert(response.body.integrity.issueCount === 0);
     });
 %}
+
+### 92. Get presentation state
+GET {{host}}/api/presentation
+Accept: application/json
+
+
+### 93. Publish scene
+POST {{host}}/api/presentation/publish/{{presentationSceneId}}
+Accept: application/json
+
+
+### 94. Enable blackout
+POST {{host}}/api/presentation/blackout
+Content-Type: application/json
+
+{
+  "enabled": true
+}
+
+
+### 95. Get blackout state
+GET {{host}}/api/presentation
+Accept: application/json
+
+
+### 96. Disable blackout
+POST {{host}}/api/presentation/blackout
+Content-Type: application/json
+
+{
+  "enabled": false
+}
+
+
+### 97. Attempt to delete published scene
+DELETE {{host}}/api/scenes/{{presentationSceneId}}
+
+
+### 98. Publish nonexistent scene
+POST {{host}}/api/presentation/publish/00000000-0000-0000-0000-000000000001
+Accept: application/json
+
+
+### 99. Invalid blackout request
+POST {{host}}/api/presentation/blackout
+Content-Type: application/json
+
+{}
+
+
+### 100. Show welcome screen
+POST {{host}}/api/presentation/welcome
+Accept: application/json
+
+
+### 101. Get final presentation state
+GET {{host}}/api/presentation
+Accept: application/json

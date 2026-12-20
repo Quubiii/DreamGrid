@@ -2,8 +2,14 @@ namespace DreamGrid.Api.Domain.ValueObjects;
 
 public readonly record struct MapPoint
 {
-    public double X { get; }
-    public double Y { get; }
+    public double X
+    {
+        get;
+    }
+    public double Y
+    {
+        get;
+    }
 
     public MapPoint(double x, double y)
     {
@@ -16,7 +22,7 @@ public readonly record struct MapPoint
         {
             throw new ArgumentOutOfRangeException(nameof(y));
         }
-        
+
         X = x;
         Y = y;
     }

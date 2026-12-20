@@ -1,8 +1,8 @@
 using DreamGrid.Api.Contracts.Scenes;
 using DreamGrid.Api.Domain.Entities;
 using DreamGrid.Api.Domain.Enums;
-using DreamGrid.Api.Infrastructure.Repositories;
 using DreamGrid.Api.Domain.ValueObjects;
+using DreamGrid.Api.Infrastructure.Repositories;
 using DreamGrid.Api.Services;
 
 namespace DreamGrid.Api.Endpoints;
@@ -129,7 +129,7 @@ public static class SceneEndpoints
             SceneResponse.FromScene(scene)
         );
     }
-    
+
     private static IResult UpdateScene(
         Guid id,
         UpdateSceneRequest request,
@@ -244,8 +244,17 @@ public static class SceneEndpoints
 
     private static IResult DeleteScene(
         Guid id,
-        ISceneRepository repository)
+        ISceneRepository repository,
+        PresentationService presentation)
     {
+        if (presentation.IsPublished(id))
+        {
+            return Results.Conflict(new
+            {
+                Error = "The published scene cannot be deleted."
+            });
+        }
+
         if (!repository.Remove(id))
         {
             return Results.NotFound(new
@@ -256,7 +265,7 @@ public static class SceneEndpoints
 
         return Results.NoContent();
     }
-    
+
     private static IResult DuplicateScene(
         Guid id,
         DuplicateSceneRequest request,
@@ -316,7 +325,7 @@ public static class SceneEndpoints
                    StringComparison.OrdinalIgnoreCase
                );
     }
-    
+
     private static bool TryParseFitMode(
         string? value,
         out ContentFitMode fitMode)

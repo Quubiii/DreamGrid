@@ -4,13 +4,28 @@ public sealed record SceneConfiguration
 {
     public const double MaxFrameWidth = 0.1;
 
-    public ContentTransform Transform { get; }
+    public ContentTransform Transform
+    {
+        get;
+    }
 
-    public string? BackgroundColor { get; }
-    public string? FrameColor { get; }
-    public double? FrameWidth { get; }
+    public string? BackgroundColor
+    {
+        get;
+    }
+    public string? FrameColor
+    {
+        get;
+    }
+    public double? FrameWidth
+    {
+        get;
+    }
 
-    public static SceneConfiguration Default { get; } = new(
+    public static SceneConfiguration Default
+    {
+        get;
+    } = new(
         ContentTransform.Default,
         null,
         null,
