@@ -1,17 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react'
 
-import { CheckCircle, AlertTriangle, XCircle, Info } from 'lucide-react'
-
 import styles from './Feedback.module.css'
 
 type FeedbackTone = 'success' | 'warning' | 'danger' | 'info'
-
-const feedbackIcons = {
-    success: CheckCircle,
-    warning: AlertTriangle,
-    danger: XCircle,
-    info: Info,
-}
 
 interface StatusBadgeProps {
     tone: FeedbackTone
@@ -36,14 +27,12 @@ interface AlertProps {
 }
 
 export function Alert({ tone, title, children, announce = false }: AlertProps) {
-    const Icon = feedbackIcons[tone]
-
     return (
         <div
             role={announce ? (tone === 'danger' ? 'alert' : 'status') : undefined}
             className={[styles.alert, styles[tone]].join(' ')}
         >
-            <Icon size={20} aria-hidden="true" />
+            <span className={styles.statusDot} aria-hidden="true" />
 
             <div className={styles.alertContent}>
                 <strong className={styles.alertTitle}>{title}</strong>

@@ -1,0 +1,260 @@
+/* Toolbar */
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: var(--space-3);
+}
+
+.toolbar > input {
+    flex: 1;
+
+    min-width: 12rem;
+}
+
+/* Scene editor */
+
+.panelAnchor {
+    min-width: 0;
+
+    scroll-margin-top: var(--space-4);
+}
+
+.editor {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--space-4);
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: var(--space-2);
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+}
+
+.notes {
+    width: 100%;
+    min-height: 8rem;
+
+    padding: var(--space-3);
+
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-control);
+
+    background-color: var(--color-surface);
+
+    color: var(--color-text);
+
+    font: inherit;
+
+    resize: vertical;
+}
+
+.notes:focus-visible {
+    outline: 1px solid var(--color-action-secondary);
+}
+
+.formActions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+
+    gap: var(--space-3);
+}
+
+/* Scene gallery */
+
+.gallery {
+    display: grid;
+
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+
+    align-items: stretch;
+
+    gap: var(--space-4);
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    overflow: hidden;
+
+    background-color: var(--color-surface);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+
+    transition:
+        border-color var(--duration-fast),
+        box-shadow var(--duration-fast);
+}
+
+.card:hover {
+    border-color: var(--color-action-secondary);
+}
+
+/* Scene thumbnails */
+
+.thumbnail {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    aspect-ratio: 16 / 9;
+
+    overflow: hidden;
+
+    background-color: var(--color-background);
+}
+
+.thumbnail img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+}
+
+.noAsset {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: var(--space-3);
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+}
+
+.noAsset svg {
+    color: var(--color-action-secondary);
+}
+
+/* Scene metadata */
+
+.cardBody {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
+    min-width: 0;
+
+    gap: var(--space-3);
+
+    padding: var(--space-4);
+}
+
+.mode {
+    color: var(--color-action-secondary);
+
+    font-family: var(--font-heading);
+
+    font-size: 0.75rem;
+    font-weight: var(--font-weight-semibold);
+
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.sceneName {
+    margin: 0;
+
+    color: var(--color-text);
+
+    font-family: var(--font-heading);
+    font-size: var(--font-size-lg);
+
+    overflow-wrap: anywhere;
+}
+
+.cardActions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: var(--space-2);
+
+    margin-top: auto;
+    padding-top: var(--space-2);
+}
+
+/* Empty state */
+
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: var(--space-3);
+
+    min-height: 14rem;
+
+    padding: var(--space-6);
+
+    border: 1px dashed var(--color-border);
+
+    background-color: var(--color-surface);
+
+    color: var(--color-text-muted);
+
+    text-align: center;
+}
+
+.empty svg {
+    color: var(--color-action-secondary);
+}
+
+.empty p {
+    margin: 0;
+}
+
+/* Neutral theme */
+
+:global(:root[data-theme='cloud']) .mode {
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+/* Responsive layout */
+
+@media (max-width: 600px) {
+    .toolbar > input {
+        width: 100%;
+        min-width: 0;
+        flex-basis: 100%;
+    }
+
+    .toolbar > button {
+        flex: 1;
+    }
+
+    .formActions > button {
+        flex: 1;
+    }
+
+    .cardActions > button {
+        flex: 1;
+    }
+
+    .gallery {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
