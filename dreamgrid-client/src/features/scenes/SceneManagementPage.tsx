@@ -19,6 +19,8 @@ import type { Scene } from '../../types/scene'
 import { SceneEditor } from './components/SceneEditor'
 import { SceneCard } from './components/SceneCard'
 
+import { SceneVisualEditor } from './components/SceneVisualEditor'
+
 import type { SceneCardAction } from './components/SceneCard'
 
 import layout from '../../admin/layout/AdminShell.module.css'
@@ -275,6 +277,12 @@ export function SceneManagementPage() {
                                 closePanel()
                                 setNotice('saved')
                             }}
+                        />
+                    ) : panel.kind === 'configure' ? (
+                        <SceneVisualEditor
+                            key={panel.scene.id}
+                            scene={panel.scene}
+                            onClose={closePanel}
                         />
                     ) : (
                         <HudPanel

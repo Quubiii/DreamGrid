@@ -34,5 +34,39 @@
     "SceneIllustration": "Ilustracja sceny",
     "Handout": "Handout",
     "Ambient": "Atmosfera"
+  },
+  "visual": {
+    "configure": "Konfiguruj scenę",
+    "preview": "Podgląd sceny",
+    "previewHint": "Przeciągnij obraz, aby zmienić jego położenie.",
+    "privatePreview": "Podgląd GM — niewidoczny dla graczy",
+    "transform": "Transformacja",
+    "appearance": "Wygląd",
+    "scale": "Skalowanie",
+    "offsetX": "Przesunięcie X",
+    "offsetY": "Przesunięcie Y",
+    "rotation": "Obrót",
+    "fit": "Dopasowanie obrazu",
+    "background": "Kolor tła",
+    "customBackground": "Własny kolor tła",
+    "frameColor": "Kolor ramki",
+    "frameWidth": "Grubość ramki",
+    "resetTransform": "Reset transformacji",
+    "resetAppearance": "Reset wyglądu",
+    "save": "Zapisz konfigurację",
+    "saved": "Konfiguracja została zapisana.",
+    "unsaved": "Niezapisane zmiany",
+    "synchronized": "Konfiguracja zapisana",
+    "discard": "Odrzuć zmiany",
+    "discardWarning": "Niezapisane zmiany zostaną utracone.",
+    "continueEditing": "Kontynuuj edycję",
+    "saveFailed": "Nie udało się zapisać konfiguracji.",
+    "conflict": "Konfiguracja sceny zmieniła się w międzyczasie. Zamknij edytor i otwórz go ponownie.",
+    "imageFailed": "Nie udało się wczytać obrazu sceny.",
+    "fitModes": {
+      "Contain": "Zachowaj cały obraz",
+      "Cover": "Wypełnij ekran",
+      "Stretch": "Rozciągnij obraz"
+    }
   }
 }
