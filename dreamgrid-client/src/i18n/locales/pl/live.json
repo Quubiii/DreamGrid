@@ -38,5 +38,21 @@
     "Welcome": "Ekran powitalny",
     "Scene": "Scena opublikowana",
     "Blackout": "Ekran wygaszony"
+  },
+  "displayFeedback": {
+    "title": "Stan ekranu stołu",
+    "description": "Informacje o renderowaniu prezentacji na podłączonych ekranach.",
+    "online": "Aktywne ekrany: {{count}}",
+    "none": "Nie wykryto aktywnych ekranów stołu.",
+    "failed": "Nie udało się sprawdzić stanu ekranów stołu.",
+    "waiting": "Sprawdzanie podłączonych ekranów...",
+    "device": "Ekran {{id}}",
+    "ready": "Zsynchronizowany",
+    "loading": "Oczekiwanie na prezentację",
+    "error": "Błąd wyświetlania",
+    "target": "Odebrana wersja",
+    "rendered": "Wyświetlona wersja",
+    "noRendered": "Brak potwierdzenia",
+    "errorHint": "Ekran nie zdołał załadować nowej sceny. Poprzednia prezentacja pozostaje widoczna, jeśli była dostępna."
   }
 }

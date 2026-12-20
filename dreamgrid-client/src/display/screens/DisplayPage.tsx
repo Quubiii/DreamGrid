@@ -9,6 +9,8 @@ import { usePresentation } from '../../features/presentation/hooks/usePresentati
 
 import { useAppearanceStore } from '../../stores/appearanceStore'
 
+import { DisplayFeedbackReporter } from '../../features/presentation/components/DisplayFeedbackReporter'
+
 const DIAGNOSTICS_REVEAL_DELAY = 4000
 const DIAGNOSTICS_STEP_DURATION = 500
 const DIAGNOSTICS_RESULT_DURATION = 1300
@@ -92,6 +94,7 @@ export function DisplayPage() {
             <LiveSceneDisplay
                 scene={presentationState.scene}
                 blackout={presentationState.mode === 'Blackout'}
+                revision={presentationState.revision}
             />
         )
     }
@@ -104,12 +107,24 @@ export function DisplayPage() {
             : systemState
 
     return (
-        <SystemScreen
-            state={state}
-            health={currentHealth}
-            isFetching={health.isFetching}
-            onRetry={() => void health.refetch()}
-            revealedServiceCount={isStartingUp ? revealedServiceCount : DIAGNOSTICS_SERVICE_COUNT}
-        />
+        <>
+            <SystemScreen
+                state={state}
+                health={currentHealth}
+                isFetching={health.isFetching}
+                onRetry={() => void health.refetch()}
+                revealedServiceCount={
+                    isStartingUp ? revealedServiceCount : DIAGNOSTICS_SERVICE_COUNT
+                }
+            />
+
+            {!previewInitialization && presentationState?.mode === 'Welcome' && (
+                <DisplayFeedbackReporter
+                    revision={presentationState.revision}
+                    renderedRevision={state === 'welcome' ? presentationState.revision : null}
+                    status={state === 'welcome' ? 'Ready' : 'Loading'}
+                />
+            )}
+        </>
     )
 }

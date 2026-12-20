@@ -57,6 +57,7 @@ builder.Services.AddSingleton<ISceneRepository, SqliteSceneRepository>();
 builder.Services.AddSingleton<SceneService>();
 builder.Services.AddSingleton<PresentationService>();
 builder.Services.AddSingleton<PresentationNotifier>();
+builder.Services.AddSingleton<DisplayFeedbackService>();
 builder.Services.AddSingleton<AssetDeletionRepository>();
 builder.Services.AddSingleton<AssetDeletionService>();
 builder.Services.AddSingleton<SystemHealthService>();
@@ -91,6 +92,7 @@ app.MapSceneEndpoints();
 app.MapAssetEndpoints();
 app.MapStorageEndpoints();
 app.MapPresentationEndpoints();
+app.MapDisplayFeedbackEndpoints();
 
 app.MapHub<PresentationHub>("/hubs/presentation");
 

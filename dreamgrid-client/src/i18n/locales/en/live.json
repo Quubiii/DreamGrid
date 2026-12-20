@@ -38,5 +38,21 @@
     "Welcome": "Welcome screen",
     "Scene": "Scene published",
     "Blackout": "Blackout active"
+  },
+  "displayFeedback": {
+    "title": "Tabletop display status",
+    "description": "Rendering feedback reported by connected tabletop displays.",
+    "online": "Active displays: {{count}}",
+    "none": "No active tabletop displays detected.",
+    "failed": "Unable to check tabletop display status.",
+    "waiting": "Checking connected displays...",
+    "device": "Display {{id}}",
+    "ready": "Synchronized",
+    "loading": "Waiting for presentation",
+    "error": "Rendering failed",
+    "target": "Received revision",
+    "rendered": "Rendered revision",
+    "noRendered": "Not confirmed",
+    "errorHint": "The display could not load the requested scene. The previous presentation is preserved if available."
   }
 }

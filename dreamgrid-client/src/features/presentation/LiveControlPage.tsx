@@ -24,6 +24,8 @@ import { SceneVisualEditor } from '../scenes/components/SceneVisualEditor'
 import { LiveSceneDisplay } from './components/LiveSceneDisplay'
 import { usePresentation } from './hooks/usePresentation'
 
+import { DisplayFeedbackPanel } from './components/DisplayFeedbackPanel'
+
 import type { Scene } from '../../types/scene'
 import type { PresentationState } from '../../types/presentation'
 
@@ -434,6 +436,8 @@ export function LiveControlPage() {
                             </Button>
                         </div>
                     </HudPanel>
+
+                    <DisplayFeedbackPanel revision={state?.revision ?? null} />
                 </div>
             </div>
         </section>

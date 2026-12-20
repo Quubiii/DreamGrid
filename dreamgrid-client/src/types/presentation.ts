@@ -23,3 +23,17 @@ export interface PresentationState {
     mode: DisplayMode
     scene: PublishedScene | null
 }
+
+export type DisplayRenderStatus = 'Loading' | 'Ready' | 'Error'
+
+export interface DisplayFeedbackInput {
+    displayId: string
+    sequence: number
+    revision: number
+    renderedRevision: number | null
+    status: DisplayRenderStatus
+}
+
+export interface DisplayFeedback extends DisplayFeedbackInput {
+    lastSeenAt: string
+}

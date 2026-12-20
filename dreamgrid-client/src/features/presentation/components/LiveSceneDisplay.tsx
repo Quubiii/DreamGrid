@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next'
 
 import { SceneRenderer } from '../../scenes/rendering/SceneRenderer'
 
-import type { PublishedScene } from '../../../types/presentation'
+import { DisplayFeedbackReporter } from './DisplayFeedbackReporter'
+
+import type { PublishedScene, DisplayRenderStatus } from '../../../types/presentation'
 
 import styles from './LiveSceneDisplay.module.css'
 
@@ -14,27 +16,31 @@ interface LiveSceneDisplayProps {
     scene: PublishedScene | null
     blackout: boolean
     embedded?: boolean
+    revision?: number
 }
 
 interface SceneEntry {
     key: string
     scene: PublishedScene
+    revision: number | null
 }
 
 interface SceneLayerProps {
     entry: SceneEntry
     visible: boolean
     onReady: (entry: SceneEntry) => void
+    onFailure: (entry: SceneEntry) => void
 }
 
-function createEntry(scene: PublishedScene): SceneEntry {
+function createEntry(scene: PublishedScene, revision: number | null): SceneEntry {
     return {
         key: JSON.stringify(scene),
         scene,
+        revision,
     }
 }
 
-function SceneLayer({ entry, visible, onReady }: SceneLayerProps) {
+function SceneLayer({ entry, visible, onReady, onFailure }: SceneLayerProps) {
     const { t } = useTranslation('system')
 
     const [failed, setFailed] = useState(false)
@@ -72,6 +78,7 @@ function SceneLayer({ entry, visible, onReady }: SceneLayerProps) {
     function handleImageError() {
         if (!visible) {
             setFailed(true)
+            onFailure(entry)
         }
     }
 
@@ -89,15 +96,28 @@ function SceneLayer({ entry, visible, onReady }: SceneLayerProps) {
     )
 }
 
-export function LiveSceneDisplay({ scene, blackout, embedded = false }: LiveSceneDisplayProps) {
+export function LiveSceneDisplay({
+    scene,
+    blackout,
+    embedded = false,
+    revision,
+}: LiveSceneDisplayProps) {
     const { t } = useTranslation('system')
 
     const [readyScene, setReadyScene] = useState<SceneEntry | null>(null)
 
-    const requestedScene = scene ? createEntry(scene) : null
+    const [failedSceneKey, setFailedSceneKey] = useState<string | null>(null)
+
+    const requestedScene = scene ? createEntry(scene, revision ?? null) : null
 
     const confirmScene = useCallback((entry: SceneEntry) => {
         setReadyScene(previous => (previous?.key === entry.key ? previous : entry))
+
+        setFailedSceneKey(previous => (previous === entry.key ? null : previous))
+    }, [])
+
+    const confirmFailure = useCallback((entry: SceneEntry) => {
+        setFailedSceneKey(entry.key)
     }, [])
 
     const layers: SceneEntry[] = []
@@ -109,6 +129,21 @@ export function LiveSceneDisplay({ scene, blackout, embedded = false }: LiveScen
     if (requestedScene && requestedScene.key !== readyScene?.key) {
         layers.push(requestedScene)
     }
+
+    const requestedSceneReady = requestedScene !== null && readyScene?.key === requestedScene.key
+
+    const requestedSceneFailed = requestedScene !== null && failedSceneKey === requestedScene.key
+
+    let renderStatus: DisplayRenderStatus = 'Loading'
+
+    if (blackout || requestedSceneReady) {
+        renderStatus = 'Ready'
+    } else if (requestedSceneFailed) {
+        renderStatus = 'Error'
+    }
+
+    const renderedRevision =
+        renderStatus === 'Ready' ? (revision ?? null) : (readyScene?.revision ?? null)
 
     const Container = embedded ? 'div' : 'main'
 
@@ -125,11 +160,20 @@ export function LiveSceneDisplay({ scene, blackout, embedded = false }: LiveScen
                         entry={entry}
                         visible={entry.key === readyScene?.key}
                         onReady={confirmScene}
+                        onFailure={confirmFailure}
                     />
                 ))}
             </div>
 
             {blackout && <div className={styles.blackout} aria-hidden="true" />}
+
+            {!embedded && revision !== undefined && (
+                <DisplayFeedbackReporter
+                    revision={revision}
+                    renderedRevision={renderedRevision}
+                    status={renderStatus}
+                />
+            )}
         </Container>
     )
 }
