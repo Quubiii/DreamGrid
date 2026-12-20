@@ -8,11 +8,15 @@ import enSystem from './locales/en/system.json'
 import enNavigation from './locales/en/navigation.json'
 import enAssets from './locales/en/assets.json'
 
+import plScenes from './locales/pl/scenes.json'
+import enScenes from './locales/en/scenes.json'
+
 const en = {
     common: enCommon,
     system: enSystem,
     navigation: enNavigation,
     assets: enAssets,
+    scenes: enScenes,
 }
 
 const pl = {
@@ -20,6 +24,7 @@ const pl = {
     system: plSystem,
     navigation: plNavigation,
     assets: plAssets,
+    scenes: plScenes,
 } satisfies typeof en
 
 export const resources = {
@@ -29,4 +34,4 @@ export const resources = {
 
 export const defaultNamespace = 'common'
 
-export const namespaces = ['common', 'system', 'navigation', 'assets'] as const
+export const namespaces = ['common', 'system', 'navigation', 'assets', 'scenes'] as const

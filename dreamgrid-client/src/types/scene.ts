@@ -27,3 +27,26 @@ export interface Scene {
     configuration: SceneConfiguration
     gmNotes: string
 }
+
+export interface CreateSceneInput {
+    name: string
+    assetId: string | null
+    presentationMode: PresentationMode
+}
+
+export interface UpdateSceneInput extends CreateSceneInput {
+    configuration: SceneConfiguration
+    gmNotes: string
+}
+
+export interface DuplicateSceneInput {
+    name: string
+}
+
+export const presentationModes = [
+    'Battlemap',
+    'WorldMap',
+    'SceneIllustration',
+    'Handout',
+    'Ambient',
+] as const satisfies readonly PresentationMode[]
