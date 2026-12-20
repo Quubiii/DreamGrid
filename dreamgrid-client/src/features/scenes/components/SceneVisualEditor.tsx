@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import type { PointerEvent } from 'react'
 
@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { useTranslation } from 'react-i18next'
 
-import { RotateCcw, Save, X } from 'lucide-react'
+import { RotateCcw, Save, X, Monitor } from 'lucide-react'
 
 import { getAsset } from '../../../api/assetApi'
 import { getScene, updateScene } from '../../../api/sceneApi'
@@ -35,6 +35,10 @@ import styles from './SceneVisualEditor.module.css'
 interface SceneVisualEditorProps {
     scene: Scene
     onClose: () => void
+    onPublish?: (scene: Scene) => void
+    onEditingChange?: (blocked: boolean) => void
+    publishDisabled?: boolean
+    locked?: boolean
 }
 
 interface DragOrigin {
@@ -65,9 +69,17 @@ function configurationsEqual(a: SceneConfiguration, b: SceneConfiguration): bool
     )
 }
 
-export function SceneVisualEditor({ scene, onClose }: SceneVisualEditorProps) {
+export function SceneVisualEditor({
+    scene,
+    onClose,
+    onPublish,
+    onEditingChange,
+    publishDisabled = false,
+    locked = false,
+}: SceneVisualEditorProps) {
     const { t, i18n } = useTranslation('scenes')
     const { t: common } = useTranslation('common')
+    const { t: live } = useTranslation('live')
 
     const queryClient = useQueryClient()
 
@@ -76,6 +88,7 @@ export function SceneVisualEditor({ scene, onClose }: SceneVisualEditorProps) {
     const [draft, setDraft] = useState<SceneConfiguration>(scene.configuration)
 
     const [imageFailed, setImageFailed] = useState(false)
+    const [loadedAssetId, setLoadedAssetId] = useState<string | null>(null)
     const [confirmClose, setConfirmClose] = useState(false)
 
     const dragRef = useRef<DragOrigin | null>(null)
@@ -128,7 +141,13 @@ export function SceneVisualEditor({ scene, onClose }: SceneVisualEditorProps) {
         },
     })
 
-    const busy = save.isPending
+    const busy = save.isPending || locked
+
+    const imageReady = original.assetId === null || loadedAssetId === original.assetId
+
+    useEffect(() => {
+        onEditingChange?.(dirty || busy)
+    }, [dirty, busy, onEditingChange])
 
     const interactive = asset !== null && !busy && !imageFailed
 
@@ -253,7 +272,7 @@ export function SceneVisualEditor({ scene, onClose }: SceneVisualEditorProps) {
                 </StatusBadge>
             }
         >
-            <div className={styles.editorGrid}>
+            <div className={[styles.editorGrid, onPublish ? styles.liveEditorGrid : ''].join(' ')}>
                 <section className={styles.previewColumn}>
                     <h3 className={styles.heading}>{t('visual.preview')}</h3>
 
@@ -273,9 +292,11 @@ export function SceneVisualEditor({ scene, onClose }: SceneVisualEditorProps) {
                                 label={t('visual.preview')}
                                 onImageLoad={() => {
                                     setImageFailed(false)
+                                    setLoadedAssetId(asset?.id ?? null)
                                 }}
                                 onImageError={() => {
                                     setImageFailed(true)
+                                    setLoadedAssetId(null)
                                 }}
                             />
                         </div>
@@ -514,6 +535,27 @@ export function SceneVisualEditor({ scene, onClose }: SceneVisualEditorProps) {
                     {t('visual.save')}
                 </Button>
             </div>
+            {onPublish && (
+                <div className={styles.publishSection}>
+                    {dirty && <p className={styles.hint}>{live('saveBeforePublish')}</p>}
+
+                    <Button
+                        disabled={
+                            busy ||
+                            dirty ||
+                            publishDisabled ||
+                            imageFailed ||
+                            !imageReady ||
+                            save.error instanceof SceneChangedError
+                        }
+                        onClick={() => onPublish(original)}
+                    >
+                        <Monitor size={18} aria-hidden="true" />
+
+                        {live('publish')}
+                    </Button>
+                </div>
+            )}
         </HudPanel>
     )
 }

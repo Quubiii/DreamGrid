@@ -13,6 +13,7 @@ const IMAGE_RETRY_DELAY = 3_000
 interface LiveSceneDisplayProps {
     scene: PublishedScene | null
     blackout: boolean
+    embedded?: boolean
 }
 
 interface SceneEntry {
@@ -88,7 +89,7 @@ function SceneLayer({ entry, visible, onReady }: SceneLayerProps) {
     )
 }
 
-export function LiveSceneDisplay({ scene, blackout }: LiveSceneDisplayProps) {
+export function LiveSceneDisplay({ scene, blackout, embedded = false }: LiveSceneDisplayProps) {
     const { t } = useTranslation('system')
 
     const [readyScene, setReadyScene] = useState<SceneEntry | null>(null)
@@ -109,9 +110,12 @@ export function LiveSceneDisplay({ scene, blackout }: LiveSceneDisplayProps) {
         layers.push(requestedScene)
     }
 
+    const Container = embedded ? 'div' : 'main'
+
     return (
-        <main
-            className={styles.screen}
+        <Container
+            className={[styles.screen, embedded ? styles.embedded : ''].join(' ')}
+            role={embedded ? 'region' : undefined}
             aria-label={blackout ? t('display.blackout') : t('display.title')}
         >
             <div className={styles.presentation} aria-hidden={blackout}>
@@ -126,6 +130,6 @@ export function LiveSceneDisplay({ scene, blackout }: LiveSceneDisplayProps) {
             </div>
 
             {blackout && <div className={styles.blackout} aria-hidden="true" />}
-        </main>
+        </Container>
     )
 }

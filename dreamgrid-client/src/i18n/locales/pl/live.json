@@ -1,0 +1,42 @@
+{
+  "title": "Sterowanie na żywo",
+  "description": "Przygotowuj sceny w prywatnym podglądzie i steruj prezentacją na ekranie stołu w czasie rzeczywistym.",
+  "privatePreview": "Prywatny podgląd",
+  "livePreview": "Podgląd prezentacji",
+  "liveDescription": "Podgląd opublikowanego stanu prezentacji.",
+  "selectScene": "Wybierz scenę",
+  "selectPlaceholder": "Wybierz przygotowaną scenę",
+  "noSelection": "Wybierz scenę, aby rozpocząć przygotowywanie prezentacji.",
+  "noScenes": "Brak dostępnych scen. Najpierw utwórz scenę.",
+  "manageScenes": "Zarządzaj scenami",
+  "selectionLocked": "Zapisz lub odrzuć zmiany przed wybraniem innej sceny.",
+  "publish": "Wyświetl na stole",
+  "publishing": "Aktualizowanie prezentacji...",
+  "saveBeforePublish": "Zapisz konfigurację przed opublikowaniem sceny.",
+  "published": "Stan prezentacji został zaktualizowany.",
+  "operationFailed": "Nie udało się zaktualizować prezentacji.",
+  "sceneChanged": "Scena została zmieniona. Zamknij i ponownie otwórz edytor przed publikacją.",
+  "sceneUnavailable": "Wybrana scena nie jest już dostępna.",
+  "assetUnavailable": "Zasób prezentacji jest niedostępny.",
+  "blackout": "Wygaś ekran",
+  "restore": "Przywróć obraz",
+  "welcome": "Pokaż ekran powitalny",
+  "waiting": "Oczekiwanie na stan prezentacji...",
+  "disconnectedHint": "Zachowano ostatni znany stan prezentacji. Sterowanie będzie dostępne po przywróceniu połączenia.",
+  "blackoutHint": "Ekran jest wygaszony. Opublikowanie innej sceny nie odsłoni jej graczom.",
+  "revision": "Wersja prezentacji",
+  "currentScene": "Opublikowana scena",
+  "notes": "Prywatne notatki MG",
+  "notesEmpty": "Ta scena nie zawiera notatek mistrza gry.",
+  "connection": {
+    "connecting": "Nawiązywanie połączenia",
+    "connected": "Połączono z serwerem",
+    "reconnecting": "Odzyskiwanie połączenia",
+    "disconnected": "Brak połączenia"
+  },
+  "modes": {
+    "Welcome": "Ekran powitalny",
+    "Scene": "Scena opublikowana",
+    "Blackout": "Ekran wygaszony"
+  }
+}

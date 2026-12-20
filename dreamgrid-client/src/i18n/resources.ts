@@ -12,6 +12,9 @@ import enAssets from './locales/en/assets.json'
 import enScenes from './locales/en/scenes.json'
 import enStorage from './locales/en/storage.json'
 
+import plLive from './locales/pl/live.json'
+import enLive from './locales/en/live.json'
+
 const en = {
     common: enCommon,
     system: enSystem,
@@ -19,6 +22,7 @@ const en = {
     assets: enAssets,
     scenes: enScenes,
     storage: enStorage,
+    live: enLive,
 }
 
 const pl = {
@@ -28,6 +32,7 @@ const pl = {
     assets: plAssets,
     scenes: plScenes,
     storage: plStorage,
+    live: plLive,
 } satisfies typeof en
 
 export const resources = {
@@ -37,4 +42,12 @@ export const resources = {
 
 export const defaultNamespace = 'common'
 
-export const namespaces = ['common', 'system', 'navigation', 'assets', 'scenes', 'storage'] as const
+export const namespaces = [
+    'common',
+    'system',
+    'navigation',
+    'assets',
+    'scenes',
+    'storage',
+    'live',
+] as const
