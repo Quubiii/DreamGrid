@@ -39,7 +39,7 @@
     "configure": "Configure scene",
     "preview": "Scene preview",
     "previewHint": "Drag the image to adjust its position.",
-    "privatePreview": "GM preview — hidden from players",
+    "privatePreview": "GM preview - hidden from players",
     "transform": "Transformation",
     "appearance": "Appearance",
     "scale": "Scale",
