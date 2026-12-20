@@ -6,11 +6,20 @@ public sealed class AssetStorage
 
     private const int CopyBufferSize = 64 * 1024;
 
-    public string RootPath { get; }
+    public string RootPath
+    {
+        get;
+    }
 
-    public string AssetsPath { get; }
+    public string AssetsPath
+    {
+        get;
+    }
 
-    public string TemporaryPath { get; }
+    public string TemporaryPath
+    {
+        get;
+    }
 
     public AssetStorage(
         IHostEnvironment environment,

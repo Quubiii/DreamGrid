@@ -1,4 +1,5 @@
-@host = http://localhost:5000
+@host = http://localhost:5080
+@presentationSceneId = 75eb7bae-524c-481a-80d2-1b4022ebba5c
 
 ### 01. Health check
 GET {{host}}/api/health
@@ -1436,3 +1437,95 @@ GET {{host}}/api/storage
         client.assert(response.body.integrity.issueCount === 0);
     });
 %}
+
+### 92. Get presentation state
+GET {{host}}/api/presentation
+Accept: application/json
+
+
+### 93. Publish scene
+POST {{host}}/api/presentation/publish/{{presentationSceneId}}
+Accept: application/json
+
+
+### 94. Enable blackout
+POST {{host}}/api/presentation/blackout
+Content-Type: application/json
+
+{
+  "enabled": true
+}
+
+
+### 95. Get blackout state
+GET {{host}}/api/presentation
+Accept: application/json
+
+
+### 96. Disable blackout
+POST {{host}}/api/presentation/blackout
+Content-Type: application/json
+
+{
+  "enabled": false
+}
+
+
+### 97. Attempt to delete published scene
+DELETE {{host}}/api/scenes/{{presentationSceneId}}
+
+
+### 98. Publish nonexistent scene
+POST {{host}}/api/presentation/publish/00000000-0000-0000-0000-000000000001
+Accept: application/json
+
+
+### 99. Invalid blackout request
+POST {{host}}/api/presentation/blackout
+Content-Type: application/json
+
+{}
+
+
+### 100. Show welcome screen
+POST {{host}}/api/presentation/welcome
+Accept: application/json
+
+
+### 101. Get final presentation state
+GET {{host}}/api/presentation
+Accept: application/json
+
+### 105. SignalR negotiation
+POST {{host}}/hubs/presentation/negotiate?negotiateVersion=1
+Accept: application/json
+
+### 106. Get active displays
+GET {{host}}/api/presentation/displays
+Accept: application/json
+
+
+### 107. Report display feedback
+POST {{host}}/api/presentation/displays
+Content-Type: application/json
+
+{
+  "displayId": "12345678-1234-1234-1234-123456789012",
+  "sequence": 1,
+  "revision": 0,
+  "renderedRevision": 0,
+  "status": "Ready"
+}
+
+
+### 108. Invalid display feedback
+POST {{host}}/api/presentation/displays
+Content-Type: application/json
+
+{
+  "displayId": "12345678-1234-1234-1234-123456789012",
+  "sequence": 2,
+  "revision": 5,
+  "renderedRevision": 3,
+  "status": "Ready"
+}

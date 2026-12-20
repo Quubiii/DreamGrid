@@ -7,24 +7,42 @@ public sealed class Scene
 {
     public const int MaxNameLength = 120;
     public const int MaxNotesLength = 10000;
-    
-    private readonly List<VisibilityZone> _visibilityZones = new();
-    
-    public Guid Id { get; }
-    public string Name { get; private set; }
-    
-    public Guid? AssetId { get; private set; }
 
-    public PresentationMode PresentationMode { get; private set; }
-    
-    public FogOfWarMode FogOfWarMode { get; private set; }
+    private readonly List<VisibilityZone> _visibilityZones = new();
+
+    public Guid Id
+    {
+        get;
+    }
+    public string Name
+    {
+        get; private set;
+    }
+
+    public Guid? AssetId
+    {
+        get; private set;
+    }
+
+    public PresentationMode PresentationMode
+    {
+        get; private set;
+    }
+
+    public FogOfWarMode FogOfWarMode
+    {
+        get; private set;
+    }
 
     public bool FogOfWarEnabled => FogOfWarMode != FogOfWarMode.Disabled;
-    
-    public DateTimeOffset CreatedAt { get; }
+
+    public DateTimeOffset CreatedAt
+    {
+        get;
+    }
 
     public IReadOnlyList<VisibilityZone> VisibilityZones => _visibilityZones.AsReadOnly();
-    
+
     public SceneConfiguration Configuration { get; private set; } = SceneConfiguration.Default;
 
     public string GmNotes { get; private set; } = string.Empty;
@@ -93,7 +111,7 @@ public sealed class Scene
     {
         Name = ValidateName(name);
     }
-    
+
     public void ChangePresentation(
         Guid? assetId,
         PresentationMode presentationMode)
@@ -134,14 +152,14 @@ public sealed class Scene
         AssetId = assetId;
         PresentationMode = presentationMode;
     }
-    
+
     public void SetFogOfWarMode(FogOfWarMode mode)
     {
         if (!Enum.IsDefined(mode))
         {
             throw new ArgumentOutOfRangeException(nameof(mode));
         }
-        
+
         FogOfWarMode = mode;
     }
 
@@ -218,11 +236,11 @@ public sealed class Scene
     {
         return _visibilityZones.FirstOrDefault(zone => zone.Id == zoneId) ?? throw new KeyNotFoundException($"Visibility zone {zoneId} not found.");
     }
-    
+
     public void RemoveVisibilityZone(Guid zoneId)
     {
         var zone = GetVisibilityZone(zoneId);
-        
+
         _visibilityZones.Remove(zone);
     }
 
@@ -230,7 +248,7 @@ public sealed class Scene
     {
         GetVisibilityZone(zoneId).Reveal();
     }
-    
+
     public void ConcealZone(Guid zoneId)
     {
         GetVisibilityZone(zoneId).Conceal();
@@ -251,7 +269,7 @@ public sealed class Scene
             zone.Conceal();
         }
     }
-    
+
     private static string ValidateName(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -268,14 +286,14 @@ public sealed class Scene
 
         return name;
     }
-    
+
     public void Configure(SceneConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(configuration);
 
         Configuration = configuration;
     }
-    
+
     public void UpdateGmNotes(string? notes)
     {
         notes ??= string.Empty;
@@ -290,7 +308,7 @@ public sealed class Scene
 
         GmNotes = notes;
     }
-    
+
     public Scene Duplicate(string name)
     {
         if (FogOfWarEnabled || VisibilityZones.Count > 0)

@@ -4,25 +4,55 @@ namespace DreamGrid.Api.Domain.Entities;
 
 public sealed class Asset
 {
-    public Guid Id { get; }
+    public Guid Id
+    {
+        get;
+    }
 
-    public string Name { get; private set; }
+    public string Name
+    {
+        get; private set;
+    }
 
-    public string OriginalFileName { get; }
+    public string OriginalFileName
+    {
+        get;
+    }
 
-    public AssetCategory Category { get; private set; }
+    public AssetCategory Category
+    {
+        get; private set;
+    }
 
-    public string ContentType { get; }
+    public string ContentType
+    {
+        get;
+    }
 
-    public int Width { get; }
+    public int Width
+    {
+        get;
+    }
 
-    public int Height { get; }
+    public int Height
+    {
+        get;
+    }
 
-    public long FileSize { get; }
+    public long FileSize
+    {
+        get;
+    }
 
-    public long ThumbnailSize { get; }
+    public long ThumbnailSize
+    {
+        get;
+    }
 
-    public DateTimeOffset CreatedAt { get; }
+    public DateTimeOffset CreatedAt
+    {
+        get;
+    }
 
     public double AspectRatio => (double)Width / Height;
 

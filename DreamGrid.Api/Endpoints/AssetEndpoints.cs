@@ -256,7 +256,7 @@ public static class AssetEndpoints
             enableRangeProcessing: true
         );
     }
-    
+
     private static IResult GetAssetUsage(
         Guid id,
         AssetDeletionService service)
@@ -273,7 +273,7 @@ public static class AssetEndpoints
 
         return Results.Ok(usage);
     }
-    
+
     private static IResult PreviewDeletion(
         AssetDeletionRequest request,
         AssetDeletionService service)
@@ -477,7 +477,7 @@ public static class AssetEndpoints
 
         return Results.Ok(AssetResponse.FromAsset(asset));
     }
-    
+
     private static IResult DeleteAsset(
         Guid id,
         AssetDeletionService service,
@@ -489,7 +489,7 @@ public static class AssetEndpoints
             service
         );
     }
-    
+
     private static IResult DeleteAssets(
         AssetDeletionRequest request,
         AssetDeletionService service)
@@ -583,7 +583,7 @@ public static class AssetEndpoints
 
         return name + expectedExtension;
     }
-    
+
     private static IResult DeleteSelectedAssets(
         IReadOnlyList<Guid> ids,
         bool confirmed,

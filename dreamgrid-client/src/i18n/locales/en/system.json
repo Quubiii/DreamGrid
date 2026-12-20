@@ -50,7 +50,9 @@
   },
   "display": {
     "title": "Tabletop display",
-    "ready": "Ready for adventure"
+    "ready": "Ready for adventure",
+    "scene": "Published scene",
+    "blackout": "Blackout"
   },
   "notFound": {
     "message": "Page not found."

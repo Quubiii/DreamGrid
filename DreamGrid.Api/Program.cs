@@ -1,4 +1,5 @@
 using DreamGrid.Api.Endpoints;
+using DreamGrid.Api.Hubs;
 using DreamGrid.Api.Infrastructure.Imaging;
 using DreamGrid.Api.Infrastructure.Persistence;
 using DreamGrid.Api.Infrastructure.Repositories;
@@ -54,6 +55,9 @@ builder.Services.AddSingleton<AssetService>();
 builder.Services.AddSingleton<StorageManagementService>();
 builder.Services.AddSingleton<ISceneRepository, SqliteSceneRepository>();
 builder.Services.AddSingleton<SceneService>();
+builder.Services.AddSingleton<PresentationService>();
+builder.Services.AddSingleton<PresentationNotifier>();
+builder.Services.AddSingleton<DisplayFeedbackService>();
 builder.Services.AddSingleton<AssetDeletionRepository>();
 builder.Services.AddSingleton<AssetDeletionService>();
 builder.Services.AddSingleton<SystemHealthService>();
@@ -87,5 +91,9 @@ app.MapHealthEndpoints();
 app.MapSceneEndpoints();
 app.MapAssetEndpoints();
 app.MapStorageEndpoints();
+app.MapPresentationEndpoints();
+app.MapDisplayFeedbackEndpoints();
+
+app.MapHub<PresentationHub>("/hubs/presentation");
 
 app.Run();

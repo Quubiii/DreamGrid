@@ -1,0 +1,269 @@
+/* Connection status */
+
+.connectionBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: var(--space-3);
+}
+
+.revision {
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Scene selection */
+
+.selectionToolbar {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+
+    gap: var(--space-3);
+}
+
+.sceneField {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+
+    min-width: min(100%, 15rem);
+
+    gap: var(--space-2);
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+}
+
+.sceneField select {
+    width: 100%;
+}
+
+.navigationLink {
+    align-self: flex-start;
+
+    color: var(--color-action-secondary);
+
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+
+    text-decoration: none;
+}
+
+.navigationLink:hover {
+    text-decoration: underline;
+}
+
+/* Dual preview layout */
+
+.columns {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+
+    align-items: start;
+
+    gap: var(--space-5);
+}
+
+.privateColumn,
+.liveColumn {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: var(--space-3);
+}
+
+.liveColumn {
+    position: sticky;
+
+    top: 0;
+}
+
+.columnHeading {
+    display: flex;
+    align-items: center;
+
+    gap: var(--space-2);
+
+    margin: 0;
+
+    color: var(--color-text);
+
+    font-family: var(--font-heading);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+}
+
+.privateColumn .columnHeading {
+    color: var(--color-action-secondary);
+}
+
+.liveColumn .columnHeading {
+    color: var(--color-action-primary);
+}
+
+/* Preview frames */
+
+.placeholder {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: var(--space-4);
+
+    min-height: 12rem;
+
+    padding: var(--space-4);
+
+    border: 1px dashed var(--color-border);
+
+    background-color: var(--color-background);
+
+    color: var(--color-text-muted);
+
+    text-align: center;
+}
+
+.placeholder p {
+    margin: 0;
+}
+
+.liveFrame {
+    min-width: 0;
+
+    overflow: hidden;
+
+    border: 1px solid var(--color-action-primary);
+
+    background-color: #000;
+}
+
+.displayPlaceholder {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: var(--space-3);
+
+    aspect-ratio: 16 / 9;
+
+    padding: var(--space-3);
+
+    background-color: #101218;
+
+    color: #cbd5e1;
+
+    font-size: var(--font-size-sm);
+
+    text-align: center;
+}
+
+.displayBrand {
+    color: #f1f5f9;
+
+    font-family: var(--font-heading);
+    font-size: clamp(1.25rem, 3vw, 2rem);
+    font-weight: var(--font-weight-semibold);
+
+    letter-spacing: 0.06em;
+}
+
+/* Published scene */
+
+.sceneDetails {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--space-1);
+}
+
+.sceneDetails strong {
+    color: var(--color-text);
+
+    font-family: var(--font-heading);
+
+    overflow-wrap: anywhere;
+}
+
+.hint {
+    margin: 0;
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+}
+
+/* Presentation controls */
+
+.liveActions {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--space-3);
+}
+
+.liveActions > button {
+    width: 100%;
+
+    min-height: 3rem;
+}
+
+/* Private notes */
+
+.notes {
+    max-height: 20rem;
+
+    margin: 0;
+
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+
+    color: var(--color-text);
+
+    font-size: var(--font-size-md);
+    line-height: 1.65;
+
+    white-space: pre-wrap;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1000px) {
+    .columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .liveColumn {
+        position: static;
+    }
+}
+
+@media (max-width: 600px) {
+    .selectionToolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .sceneField {
+        width: 100%;
+    }
+
+    .connectionBar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

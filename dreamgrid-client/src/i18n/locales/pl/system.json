@@ -50,7 +50,9 @@
   },
   "display": {
     "title": "Wyświetlacz stołowy",
-    "ready": "Gotowy do rozpoczęcia"
+    "ready": "Gotowy do rozpoczęcia",
+    "scene": "Opublikowana scena",
+    "blackout": "Wygaszony ekran"
   },
   "notFound": {
     "message": "Nie znaleziono strony."

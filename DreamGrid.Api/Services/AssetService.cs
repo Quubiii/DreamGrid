@@ -138,7 +138,7 @@ public sealed class AssetService
             );
         }
     }
-    
+
     public Asset? UpdateMetadata(
         Guid id,
         string name,

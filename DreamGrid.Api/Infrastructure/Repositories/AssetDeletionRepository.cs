@@ -22,11 +22,17 @@ public sealed class AssetDeletionRepository
         using var command = connection.CreateCommand();
 
         command.CommandText = """
-            SELECT id, name
-            FROM scenes
-            WHERE asset_id = $assetId
-            ORDER BY created_at ASC, id ASC;
-            """;
+                              SELECT id, name
+                              FROM scenes
+                              WHERE asset_id = $assetId
+                                  OR id IN
+                                  (
+                                      SELECT scene_id
+                                      FROM presentation_state
+                                      WHERE asset_id = $assetId
+                                  )
+                              ORDER BY created_at ASC, id ASC;
+                              """;
 
         command.Parameters.AddWithValue(
             "$assetId",
@@ -91,17 +97,23 @@ public sealed class AssetDeletionRepository
         scheduleCommand.Transaction = transaction;
 
         scheduleCommand.CommandText = """
-            INSERT INTO pending_asset_deletions (asset_id)
-            SELECT id
-            FROM assets
-            WHERE id = $id
-                AND NOT EXISTS
-                (
-                    SELECT 1
-                    FROM scenes
-                    WHERE scenes.asset_id = assets.id
-                );
-            """;
+                                      INSERT INTO pending_asset_deletions (asset_id)
+                                      SELECT id
+                                      FROM assets
+                                      WHERE id = $id
+                                          AND NOT EXISTS
+                                          (
+                                              SELECT 1
+                                              FROM scenes
+                                              WHERE scenes.asset_id = assets.id
+                                          )
+                                          AND NOT EXISTS
+                                          (
+                                              SELECT 1
+                                              FROM presentation_state
+                                              WHERE presentation_state.asset_id = assets.id
+                                          );
+                                      """;
 
         var scheduleId = scheduleCommand.Parameters.AddWithValue(
             "$id",

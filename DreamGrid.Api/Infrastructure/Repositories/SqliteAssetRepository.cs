@@ -75,13 +75,22 @@ public sealed class SqliteAssetRepository : IAssetRepository
                                    ($category IS NULL OR category = $category)
                                    AND
                                    (
-                                       $unusedOnly = 0 OR NOT EXISTS
+                                   $unusedOnly = 0 OR
+                                   (
+                                       NOT EXISTS
                                        (
                                            SELECT 1
                                            FROM scenes
                                            WHERE scenes.asset_id = assets.id
                                        )
+                                       AND NOT EXISTS
+                                       (
+                                           SELECT 1
+                                           FROM presentation_state
+                                           WHERE presentation_state.asset_id = assets.id
+                                       )
                                    )
+                               )
                                ORDER BY {sortColumn} {direction}, id ASC
                                LIMIT $limit OFFSET $offset;
                                """;
@@ -97,7 +106,7 @@ public sealed class SqliteAssetRepository : IAssetRepository
                 ? (object)(int)category.Value
                 : DBNull.Value
         );
-        
+
         command.Parameters.AddWithValue(
             "$unusedOnly",
             unusedOnly ? 1 : 0
@@ -225,7 +234,7 @@ public sealed class SqliteAssetRepository : IAssetRepository
 
         command.ExecuteNonQuery();
     }
-    
+
     public IReadOnlyList<AssetStorageEntry> GetStorageEntries()
     {
         using var connection = _database.OpenConnection();
@@ -271,7 +280,7 @@ public sealed class SqliteAssetRepository : IAssetRepository
             )
         );
     }
-    
+
     public bool Update(Asset asset)
     {
         ArgumentNullException.ThrowIfNull(asset);
@@ -305,7 +314,7 @@ public sealed class SqliteAssetRepository : IAssetRepository
 
         return command.ExecuteNonQuery() == 1;
     }
-    
+
     private static string FoldText(string value)
     {
         return value

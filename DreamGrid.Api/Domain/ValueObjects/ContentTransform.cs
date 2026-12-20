@@ -12,14 +12,32 @@ public sealed record ContentTransform
     public const double MinRotation = -180.0;
     public const double MaxRotation = 180.0;
 
-    public double OffsetX { get; }
-    public double OffsetY { get; }
-    public double Scale { get; }
-    public double RotationDegrees { get; }
+    public double OffsetX
+    {
+        get;
+    }
+    public double OffsetY
+    {
+        get;
+    }
+    public double Scale
+    {
+        get;
+    }
+    public double RotationDegrees
+    {
+        get;
+    }
 
-    public ContentFitMode FitMode { get; }
+    public ContentFitMode FitMode
+    {
+        get;
+    }
 
-    public static ContentTransform Default { get; } = new(
+    public static ContentTransform Default
+    {
+        get;
+    } = new(
         0,
         0,
         1,

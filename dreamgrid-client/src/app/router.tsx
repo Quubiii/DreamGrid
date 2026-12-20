@@ -19,6 +19,8 @@ import { SceneManagementPage } from '../features/scenes/SceneManagementPage'
 
 import { StorageManagementPage } from '../features/storage/StorageManagementPage'
 
+import { LiveControlPage } from '../features/presentation/LiveControlPage'
+
 function NotFoundPage() {
     const { t } = useTranslation(['system', 'navigation'])
 
@@ -64,7 +66,7 @@ export function AppRouter() {
 
                 <Route path="sessions" element={<PendingModulePage module="sessions" />} />
 
-                <Route path="live" element={<PendingModulePage module="live" />} />
+                <Route path="live" element={<LiveControlPage />} />
 
                 <Route path="storage" element={<StorageManagementPage />} />
 
