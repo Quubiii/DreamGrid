@@ -53,6 +53,17 @@
     "target": "Odebrana wersja",
     "rendered": "Wyświetlona wersja",
     "noRendered": "Brak potwierdzenia",
-    "errorHint": "Ekran nie zdołał załadować nowej sceny. Poprzednia prezentacja pozostaje widoczna, jeśli była dostępna."
+    "errorHint": "Ekran nie zdołał załadować nowej sceny. Poprzednia prezentacja pozostaje widoczna, jeśli była dostępna.",
+    "calibration": "Tryb kalibracji"
+  },
+  "calibration": {
+    "title": "Kalibracja fizyczna",
+    "active": "Kalibracja aktywna",
+    "start": "Kalibruj ekran stołu",
+    "stop": "Zakończ kalibrację",
+    "diameter": "Średnica odniesienia",
+    "instructions": "Umieść miniaturkę na fizycznym ekranie stołu i dopasuj średnicę okręgu do jej podstawki.",
+    "temporary": "Tryb testowy. Zakończenie przywróci poprzednią prezentację bez zapisywania kalibracji.",
+    "failed": "Nie udało się zaktualizować kalibracji."
   }
 }

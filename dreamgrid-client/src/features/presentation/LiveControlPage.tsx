@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -33,6 +33,12 @@ import layout from '../../admin/layout/AdminShell.module.css'
 import styles from './LiveControlPage.module.css'
 
 import { gridsEqual } from '../scenes/rendering/gridGeometry'
+
+import { useCalibration } from '../calibration/useCalibration'
+
+import { CalibrationPanel } from '../calibration/CalibrationPanel'
+
+import { CalibrationOverlay } from '../calibration/CalibrationOverlay'
 
 type LiveOperation =
     | {
@@ -78,6 +84,15 @@ export function LiveControlPage() {
     const queryClient = useQueryClient()
 
     const presentation = usePresentation()
+
+    const calibration = useCalibration()
+
+    const calibrationActive = calibration.data?.active === true
+
+    const calibrationBusy =
+        useIsMutating({
+            mutationKey: ['calibration', 'command'],
+        }) > 0
 
     const [selectedId, setSelectedId] = useState('')
     const [editorBlocked, setEditorBlocked] = useState(false)
@@ -144,7 +159,13 @@ export function LiveControlPage() {
 
     const busy = operation.isPending
 
-    const canControl = presentation.isConnected && state !== null && !busy
+    const canControl =
+        presentation.isConnected &&
+        state !== null &&
+        !busy &&
+        !calibrationBusy &&
+        !calibration.isError &&
+        calibration.data?.active === false
 
     const connectionTone =
         presentation.connectionStatus === 'connected'
@@ -206,6 +227,14 @@ export function LiveControlPage() {
                     </span>
                 )}
             </div>
+
+            <CalibrationPanel
+                state={calibration.data}
+                disabled={
+                    !presentation.isConnected || busy || calibration.isError || state === null
+                }
+                failed={calibration.isError}
+            />
 
             {!presentation.isConnected && (
                 <Alert
@@ -357,9 +386,15 @@ export function LiveControlPage() {
                         actions={
                             state ? (
                                 <StatusBadge
-                                    tone={state.mode === 'Blackout' ? 'warning' : 'success'}
+                                    tone={
+                                        calibrationActive || state.mode === 'Blackout'
+                                            ? 'warning'
+                                            : 'success'
+                                    }
                                 >
-                                    {t(`modes.${state.mode}`)}
+                                    {calibrationActive
+                                        ? t('calibration.active')
+                                        : t(`modes.${state.mode}`)}
                                 </StatusBadge>
                             ) : undefined
                         }
@@ -383,6 +418,10 @@ export function LiveControlPage() {
                                         <span>{t('waiting')}</span>
                                     )}
                                 </div>
+                            )}
+
+                            {calibrationActive && calibration.data && (
+                                <CalibrationOverlay diameter={calibration.data.diameter} embedded />
                             )}
                         </div>
 

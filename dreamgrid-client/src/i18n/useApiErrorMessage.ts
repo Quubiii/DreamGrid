@@ -9,10 +9,7 @@ export function useApiErrorMessage() {
 
     return (error: unknown): string => {
         if (error instanceof ApiError) {
-            if (
-                error.status === 503 &&
-                error.message === 'Backend unavailable'
-            ) {
+            if (error.status === 503 && error.message === 'Backend unavailable') {
                 return t('backend.unavailable')
             }
 

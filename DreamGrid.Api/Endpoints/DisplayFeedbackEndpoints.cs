@@ -40,8 +40,8 @@ public static class DisplayFeedbackEndpoints
             request.RenderedRevision is < 0 ||
             request.RenderedRevision > revision ||
             request.Status is not (
-                "Loading" or "Ready" or "Error"
-            )
+                "Loading" or "Ready" or "Error" or "Calibration"
+                )
         )
         {
             return Results.BadRequest(new

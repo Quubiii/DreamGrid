@@ -18,9 +18,13 @@ interface DisplayFeedbackPanelProps {
 function resolveStatus(
     display: DisplayFeedback,
     revision: number | null,
-): 'ready' | 'loading' | 'error' {
+): 'ready' | 'loading' | 'error' | 'calibration' {
     if (revision === null || display.revision !== revision) {
         return 'loading'
+    }
+
+    if (display.status === 'Calibration') {
+        return 'calibration'
     }
 
     if (display.status === 'Error') {

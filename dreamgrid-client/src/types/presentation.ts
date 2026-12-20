@@ -24,7 +24,7 @@ export interface PresentationState {
     scene: PublishedScene | null
 }
 
-export type DisplayRenderStatus = 'Loading' | 'Ready' | 'Error'
+export type DisplayRenderStatus = 'Loading' | 'Ready' | 'Error' | 'Calibration'
 
 export interface DisplayFeedbackInput {
     displayId: string
