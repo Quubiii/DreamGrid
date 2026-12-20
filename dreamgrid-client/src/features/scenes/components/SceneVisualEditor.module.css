@@ -363,3 +363,42 @@
         font-size: var(--font-size-sm);
     }
 }
+
+/* Calibrated grid shortcut */
+
+.calibrationBox {
+    display: flex;
+    flex-direction: column;
+
+    flex-shrink: 0;
+
+    gap: var(--space-2);
+
+    padding: var(--space-3);
+
+    border: 1px solid var(--color-action-secondary);
+    border-radius: var(--radius-control);
+}
+
+.calibrationHeader {
+    display: flex;
+
+    align-items: center;
+
+    gap: var(--space-2);
+
+    color: var(--color-action-secondary);
+
+    font-size: var(--font-size-sm);
+}
+
+.calibrationHeader output {
+    margin-left: auto;
+
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+.calibrationBox > button {
+    width: 100%;
+}

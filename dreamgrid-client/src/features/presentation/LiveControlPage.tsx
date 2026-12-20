@@ -228,14 +228,6 @@ export function LiveControlPage() {
                 )}
             </div>
 
-            <CalibrationPanel
-                state={calibration.data}
-                disabled={
-                    !presentation.isConnected || busy || calibration.isError || state === null
-                }
-                failed={calibration.isError}
-            />
-
             {!presentation.isConnected && (
                 <Alert
                     tone="warning"
@@ -423,6 +415,19 @@ export function LiveControlPage() {
                             {calibrationActive && calibration.data && (
                                 <CalibrationOverlay diameter={calibration.data.diameter} embedded />
                             )}
+                        </div>
+
+                        <div className={styles.calibrationControls} data-active={calibrationActive}>
+                            <CalibrationPanel
+                                state={calibration.data}
+                                disabled={
+                                    !presentation.isConnected ||
+                                    busy ||
+                                    calibration.isError ||
+                                    state === null
+                                }
+                                failed={calibration.isError}
+                            />
                         </div>
 
                         {state?.scene && (

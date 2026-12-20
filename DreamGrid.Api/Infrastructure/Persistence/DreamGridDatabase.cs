@@ -5,7 +5,7 @@ namespace DreamGrid.Api.Infrastructure.Persistence;
 
 public sealed class DreamGridDatabase
 {
-    private const int SchemaVersion = 6;
+    private const int SchemaVersion = 7;
 
     private readonly string _connectionString;
 
@@ -268,6 +268,20 @@ public sealed class DreamGridDatabase
                                         ADD COLUMN grid_json TEXT NULL;
 
                                         PRAGMA user_version = 6;
+                                        """;
+
+            schemaCommand.ExecuteNonQuery();
+        }
+        if (currentVersion is 0 or 1 or 2 or 3 or 4 or 5 or 6)
+        {
+            schemaCommand.CommandText = """
+                                        CREATE TABLE calibration_profile
+                                        (
+                                            id INTEGER PRIMARY KEY CHECK (id = 1),
+                                            profile_json TEXT NOT NULL
+                                        );
+
+                                        PRAGMA user_version = 7;
                                         """;
 
             schemaCommand.ExecuteNonQuery();

@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { useTranslation } from 'react-i18next'
 
-import { RotateCcw, Save, X, Monitor } from 'lucide-react'
+import { RotateCcw, Save, X, Monitor, Ruler } from 'lucide-react'
 
 import { getAsset } from '../../../api/assetApi'
 import { getScene, updateScene } from '../../../api/sceneApi'
@@ -20,6 +20,10 @@ import { HudPanel } from '../../../components/layout/HudPanel'
 import { GridControls } from './GridControls'
 
 import { gridsEqual, resolveGrid } from '../rendering/gridGeometry'
+
+import { getCalibration, sameDisplayGeometry } from '../../../api/calibrationApi'
+
+import { getDisplays } from '../../../api/presentationApi'
 
 import type {
     Scene,
@@ -98,6 +102,44 @@ export function SceneVisualEditor({
     const [loadedAssetId, setLoadedAssetId] = useState<string | null>(null)
     const [confirmClose, setConfirmClose] = useState(false)
     const [activeTool, setActiveTool] = useState<EditorTool>('transform')
+
+    const calibrationQuery = useQuery({
+        queryKey: ['calibration'],
+
+        queryFn: ({ signal }) => getCalibration(signal),
+
+        enabled: activeTool === 'grid',
+
+        refetchOnMount: 'always',
+
+        retry: false,
+    })
+
+    const calibrationProfile = calibrationQuery.data?.profile ?? null
+
+    const calibrationDisplaysQuery = useQuery({
+        queryKey: ['presentation', 'displays'],
+
+        queryFn: ({ signal }) => getDisplays(signal),
+
+        enabled: activeTool === 'grid' && calibrationProfile !== null,
+
+        refetchInterval: 2000,
+
+        retry: false,
+    })
+
+    const calibrationDisplays = calibrationDisplaysQuery.data ?? []
+
+    const currentGeometry =
+        calibrationDisplaysQuery.isSuccess && calibrationDisplays.length === 1
+            ? calibrationDisplays[0].geometry
+            : null
+
+    const calibrationGeometryChanged =
+        calibrationProfile !== null &&
+        currentGeometry != null &&
+        !sameDisplayGeometry(calibrationProfile.geometry, currentGeometry)
 
     const dragRef = useRef<DragOrigin | null>(null)
 
@@ -199,6 +241,19 @@ export function SceneVisualEditor({
             backgroundColor: null,
             frameColor: null,
             frameWidth: null,
+        })
+    }
+
+    function applyCalibration() {
+        if (!calibrationProfile || busy) {
+            return
+        }
+
+        changeConfiguration({
+            grid: {
+                ...resolveGrid(draft.grid),
+                cellSize: calibrationProfile.cellSize,
+            },
         })
     }
 
@@ -521,13 +576,55 @@ export function SceneVisualEditor({
                         </fieldset>
 
                         {activeTool === 'grid' && (
-                            <GridControls
-                                grid={resolveGrid(draft.grid)}
-                                disabled={busy}
-                                onChange={grid => {
-                                    changeConfiguration({ grid })
-                                }}
-                            />
+                            <>
+                                {calibrationProfile && (
+                                    <div className={styles.calibrationBox}>
+                                        <div className={styles.calibrationHeader}>
+                                            <Ruler size={18} aria-hidden="true" />
+
+                                            <strong>{live('calibration.saved')}</strong>
+
+                                            <output>{calibrationProfile.cellSize}</output>
+                                        </div>
+
+                                        {calibrationGeometryChanged && (
+                                            <Alert
+                                                tone="warning"
+                                                title={live('calibration.geometryChanged')}
+                                            >
+                                                {live('calibration.recalibrateHint')}
+                                            </Alert>
+                                        )}
+
+                                        {!currentGeometry && (
+                                            <p className={styles.hint}>
+                                                {live('calibration.geometryUnknown')}
+                                            </p>
+                                        )}
+
+                                        <Button
+                                            variant="secondary"
+                                            size="sm"
+                                            disabled={busy || calibrationQuery.isError}
+                                            onClick={applyCalibration}
+                                        >
+                                            {live('calibration.apply')}
+                                        </Button>
+                                    </div>
+                                )}
+
+                                {!calibrationProfile && calibrationQuery.isSuccess && (
+                                    <p className={styles.hint}>{live('calibration.noProfile')}</p>
+                                )}
+
+                                <GridControls
+                                    grid={resolveGrid(draft.grid)}
+                                    disabled={busy}
+                                    onChange={grid => {
+                                        changeConfiguration({ grid })
+                                    }}
+                                />
+                            </>
                         )}
                     </div>
                 </div>

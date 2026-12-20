@@ -14,6 +14,7 @@ interface DisplayFeedbackReporterProps {
     revision: number
     renderedRevision: number | null
     status: DisplayRenderStatus
+    calibrationDiameter?: number
 }
 
 function getDisplayId(): string {
@@ -40,6 +41,7 @@ export function DisplayFeedbackReporter({
     revision,
     renderedRevision,
     status,
+    calibrationDiameter,
 }: DisplayFeedbackReporterProps) {
     useEffect(() => {
         let disposed = false
@@ -67,6 +69,12 @@ export function DisplayFeedbackReporter({
                         revision,
                         renderedRevision,
                         status,
+                        geometry: {
+                            viewportWidth: window.innerWidth,
+                            viewportHeight: window.innerHeight,
+                            devicePixelRatio: Math.round(window.devicePixelRatio * 1000) / 1000,
+                        },
+                        calibrationDiameter: calibrationDiameter ?? null,
                     },
                     request.signal,
                 )
@@ -106,7 +114,7 @@ export function DisplayFeedbackReporter({
                 window.clearInterval(interval)
             }
         }
-    }, [revision, renderedRevision, status])
+    }, [revision, renderedRevision, status, calibrationDiameter])
 
     return null
 }

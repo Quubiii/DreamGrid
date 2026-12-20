@@ -1561,3 +1561,35 @@ POST {{host}}/api/calibration/stop
 
 ### 116. Adjust inactive calibration
 POST {{host}}/api/calibration/adjust/1
+
+### 
+GET {{host}}/api/calibration
+Accept: application/json
+
+### 117. Get saved calibration profile
+GET {{host}}/api/calibration
+Accept: application/json
+
+
+### 118. Invalid calibration profile
+POST {{host}}/api/calibration/confirm
+Content-Type: application/json
+
+{
+  "diameter": 80,
+  "spacing": -5
+}
+
+
+### 119. Confirm calibration
+POST {{host}}/api/calibration/confirm
+Content-Type: application/json
+
+{
+  "diameter": 80,
+  "spacing": 4
+}
+
+
+### 120. Reset saved calibration
+POST {{host}}/api/calibration/reset

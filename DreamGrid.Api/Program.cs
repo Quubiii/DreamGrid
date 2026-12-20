@@ -59,6 +59,7 @@ builder.Services.AddSingleton<PresentationService>();
 builder.Services.AddSingleton<PresentationNotifier>();
 builder.Services.AddSingleton<DisplayFeedbackService>();
 builder.Services.AddSingleton<CalibrationService>();
+builder.Services.AddSingleton<CalibrationProfileRepository>();
 builder.Services.AddSingleton<AssetDeletionRepository>();
 builder.Services.AddSingleton<AssetDeletionService>();
 builder.Services.AddSingleton<SystemHealthService>();

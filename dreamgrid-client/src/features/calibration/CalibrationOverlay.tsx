@@ -64,6 +64,7 @@ export function CalibrationOverlay({
                     revision={revision}
                     renderedRevision={null}
                     status="Calibration"
+                    calibrationDiameter={diameter}
                 />
             )}
         </div>
