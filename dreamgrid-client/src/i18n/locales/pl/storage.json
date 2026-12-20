@@ -1,0 +1,53 @@
+{
+  "title": "Zarządzanie pamięcią",
+  "description": "Monitoruj pojemność urządzenia, dane aplikacji oraz integralność plików.",
+  "loading": "Sprawdzanie pamięci urządzenia...",
+  "failed": "Nie udało się sprawdzić pamięci urządzenia",
+  "lastChecked": "Ostatnie sprawdzenie",
+  "disk": {
+    "title": "Pojemność dysku",
+    "total": "Całkowita pojemność",
+    "used": "Zajęte miejsce",
+    "available": "Dostępne miejsce",
+    "utilization": "Wykorzystanie dysku",
+    "minimumFree": "Minimalna rezerwa wolnego miejsca",
+    "warningThreshold": "Próg ostrzeżenia o małej ilości miejsca",
+    "temporaryAvailable": "Miejsce na przetwarzanie tymczasowe"
+  },
+  "status": {
+    "Healthy": "Prawidłowy",
+    "Warning": "Mało miejsca",
+    "Critical": "Krytyczny"
+  },
+  "warnings": {
+    "lowStorage": "Kończy się wolne miejsce na dysku",
+    "lowStorageDescription": "Rozważ usunięcie nieużywanych zasobów, aby odzyskać wolne miejsce.",
+    "criticalStorage": "Niewystarczająca ilość wolnego miejsca",
+    "criticalStorageDescription": "Przesyłanie nowych plików może być zablokowane do czasu odzyskania odpowiedniej ilości miejsca."
+  },
+  "usage": {
+    "title": "Dane aplikacji",
+    "totalBytes": "Łączny rozmiar danych aplikacji",
+    "assetCount": "Zarejestrowane zasoby",
+    "originalBytes": "Oryginalne zasoby",
+    "thumbnailBytes": "Miniatury",
+    "temporaryBytes": "Pliki tymczasowe",
+    "databaseBytes": "Baza danych",
+    "otherDataBytes": "Pozostałe dane aplikacji"
+  },
+  "integrity": {
+    "title": "Integralność danych",
+    "healthy": "Spójna",
+    "unhealthy": "Wykryto problemy",
+    "noIssues": "Nie wykryto problemów z integralnością danych.",
+    "issues": "Liczba wykrytych problemów: {{count}}",
+    "truncated": "Wyświetlono {{shown}} z {{total}} wykrytych problemów."
+  },
+  "maintenance": {
+    "title": "Zarządzanie przestrzenią",
+    "description": "Przeglądaj zapisane zasoby, filtruj nieużywane elementy i bezpiecznie usuwaj zbędne pliki.",
+    "openLibrary": "Otwórz bibliotekę zasobów",
+    "uploadAvailable": "Przesyłanie plików dostępne",
+    "uploadBlocked": "Przesyłanie plików ograniczone"
+  }
+}

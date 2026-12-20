@@ -16,6 +16,8 @@ import { HudPanel } from '../../../components/layout/HudPanel'
 
 import type { AssetCategory } from '../../../types/asset'
 
+import { useApiErrorMessage } from '../../../i18n/useApiErrorMessage'
+
 import styles from '../AssetLibraryPage.module.css'
 
 interface AssetUploadFormProps {
@@ -35,6 +37,8 @@ export function AssetUploadForm({ onUploaded }: AssetUploadFormProps) {
     const [category, setCategory] = useState<AssetCategory>('Battlemap')
 
     const [validationError, setValidationError] = useState<ValidationError | null>(null)
+
+    const getErrorMessage = useApiErrorMessage()
 
     const upload = useMutation({
         mutationFn: uploadAsset,
@@ -187,7 +191,7 @@ export function AssetUploadForm({ onUploaded }: AssetUploadFormProps) {
 
             {upload.isError && (
                 <Alert tone="danger" title={t('upload.failed')} announce>
-                    {upload.error.message}
+                    {getErrorMessage(upload.error)}
                 </Alert>
             )}
 

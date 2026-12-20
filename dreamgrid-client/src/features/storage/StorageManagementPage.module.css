@@ -1,0 +1,387 @@
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: var(--space-3);
+}
+
+.lastChecked {
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+.metrics {
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: var(--space-3);
+}
+
+.metric {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--space-2);
+
+    min-width: 0;
+
+    padding: var(--space-4);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+
+    background-color: var(--color-background);
+}
+
+.metricLabel {
+    display: block;
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+}
+
+.metricValue {
+    display: block;
+
+    color: var(--color-text);
+
+    font-family: var(--font-heading);
+    font-size: clamp(1.25rem, 3vw, 2rem);
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+}
+
+.success {
+    color: var(--color-success);
+}
+
+.warning {
+    color: var(--color-warning);
+}
+
+.danger {
+    color: var(--color-danger);
+}
+
+/* Application data */
+
+.usageSummary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: var(--space-4);
+}
+
+.totalUsage {
+    display: block;
+
+    margin-top: var(--space-1);
+
+    color: var(--color-action-primary);
+
+    font-family: var(--font-heading);
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+.usageBar {
+    display: flex;
+
+    height: 0.875rem;
+
+    overflow: hidden;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+
+    background-color: var(--color-background);
+}
+
+.usageSegment {
+    flex-basis: 0;
+    flex-shrink: 1;
+
+    min-width: 0;
+}
+
+.legendDot {
+    display: inline-block;
+
+    width: 0.625rem;
+    height: 0.625rem;
+
+    flex-shrink: 0;
+}
+
+[data-category='original'] {
+    background-color: var(--color-action-secondary);
+}
+
+[data-category='thumbnail'] {
+    background-color: var(--color-action-primary);
+}
+
+[data-category='temporary'] {
+    background-color: var(--color-warning);
+}
+
+[data-category='database'] {
+    background-color: var(--color-success);
+}
+
+[data-category='other'] {
+    background-color: var(--color-text-muted);
+}
+
+/* Storage details */
+
+.detailList {
+    display: flex;
+    flex-direction: column;
+
+    margin: 0;
+    padding: 0;
+}
+
+.detailRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: var(--space-4);
+
+    padding: var(--space-3) 0;
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+.detailRow:last-child {
+    border-bottom: 0;
+}
+
+.detailRow dt {
+    min-width: 0;
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+}
+
+.detailRow dd {
+    flex-shrink: 0;
+
+    margin: 0;
+
+    color: var(--color-text);
+
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+
+    text-align: end;
+}
+
+.usageLabel {
+    display: flex;
+    align-items: center;
+
+    gap: var(--space-3);
+}
+
+/* Integrity */
+
+.issueList {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--space-3);
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.issue {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--space-2);
+
+    min-width: 0;
+
+    padding: var(--space-3);
+
+    border: 1px solid var(--color-border);
+    border-inline-start: 3px solid var(--color-warning);
+
+    background-color: var(--color-background);
+
+    overflow-wrap: anywhere;
+}
+
+.issue strong {
+    color: var(--color-warning);
+
+    font-family: var(--font-heading);
+}
+
+.issue code {
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+}
+
+.issue p {
+    margin: 0;
+
+    color: var(--color-text);
+
+    font-size: var(--font-size-sm);
+}
+
+/* Maintenance */
+
+.description {
+    margin: 0;
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+}
+
+.actionLink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: var(--space-3);
+
+    min-height: var(--size-control-min);
+
+    padding: var(--space-3);
+
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-control);
+
+    color: var(--color-action-secondary);
+
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-semibold);
+
+    text-decoration: none;
+
+    transition:
+        border-color var(--duration-fast),
+        background-color var(--duration-fast);
+}
+
+.actionLink:hover {
+    border-color: var(--color-action-secondary);
+
+    background-color: color-mix(in srgb, var(--color-action-secondary) 8%, transparent);
+}
+
+.actionLink svg {
+    flex-shrink: 0;
+}
+
+/* Responsive layout */
+
+@media (max-width: 700px) {
+    .metrics {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .metric {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 420px) {
+    .toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .detailRow {
+        gap: var(--space-2);
+    }
+
+    .usageSummary {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+/* CLOUD storage visualization */
+
+:global([data-theme='cloud']) .usageBar {
+    height: 1rem;
+
+    gap: 2px;
+
+    border-color: var(--color-control-border);
+    background-color: var(--color-surface);
+}
+
+:global([data-theme='cloud']) .usageSegment[data-category='original'],
+:global([data-theme='cloud']) .legendDot[data-category='original'] {
+    background-color: #245b91;
+}
+
+:global([data-theme='cloud']) .usageSegment[data-category='thumbnail'],
+:global([data-theme='cloud']) .legendDot[data-category='thumbnail'] {
+    background-color: #80458c;
+}
+
+:global([data-theme='cloud']) .usageSegment[data-category='temporary'],
+:global([data-theme='cloud']) .legendDot[data-category='temporary'] {
+    background-color: #875300;
+}
+
+:global([data-theme='cloud']) .usageSegment[data-category='database'],
+:global([data-theme='cloud']) .legendDot[data-category='database'] {
+    background-color: #286444;
+}
+
+:global([data-theme='cloud']) .usageSegment[data-category='other'],
+:global([data-theme='cloud']) .legendDot[data-category='other'] {
+    background-color: #475569;
+}
+
+:global([data-theme='cloud']) .legendDot {
+    width: 0.75rem;
+    height: 0.75rem;
+
+    border-radius: 2px;
+}
+
+/* CLOUD metric cards */
+
+:global([data-theme='cloud']) .metric {
+    background-color: var(--color-surface);
+    border-color: var(--color-control-border);
+}
+
+:global([data-theme='cloud']) .totalUsage {
+    color: var(--color-text);
+}
+
+:global([data-theme='cloud']) .detailRow dd {
+    font-weight: var(--font-weight-bold);
+}

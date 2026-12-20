@@ -1,0 +1,53 @@
+{
+  "title": "Storage Management",
+  "description": "Monitor device capacity, application data and storage integrity.",
+  "loading": "Inspecting device storage...",
+  "failed": "Unable to inspect device storage",
+  "lastChecked": "Last checked",
+  "disk": {
+    "title": "Disk Capacity",
+    "total": "Total capacity",
+    "used": "Used space",
+    "available": "Available space",
+    "utilization": "Disk utilization",
+    "minimumFree": "Minimum free-space reserve",
+    "warningThreshold": "Low-storage warning threshold",
+    "temporaryAvailable": "Temporary processing space"
+  },
+  "status": {
+    "Healthy": "Healthy",
+    "Warning": "Low storage",
+    "Critical": "Critical"
+  },
+  "warnings": {
+    "lowStorage": "Available storage is running low",
+    "lowStorageDescription": "Consider removing unused assets to preserve available capacity.",
+    "criticalStorage": "Insufficient storage capacity",
+    "criticalStorageDescription": "New uploads may be blocked until sufficient space becomes available."
+  },
+  "usage": {
+    "title": "Application Data",
+    "totalBytes": "Total application data",
+    "assetCount": "Registered assets",
+    "originalBytes": "Original assets",
+    "thumbnailBytes": "Thumbnails",
+    "temporaryBytes": "Temporary files",
+    "databaseBytes": "Database",
+    "otherDataBytes": "Other application data"
+  },
+  "integrity": {
+    "title": "Storage Integrity",
+    "healthy": "Consistent",
+    "unhealthy": "Issues detected",
+    "noIssues": "No storage integrity issues detected.",
+    "issues": "Detected issues: {{count}}",
+    "truncated": "Showing {{shown}} of {{total}} detected issues."
+  },
+  "maintenance": {
+    "title": "Storage Maintenance",
+    "description": "Review stored assets, filter unused items and safely remove eligible files.",
+    "openLibrary": "Open Asset Library",
+    "uploadAvailable": "Uploads available",
+    "uploadBlocked": "Uploads restricted"
+  }
+}

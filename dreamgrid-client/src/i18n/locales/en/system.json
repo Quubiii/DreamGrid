@@ -15,8 +15,7 @@
     "welcome": {
       "title": "Welcome to DREAM//GRID",
       "description": "Wrocław Dream 2137",
-      "ready": "Ready for adventure",
-      "dedication": "For you — and all the worlds we have yet to discover together."
+      "ready": "Ready for adventure"
     },
     "connectionLost": {
       "title": "Connection lost",

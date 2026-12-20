@@ -21,6 +21,8 @@ import { SceneCard } from './components/SceneCard'
 
 import { SceneVisualEditor } from './components/SceneVisualEditor'
 
+import { useApiErrorMessage } from '../../i18n/useApiErrorMessage'
+
 import type { SceneCardAction } from './components/SceneCard'
 
 import layout from '../../admin/layout/AdminShell.module.css'
@@ -64,6 +66,8 @@ export function SceneManagementPage() {
     const panelRef = useRef<HTMLDivElement>(null)
 
     const toolbarRef = useRef<HTMLDivElement>(null)
+
+    const getErrorMessage = useApiErrorMessage()
 
     const originRef = useRef<{
         element: HTMLButtonElement
@@ -180,7 +184,7 @@ export function SceneManagementPage() {
         setNotice(null)
 
         if (nextPanel.kind === 'duplicate') {
-            const suffix = ` — ${t('copySuffix')}`
+            const suffix = ` (${t('copySuffix')})`
 
             setDuplicateName(nextPanel.scene.name.slice(0, 120 - suffix.length) + suffix)
         }
@@ -313,7 +317,7 @@ export function SceneManagementPage() {
 
                             {operation.isError && (
                                 <Alert tone="danger" title={t('operationFailed')} announce>
-                                    {operation.error.message}
+                                    {getErrorMessage(operation.error)}
                                 </Alert>
                             )}
 

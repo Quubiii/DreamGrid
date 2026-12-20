@@ -24,6 +24,8 @@ import { AssetUploadForm } from './components/AssetUploadForm'
 import { AssetCard } from './components/AssetCard'
 import { AssetDetails } from './components/AssetDetails'
 
+import { useApiErrorMessage } from '../../i18n/useApiErrorMessage'
+
 import layout from '../../admin/layout/AdminShell.module.css'
 import styles from './AssetLibraryPage.module.css'
 
@@ -56,6 +58,7 @@ export function AssetLibraryPage() {
     const [deletionNotice, setDeletionNotice] = useState<'completed' | 'pending' | null>(null)
 
     const previewRef = useRef<HTMLDivElement>(null)
+    const getErrorMessage = useApiErrorMessage()
 
     const previewOriginRef = useRef<{
         element: HTMLButtonElement
@@ -172,6 +175,10 @@ export function AssetLibraryPage() {
             queryKey: ['assets'],
         })
 
+        void queryClient.invalidateQueries({
+            queryKey: ['storage'],
+        })
+
         setCheckedAssetIds([])
         setDeletionNotice(null)
     }
@@ -239,6 +246,10 @@ export function AssetLibraryPage() {
 
         void queryClient.invalidateQueries({
             queryKey: ['assets'],
+        })
+
+        void queryClient.invalidateQueries({
+            queryKey: ['storage'],
         })
     }
 
@@ -437,7 +448,7 @@ export function AssetLibraryPage() {
 
             {assetsQuery.isError && (
                 <Alert tone="danger" title={t('gallery.failed')} announce>
-                    <p>{assetsQuery.error.message}</p>
+                    <p>{getErrorMessage(assetsQuery.error)}</p>
 
                     <Button
                         variant="secondary"

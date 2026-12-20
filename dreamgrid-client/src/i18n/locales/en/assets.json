@@ -25,7 +25,7 @@
     "title": "Import assets",
     "name": "Asset name",
     "file": "Image file",
-    "hint": "PNG, JPEG, WebP — maximum 10 MiB.",
+    "hint": "PNG, JPEG, WebP (maximum 10 MiB).",
     "submit": "Upload asset",
     "uploading": "Uploading asset...",
     "success": "Asset added to the library.",

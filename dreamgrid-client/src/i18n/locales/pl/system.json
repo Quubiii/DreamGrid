@@ -15,8 +15,7 @@
     "welcome": {
       "title": "Witaj w DREAM//GRID",
       "description": "Wrocław Dream 2137",
-      "ready": "Gotowy do rozpoczęcia sesji",
-      "dedication": "Dla Ciebie — za wszystkie światy, które jeszcze razem odkryjemy."
+      "ready": "Gotowy do rozpoczęcia sesji"
     },
     "connectionLost": {
       "title": "Utracono połączenie",
