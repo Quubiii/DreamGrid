@@ -1,5 +1,5 @@
 @host = http://localhost:5080
-@presentationSceneId = 64415664-838e-4747-b810-141023a24721
+@presentationSceneId = 75eb7bae-524c-481a-80d2-1b4022ebba5c
 
 ### 01. Health check
 GET {{host}}/api/health
