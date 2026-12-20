@@ -143,6 +143,8 @@
 .liveFrame {
     min-width: 0;
 
+    position: relative;
+
     overflow: hidden;
 
     border: 1px solid var(--color-action-primary);
@@ -266,4 +268,17 @@
         align-items: flex-start;
         flex-direction: column;
     }
+}
+
+.calibrationControls {
+    min-width: 0;
+}
+
+.calibrationControls[data-active='true'] {
+    max-height: clamp(8rem, 35dvh, 30rem);
+
+    overflow-y: auto;
+
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
 }

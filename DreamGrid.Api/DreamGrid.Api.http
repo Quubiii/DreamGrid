@@ -1529,3 +1529,67 @@ Content-Type: application/json
   "renderedRevision": 3,
   "status": "Ready"
 }
+
+### 109. Get calibration state
+GET {{host}}/api/calibration
+Accept: application/json
+
+
+### 110. Start calibration
+POST {{host}}/api/calibration/start
+
+
+### 111. Coarse increase
+POST {{host}}/api/calibration/adjust/10
+
+
+### 112. Fine increase
+POST {{host}}/api/calibration/adjust/1
+
+
+### 113. Fine decrease
+POST {{host}}/api/calibration/adjust/-1
+
+
+### 114. Invalid adjustment
+POST {{host}}/api/calibration/adjust/100
+
+
+### 115. Stop calibration
+POST {{host}}/api/calibration/stop
+
+
+### 116. Adjust inactive calibration
+POST {{host}}/api/calibration/adjust/1
+
+### 
+GET {{host}}/api/calibration
+Accept: application/json
+
+### 117. Get saved calibration profile
+GET {{host}}/api/calibration
+Accept: application/json
+
+
+### 118. Invalid calibration profile
+POST {{host}}/api/calibration/confirm
+Content-Type: application/json
+
+{
+  "diameter": 80,
+  "spacing": -5
+}
+
+
+### 119. Confirm calibration
+POST {{host}}/api/calibration/confirm
+Content-Type: application/json
+
+{
+  "diameter": 80,
+  "spacing": 4
+}
+
+
+### 120. Reset saved calibration
+POST {{host}}/api/calibration/reset

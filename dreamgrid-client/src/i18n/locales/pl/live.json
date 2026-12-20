@@ -53,6 +53,34 @@
     "target": "Odebrana wersja",
     "rendered": "Wyświetlona wersja",
     "noRendered": "Brak potwierdzenia",
-    "errorHint": "Ekran nie zdołał załadować nowej sceny. Poprzednia prezentacja pozostaje widoczna, jeśli była dostępna."
+    "errorHint": "Ekran nie zdołał załadować nowej sceny. Poprzednia prezentacja pozostaje widoczna, jeśli była dostępna.",
+    "calibration": "Tryb kalibracji"
+  },
+  "calibration": {
+    "title": "Kalibracja fizyczna",
+    "active": "Kalibracja aktywna",
+    "start": "Kalibruj ekran stołu",
+    "stop": "Zakończ kalibrację",
+    "diameter": "Średnica odniesienia",
+    "instructions": "Umieść miniaturkę na fizycznym ekranie stołu i dopasuj średnicę okręgu do jej podstawki.",
+    "temporary": "Zakończenie przywróci poprzednią prezentację.",
+    "failed": "Nie udało się zaktualizować kalibracji.",
+    "spacing": "Dodatkowy odstęp",
+    "cellSize": "Wynikowy rozmiar pola",
+    "confirm": "Zatwierdź kalibrację",
+    "cancel": "Anuluj kalibrację",
+    "cancelHint": "Anulowanie przywróci poprzednią prezentację i zachowa wcześniej zapisaną kalibrację.",
+    "saved": "Zapisana kalibracja",
+    "savedSummary": "Średnica: {{diameter}}, odstęp: {{spacing}}",
+    "repeat": "Kalibruj ponownie",
+    "reset": "Resetuj kalibrację",
+    "resetConfirm": "Czy na pewno chcesz usunąć zapisaną kalibrację?",
+    "apply": "Użyj skalibrowanego rozmiaru",
+    "noProfile": "Nie zapisano jeszcze kalibracji fizycznej. Możesz ją wykonać w module sterowania na żywo.",
+    "waitingForDisplay": "Oczekiwanie na potwierdzenie ekranu",
+    "singleDisplayHint": "Upewnij się, że aktywny jest tylko jeden ekran stołu i wyświetla aktualny okrąg kalibracyjny.",
+    "geometryChanged": "Konfiguracja ekranu uległa zmianie",
+    "recalibrateHint": "Zapisany rozmiar pola może nie odpowiadać rzeczywistym wymiarom miniaturek. Wykonaj ponowną kalibrację.",
+    "geometryUnknown": "Nie można obecnie zweryfikować konfiguracji fizycznego ekranu."
   }
 }

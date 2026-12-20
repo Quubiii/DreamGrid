@@ -40,8 +40,8 @@ public static class DisplayFeedbackEndpoints
             request.RenderedRevision is < 0 ||
             request.RenderedRevision > revision ||
             request.Status is not (
-                "Loading" or "Ready" or "Error"
-            )
+                "Loading" or "Ready" or "Error" or "Calibration"
+                )
         )
         {
             return Results.BadRequest(new
@@ -61,12 +61,29 @@ public static class DisplayFeedbackEndpoints
             });
         }
 
+        if (
+            request.Geometry is { IsValid: false } ||
+            request.CalibrationDiameter is < 10 or > 400 ||
+            (
+                request.CalibrationDiameter.HasValue &&
+                request.Status != "Calibration"
+            )
+        )
+        {
+            return Results.BadRequest(new
+            {
+                Error = "Invalid display geometry."
+            });
+        }
+
         var accepted = service.Report(
             request.DisplayId,
             sequence,
             revision,
             request.RenderedRevision,
-            request.Status
+            request.Status,
+            request.Geometry,
+            request.CalibrationDiameter
         );
 
         return accepted

@@ -11,6 +11,10 @@ import { useAppearanceStore } from '../../stores/appearanceStore'
 
 import { DisplayFeedbackReporter } from '../../features/presentation/components/DisplayFeedbackReporter'
 
+import { useCalibration } from '../../features/calibration/useCalibration'
+
+import { CalibrationOverlay } from '../../features/calibration/CalibrationOverlay'
+
 const DIAGNOSTICS_REVEAL_DELAY = 4000
 const DIAGNOSTICS_STEP_DURATION = 500
 const DIAGNOSTICS_RESULT_DURATION = 1300
@@ -19,6 +23,8 @@ const DIAGNOSTICS_SERVICE_COUNT = 3
 export function DisplayPage() {
     const health = useSystemHealth()
     const presentation = usePresentation()
+
+    const calibration = useCalibration()
 
     const appearance = useAppearanceStore(state => state.display)
 
@@ -87,15 +93,29 @@ export function DisplayPage() {
 
     const presentationState = presentation.state
 
+    const calibrationActive = !previewInitialization && calibration.data?.active === true
+
+    const calibrationOverlay =
+        calibrationActive && calibration.data ? (
+            <CalibrationOverlay
+                diameter={calibration.data.diameter}
+                revision={presentationState?.revision}
+            />
+        ) : null
+
     const currentHealth = hasHealthResponse ? health.data : undefined
 
     if (!previewInitialization && presentationState && presentationState.mode !== 'Welcome') {
         return (
-            <LiveSceneDisplay
-                scene={presentationState.scene}
-                blackout={presentationState.mode === 'Blackout'}
-                revision={presentationState.revision}
-            />
+            <>
+                <LiveSceneDisplay
+                    scene={presentationState.scene}
+                    blackout={presentationState.mode === 'Blackout'}
+                    revision={calibrationActive ? undefined : presentationState.revision}
+                />
+
+                {calibrationOverlay}
+            </>
         )
     }
 
@@ -118,13 +138,17 @@ export function DisplayPage() {
                 }
             />
 
-            {!previewInitialization && presentationState?.mode === 'Welcome' && (
-                <DisplayFeedbackReporter
-                    revision={presentationState.revision}
-                    renderedRevision={state === 'welcome' ? presentationState.revision : null}
-                    status={state === 'welcome' ? 'Ready' : 'Loading'}
-                />
-            )}
+            {!previewInitialization &&
+                !calibrationActive &&
+                presentationState?.mode === 'Welcome' && (
+                    <DisplayFeedbackReporter
+                        revision={presentationState.revision}
+                        renderedRevision={state === 'welcome' ? presentationState.revision : null}
+                        status={state === 'welcome' ? 'Ready' : 'Loading'}
+                    />
+                )}
+
+            {calibrationOverlay}
         </>
     )
 }

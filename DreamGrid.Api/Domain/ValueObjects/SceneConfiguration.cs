@@ -22,6 +22,11 @@ public sealed record SceneConfiguration
         get;
     }
 
+    public GridConfiguration Grid
+    {
+        get;
+    }
+
     public static SceneConfiguration Default
     {
         get;
@@ -36,7 +41,8 @@ public sealed record SceneConfiguration
         ContentTransform transform,
         string? backgroundColor,
         string? frameColor,
-        double? frameWidth)
+        double? frameWidth,
+        GridConfiguration? grid = null)
     {
         ArgumentNullException.ThrowIfNull(transform);
 
@@ -63,6 +69,8 @@ public sealed record SceneConfiguration
         );
 
         FrameWidth = frameWidth;
+
+        Grid = grid ?? GridConfiguration.Default;
     }
 
     private static string? ValidateColor(

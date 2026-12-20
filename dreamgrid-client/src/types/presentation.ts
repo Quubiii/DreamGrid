@@ -24,7 +24,13 @@ export interface PresentationState {
     scene: PublishedScene | null
 }
 
-export type DisplayRenderStatus = 'Loading' | 'Ready' | 'Error'
+export type DisplayRenderStatus = 'Loading' | 'Ready' | 'Error' | 'Calibration'
+
+export interface DisplayGeometry {
+    viewportWidth: number
+    viewportHeight: number
+    devicePixelRatio: number
+}
 
 export interface DisplayFeedbackInput {
     displayId: string
@@ -32,6 +38,8 @@ export interface DisplayFeedbackInput {
     revision: number
     renderedRevision: number | null
     status: DisplayRenderStatus
+    geometry?: DisplayGeometry | null
+    calibrationDiameter?: number | null
 }
 
 export interface DisplayFeedback extends DisplayFeedbackInput {

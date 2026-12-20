@@ -19,7 +19,9 @@ public sealed class DisplayFeedbackService
         long sequence,
         long revision,
         long? renderedRevision,
-        string status)
+        string status,
+        DisplayGeometry? geometry = null,
+        int? calibrationDiameter = null)
     {
         lock (_lock)
         {
@@ -45,7 +47,9 @@ public sealed class DisplayFeedbackService
                 revision,
                 renderedRevision,
                 status,
-                now
+                now,
+                geometry,
+                calibrationDiameter
             );
 
             return true;

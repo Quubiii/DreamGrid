@@ -53,6 +53,34 @@
     "target": "Received revision",
     "rendered": "Rendered revision",
     "noRendered": "Not confirmed",
-    "errorHint": "The display could not load the requested scene. The previous presentation is preserved if available."
+    "errorHint": "The display could not load the requested scene. The previous presentation is preserved if available.",
+    "calibration": "Calibration mode"
+  },
+  "calibration": {
+    "title": "Physical calibration",
+    "active": "Calibration active",
+    "start": "Calibrate tabletop display",
+    "stop": "End calibration",
+    "diameter": "Reference diameter",
+    "instructions": "Place a miniature on the physical tabletop display and match the reference circle to its base.",
+    "temporary": "Ending calibration restores the previous presentation.",
+    "failed": "Unable to update calibration.",
+    "spacing": "Additional spacing",
+    "cellSize": "Resulting cell size",
+    "confirm": "Confirm calibration",
+    "cancel": "Cancel calibration",
+    "cancelHint": "Cancelling restores the previous presentation and preserves the previously saved calibration.",
+    "saved": "Saved calibration",
+    "savedSummary": "Diameter: {{diameter}}, spacing: {{spacing}}",
+    "repeat": "Recalibrate",
+    "reset": "Reset calibration",
+    "resetConfirm": "Are you sure you want to delete the saved calibration?",
+    "apply": "Use calibrated cell size",
+    "noProfile": "No physical calibration has been saved. You can calibrate the display in Live Control.",
+    "waitingForDisplay": "Waiting for display confirmation",
+    "singleDisplayHint": "Make sure only one tabletop display is active and displays the current calibration circle.",
+    "geometryChanged": "Display configuration has changed",
+    "recalibrateHint": "The saved cell size may no longer match physical miniature dimensions. Recalibrate the display.",
+    "geometryUnknown": "The physical display configuration cannot currently be verified."
   }
 }

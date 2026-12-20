@@ -236,3 +236,169 @@
 
     min-height: 3.25rem;
 }
+
+/* Persistent scene preview */
+
+.previewColumn {
+    position: sticky;
+
+    top: 0;
+    z-index: 2;
+
+    align-self: start;
+
+    padding-bottom: var(--space-2);
+
+    background-color: var(--color-surface);
+}
+
+.previewFrame {
+    width: 100%;
+    max-width: 88dvh;
+
+    align-self: center;
+}
+
+/* Independent tools scrolling */
+
+.editorGrid .controls {
+    display: flex;
+    flex-direction: column;
+
+    min-height: 0;
+
+    max-height: clamp(7rem, 45dvh, 32rem);
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+
+    padding-right: var(--space-2);
+}
+
+.controls > fieldset {
+    flex-shrink: 0;
+}
+
+/* Compact Live Control editor */
+
+.liveEditorGrid .previewFrame {
+    max-width: 56dvh;
+}
+
+.liveEditorGrid .controls {
+    max-height: clamp(7rem, 30dvh, 24rem);
+}
+
+/* Compact standalone editor */
+
+@media (max-width: 1200px) {
+    .previewFrame {
+        max-width: 56dvh;
+    }
+
+    .editorGrid .controls {
+        max-height: clamp(7rem, 30dvh, 24rem);
+    }
+}
+
+/* Small browser windows */
+
+@media (max-height: 650px) {
+    .previewFrame,
+    .liveEditorGrid .previewFrame {
+        max-width: 44dvh;
+    }
+
+    .editorGrid .controls {
+        max-height: clamp(6rem, 28dvh, 18rem);
+    }
+
+    .previewColumn {
+        gap: var(--space-2);
+    }
+}
+
+/* Editor tool navigation */
+
+.toolPanel {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    min-height: 0;
+
+    gap: var(--space-3);
+}
+
+.toolTabs {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: var(--space-2);
+
+    padding-bottom: var(--space-3);
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+.toolTabs > button {
+    flex: 1;
+
+    min-width: max-content;
+}
+
+.controlSection[hidden] {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    .toolTabs {
+        gap: var(--space-1);
+    }
+
+    .toolTabs > button {
+        font-size: var(--font-size-sm);
+    }
+}
+
+/* Calibrated grid shortcut */
+
+.calibrationBox {
+    display: flex;
+    flex-direction: column;
+
+    flex-shrink: 0;
+
+    gap: var(--space-2);
+
+    padding: var(--space-3);
+
+    border: 1px solid var(--color-action-secondary);
+    border-radius: var(--radius-control);
+}
+
+.calibrationHeader {
+    display: flex;
+
+    align-items: center;
+
+    gap: var(--space-2);
+
+    color: var(--color-action-secondary);
+
+    font-size: var(--font-size-sm);
+}
+
+.calibrationHeader output {
+    margin-left: auto;
+
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+.calibrationBox > button {
+    width: 100%;
+}

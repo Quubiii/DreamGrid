@@ -28,6 +28,7 @@
   "duplicated": "Scena została zduplikowana.",
   "operationFailed": "Nie udało się wykonać operacji.",
   "refresh": "Odśwież sceny",
+  "publishedSceneCannotBeDeleted": "Nie można usunąć aktualnie opublikowanej sceny. Wyświetl inną scenę lub wróć do ekranu powitalnego.",
   "modes": {
     "Battlemap": "Mapa taktyczna",
     "WorldMap": "Mapa świata",
@@ -67,6 +68,22 @@
       "Contain": "Zachowaj cały obraz",
       "Cover": "Wypełnij ekran",
       "Stretch": "Rozciągnij obraz"
+    },
+    "tools": {
+      "title": "Narzędzia edycji sceny",
+      "grid": "Siatka"
     }
+  },
+  "grid": {
+    "title": "Siatka taktyczna",
+    "visible": "Pokaż siatkę",
+    "cellSize": "Rozmiar pola",
+    "offsetX": "Wyrównanie poziome",
+    "offsetY": "Wyrównanie pionowe",
+    "color": "Kolor siatki",
+    "opacity": "Krycie linii",
+    "reset": "Resetuj siatkę",
+    "unit": "j.",
+    "hint": "Siatka jest niezależna od skali, położenia i obrotu obrazu."
   }
 }

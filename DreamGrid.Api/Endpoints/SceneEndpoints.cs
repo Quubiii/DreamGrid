@@ -200,11 +200,41 @@ public static class SceneEndpoints
                 fitMode
             );
 
+            GridConfiguration? grid = null;
+
+            if (configuration.Grid is { } inputGrid)
+            {
+                if (
+                    inputGrid.Visible is not bool visible ||
+                    inputGrid.CellSize is not double cellSize ||
+                    inputGrid.OffsetX is not double offsetX ||
+                    inputGrid.OffsetY is not double offsetY ||
+                    inputGrid.Color is not string color ||
+                    inputGrid.Opacity is not double opacity
+                )
+                {
+                    return Results.BadRequest(new
+                    {
+                        Error = "Complete grid configuration is required."
+                    });
+                }
+
+                grid = new GridConfiguration(
+                    visible,
+                    cellSize,
+                    offsetX,
+                    offsetY,
+                    color,
+                    opacity
+                );
+            }
+
             var sceneConfiguration = new SceneConfiguration(
                 contentTransform,
                 configuration.BackgroundColor,
                 configuration.FrameColor,
-                configuration.FrameWidth
+                configuration.FrameWidth,
+                grid
             );
 
             var scene = service.Update(

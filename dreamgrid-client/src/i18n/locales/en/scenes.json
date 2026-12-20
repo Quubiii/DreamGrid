@@ -28,6 +28,7 @@
   "duplicated": "Scene duplicated.",
   "operationFailed": "The operation failed.",
   "refresh": "Refresh scenes",
+  "publishedSceneCannotBeDeleted": "The published scene cannot be deleted. Publish another scene or return to the welcome screen.",
   "modes": {
     "Battlemap": "Battlemap",
     "WorldMap": "World map",
@@ -67,6 +68,22 @@
       "Contain": "Fit entire image",
       "Cover": "Fill screen",
       "Stretch": "Stretch image"
+    },
+    "tools": {
+      "title": "Scene editing tools",
+      "grid": "Grid"
     }
+  },
+  "grid": {
+    "title": "Tactical grid",
+    "visible": "Show grid",
+    "cellSize": "Cell size",
+    "offsetX": "Horizontal alignment",
+    "offsetY": "Vertical alignment",
+    "color": "Grid color",
+    "opacity": "Line opacity",
+    "reset": "Reset grid",
+    "unit": "units",
+    "hint": "The grid remains independent of image scale, position and rotation."
   }
 }
