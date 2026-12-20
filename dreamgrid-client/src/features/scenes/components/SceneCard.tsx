@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { Layers, Pencil, Copy, Trash2 } from 'lucide-react'
+import { Layers, Pencil, Copy, Trash2, SlidersHorizontal } from 'lucide-react'
 
 import { getAssetThumbnailUrl } from '../../../api/assetApi'
 
@@ -10,7 +10,7 @@ import type { Scene } from '../../../types/scene'
 
 import styles from '../SceneManagementPage.module.css'
 
-export type SceneCardAction = 'edit' | 'duplicate' | 'delete'
+export type SceneCardAction = 'edit' | 'duplicate' | 'delete' | 'configure'
 
 interface SceneCardProps {
     scene: Scene
@@ -47,7 +47,17 @@ export function SceneCard({ scene, disabled = false, onAction }: SceneCardProps)
                 <h2 className={styles.sceneName} title={scene.name}>
                     {scene.name}
                 </h2>
+                <Button
+                    variant="primary"
+                    disabled={disabled}
+                    onClick={event => {
+                        onAction('configure', event.currentTarget)
+                    }}
+                >
+                    <SlidersHorizontal size={18} aria-hidden="true" />
 
+                    {t('visual.configure')}
+                </Button>
                 <div className={styles.cardActions}>
                     <Button
                         variant="secondary"

@@ -1,0 +1,519 @@
+import { useRef, useState } from 'react'
+
+import type { PointerEvent } from 'react'
+
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+
+import { useTranslation } from 'react-i18next'
+
+import { RotateCcw, Save, X } from 'lucide-react'
+
+import { getAsset } from '../../../api/assetApi'
+import { getScene, updateScene } from '../../../api/sceneApi'
+
+import { Button, Checkbox, Input, Select } from '../../../components/ui/Controls'
+
+import { Alert, ProgressBar, StatusBadge } from '../../../components/feedback/Feedback'
+
+import { HudPanel } from '../../../components/layout/HudPanel'
+
+import type {
+    Scene,
+    SceneConfiguration,
+    ContentTransform,
+    ContentFitMode,
+} from '../../../types/scene'
+
+import { SceneRenderer } from '../rendering/SceneRenderer'
+
+import { clamp, contentFitModes, DEFAULT_TRANSFORM, SCENE_LIMITS } from '../rendering/sceneGeometry'
+
+import { SceneRangeField } from './SceneRangeField'
+
+import styles from './SceneVisualEditor.module.css'
+
+interface SceneVisualEditorProps {
+    scene: Scene
+    onClose: () => void
+}
+
+interface DragOrigin {
+    pointerId: number
+
+    x: number
+    y: number
+
+    offsetX: number
+    offsetY: number
+
+    width: number
+    height: number
+}
+
+class SceneChangedError extends Error {}
+
+function configurationsEqual(a: SceneConfiguration, b: SceneConfiguration): boolean {
+    return (
+        a.backgroundColor === b.backgroundColor &&
+        a.frameColor === b.frameColor &&
+        a.frameWidth === b.frameWidth &&
+        a.transform.offsetX === b.transform.offsetX &&
+        a.transform.offsetY === b.transform.offsetY &&
+        a.transform.scale === b.transform.scale &&
+        a.transform.rotationDegrees === b.transform.rotationDegrees &&
+        a.transform.fitMode === b.transform.fitMode
+    )
+}
+
+export function SceneVisualEditor({ scene, onClose }: SceneVisualEditorProps) {
+    const { t, i18n } = useTranslation('scenes')
+    const { t: common } = useTranslation('common')
+
+    const queryClient = useQueryClient()
+
+    const [original, setOriginal] = useState(scene)
+
+    const [draft, setDraft] = useState<SceneConfiguration>(scene.configuration)
+
+    const [imageFailed, setImageFailed] = useState(false)
+    const [confirmClose, setConfirmClose] = useState(false)
+
+    const dragRef = useRef<DragOrigin | null>(null)
+
+    const assetQuery = useQuery({
+        queryKey: ['assets', 'detail', scene.assetId],
+
+        queryFn: ({ signal }) => getAsset(scene.assetId ?? '', signal),
+
+        enabled: scene.assetId !== null,
+        retry: false,
+    })
+
+    const asset = assetQuery.data ?? null
+
+    const dirty = !configurationsEqual(original.configuration, draft)
+
+    const save = useMutation({
+        mutationFn: async (configuration: SceneConfiguration) => {
+            const current = await getScene(scene.id)
+
+            if (
+                current.assetId !== original.assetId ||
+                current.presentationMode !== original.presentationMode ||
+                !configurationsEqual(current.configuration, original.configuration)
+            ) {
+                throw new SceneChangedError()
+            }
+
+            return updateScene(scene.id, {
+                name: current.name,
+                assetId: current.assetId,
+                presentationMode: current.presentationMode,
+                gmNotes: current.gmNotes,
+                configuration,
+            })
+        },
+
+        retry: false,
+
+        onSuccess: async result => {
+            setOriginal(result)
+            setDraft(result.configuration)
+
+            queryClient.setQueryData(['scenes', 'detail', result.id], result)
+
+            await queryClient.invalidateQueries({
+                queryKey: ['scenes'],
+            })
+        },
+    })
+
+    const busy = save.isPending
+
+    const interactive = asset !== null && !busy && !imageFailed
+
+    const numberFormat = new Intl.NumberFormat(i18n.resolvedLanguage, {
+        maximumFractionDigits: 2,
+    })
+
+    function percent(value: number) {
+        return `${numberFormat.format(value * 100)}%`
+    }
+
+    function changeConfiguration(changes: Partial<SceneConfiguration>) {
+        setConfirmClose(false)
+
+        setDraft(previous => ({
+            ...previous,
+            ...changes,
+        }))
+    }
+
+    function changeTransform(changes: Partial<ContentTransform>) {
+        setConfirmClose(false)
+
+        setDraft(previous => ({
+            ...previous,
+            transform: {
+                ...previous.transform,
+                ...changes,
+            },
+        }))
+    }
+
+    function resetTransform() {
+        changeConfiguration({
+            transform: { ...DEFAULT_TRANSFORM },
+        })
+    }
+
+    function resetAppearance() {
+        changeConfiguration({
+            backgroundColor: null,
+            frameColor: null,
+            frameWidth: null,
+        })
+    }
+
+    function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
+        if (!interactive || !event.isPrimary || event.button !== 0) {
+            return
+        }
+
+        const bounds = event.currentTarget.getBoundingClientRect()
+
+        if (bounds.width === 0 || bounds.height === 0) {
+            return
+        }
+
+        dragRef.current = {
+            pointerId: event.pointerId,
+
+            x: event.clientX,
+            y: event.clientY,
+
+            offsetX: draft.transform.offsetX,
+            offsetY: draft.transform.offsetY,
+
+            width: bounds.width,
+            height: bounds.height,
+        }
+
+        event.currentTarget.setPointerCapture(event.pointerId)
+
+        event.preventDefault()
+    }
+
+    function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
+        const drag = dragRef.current
+
+        if (!interactive || !drag || drag.pointerId !== event.pointerId) {
+            return
+        }
+
+        const offsetX = drag.offsetX + (event.clientX - drag.x) / drag.width
+
+        const offsetY = drag.offsetY + (event.clientY - drag.y) / drag.height
+
+        changeTransform({
+            offsetX: clamp(offsetX, -SCENE_LIMITS.maxOffset, SCENE_LIMITS.maxOffset),
+
+            offsetY: clamp(offsetY, -SCENE_LIMITS.maxOffset, SCENE_LIMITS.maxOffset),
+        })
+    }
+
+    function handlePointerEnd(event: PointerEvent<HTMLDivElement>) {
+        if (dragRef.current?.pointerId === event.pointerId) {
+            dragRef.current = null
+        }
+    }
+
+    function requestClose() {
+        if (busy) {
+            return
+        }
+
+        if (dirty) {
+            setConfirmClose(true)
+            return
+        }
+
+        onClose()
+    }
+
+    return (
+        <HudPanel
+            title={original.name}
+            subtitle={t('visual.privatePreview')}
+            accent="primary"
+            animateIn={false}
+            actions={
+                <StatusBadge tone={dirty ? 'warning' : 'success'}>
+                    {dirty ? t('visual.unsaved') : t('visual.synchronized')}
+                </StatusBadge>
+            }
+        >
+            <div className={styles.editorGrid}>
+                <section className={styles.previewColumn}>
+                    <h3 className={styles.heading}>{t('visual.preview')}</h3>
+
+                    <div className={styles.previewFrame}>
+                        <div
+                            className={styles.viewport}
+                            data-interactive={interactive}
+                            onPointerDown={handlePointerDown}
+                            onPointerMove={handlePointerMove}
+                            onPointerUp={handlePointerEnd}
+                            onPointerCancel={handlePointerEnd}
+                            onLostPointerCapture={handlePointerEnd}
+                        >
+                            <SceneRenderer
+                                asset={asset}
+                                configuration={draft}
+                                label={t('visual.preview')}
+                                onImageLoad={() => {
+                                    setImageFailed(false)
+                                }}
+                                onImageError={() => {
+                                    setImageFailed(true)
+                                }}
+                            />
+                        </div>
+                    </div>
+
+                    {asset && <p className={styles.hint}>{t('visual.previewHint')}</p>}
+
+                    {scene.assetId && assetQuery.isPending && (
+                        <ProgressBar label={t('loading')} showValue={false} />
+                    )}
+
+                    {(imageFailed || (scene.assetId && assetQuery.isError)) && (
+                        <Alert tone="danger" title={t('visual.imageFailed')} announce />
+                    )}
+                </section>
+
+                <div className={styles.controls}>
+                    <fieldset className={styles.controlSection} disabled={busy || !asset}>
+                        <legend>{t('visual.transform')}</legend>
+
+                        <label className={styles.field}>
+                            <span>{t('visual.fit')}</span>
+
+                            <Select
+                                value={draft.transform.fitMode}
+                                onChange={event => {
+                                    changeTransform({
+                                        fitMode: event.target.value as ContentFitMode,
+                                    })
+                                }}
+                            >
+                                {contentFitModes.map(mode => (
+                                    <option key={mode} value={mode}>
+                                        {t(`visual.fitModes.${mode}`)}
+                                    </option>
+                                ))}
+                            </Select>
+                        </label>
+
+                        <SceneRangeField
+                            label={t('visual.scale')}
+                            displayValue={percent(draft.transform.scale)}
+                            value={draft.transform.scale * 100}
+                            min={SCENE_LIMITS.minScale * 100}
+                            max={SCENE_LIMITS.maxScale * 100}
+                            step={1}
+                            onChange={value => {
+                                changeTransform({
+                                    scale: value / 100,
+                                })
+                            }}
+                        />
+
+                        <SceneRangeField
+                            label={t('visual.offsetX')}
+                            displayValue={percent(draft.transform.offsetX)}
+                            value={draft.transform.offsetX * 100}
+                            min={-SCENE_LIMITS.maxOffset * 100}
+                            max={SCENE_LIMITS.maxOffset * 100}
+                            step={1}
+                            onChange={value => {
+                                changeTransform({
+                                    offsetX: value / 100,
+                                })
+                            }}
+                        />
+
+                        <SceneRangeField
+                            label={t('visual.offsetY')}
+                            displayValue={percent(draft.transform.offsetY)}
+                            value={draft.transform.offsetY * 100}
+                            min={-SCENE_LIMITS.maxOffset * 100}
+                            max={SCENE_LIMITS.maxOffset * 100}
+                            step={1}
+                            onChange={value => {
+                                changeTransform({
+                                    offsetY: value / 100,
+                                })
+                            }}
+                        />
+
+                        <SceneRangeField
+                            label={t('visual.rotation')}
+                            displayValue={`${draft.transform.rotationDegrees}°`}
+                            value={draft.transform.rotationDegrees}
+                            min={SCENE_LIMITS.minRotation}
+                            max={SCENE_LIMITS.maxRotation}
+                            step={1}
+                            onChange={value => {
+                                changeTransform({
+                                    rotationDegrees: value,
+                                })
+                            }}
+                        />
+
+                        <Button variant="ghost" size="sm" onClick={resetTransform}>
+                            <RotateCcw size={16} aria-hidden="true" />
+
+                            {t('visual.resetTransform')}
+                        </Button>
+                    </fieldset>
+
+                    <fieldset className={styles.controlSection} disabled={busy}>
+                        <legend>{t('visual.appearance')}</legend>
+
+                        <Checkbox
+                            checked={draft.backgroundColor !== null}
+                            onChange={event => {
+                                changeConfiguration({
+                                    backgroundColor: event.target.checked ? '#000000' : null,
+                                })
+                            }}
+                        >
+                            {t('visual.customBackground')}
+                        </Checkbox>
+
+                        {draft.backgroundColor !== null && (
+                            <label className={styles.colorField}>
+                                <span>{t('visual.background')}</span>
+
+                                <Input
+                                    type="color"
+                                    value={draft.backgroundColor}
+                                    onChange={event => {
+                                        changeConfiguration({
+                                            backgroundColor: event.target.value,
+                                        })
+                                    }}
+                                />
+
+                                <output>{draft.backgroundColor.toUpperCase()}</output>
+                            </label>
+                        )}
+
+                        <SceneRangeField
+                            label={t('visual.frameWidth')}
+                            displayValue={percent(draft.frameWidth ?? 0)}
+                            value={(draft.frameWidth ?? 0) * 100}
+                            min={0}
+                            max={SCENE_LIMITS.maxFrameWidth * 100}
+                            step={0.1}
+                            onChange={value => {
+                                changeConfiguration({
+                                    frameWidth: value / 100,
+                                })
+                            }}
+                        />
+
+                        {(draft.frameWidth ?? 0) > 0 && (
+                            <label className={styles.colorField}>
+                                <span>{t('visual.frameColor')}</span>
+
+                                <Input
+                                    type="color"
+                                    value={draft.frameColor ?? '#FFFFFF'}
+                                    onChange={event => {
+                                        changeConfiguration({
+                                            frameColor: event.target.value,
+                                        })
+                                    }}
+                                />
+
+                                <output>{(draft.frameColor ?? '#FFFFFF').toUpperCase()}</output>
+                            </label>
+                        )}
+
+                        <Button variant="ghost" size="sm" onClick={resetAppearance}>
+                            <RotateCcw size={16} aria-hidden="true" />
+
+                            {t('visual.resetAppearance')}
+                        </Button>
+                    </fieldset>
+                </div>
+            </div>
+
+            {save.isPending && <ProgressBar label={t('saving')} showValue={false} />}
+
+            {save.isSuccess && !dirty && (
+                <Alert tone="success" title={t('visual.saved')} announce />
+            )}
+
+            {save.isError && (
+                <Alert
+                    tone="danger"
+                    title={
+                        save.error instanceof SceneChangedError
+                            ? t('visual.conflict')
+                            : t('visual.saveFailed')
+                    }
+                    announce
+                />
+            )}
+
+            {confirmClose && (
+                <Alert tone="warning" title={t('visual.discardWarning')} announce>
+                    <div className={styles.actions}>
+                        <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => {
+                                setConfirmClose(false)
+                            }}
+                        >
+                            {t('visual.continueEditing')}
+                        </Button>
+
+                        <Button variant="danger" size="sm" onClick={onClose}>
+                            {t('visual.discard')}
+                        </Button>
+                    </div>
+                </Alert>
+            )}
+
+            <div className={styles.actions}>
+                <Button variant="ghost" disabled={busy} onClick={requestClose}>
+                    <X size={18} aria-hidden="true" />
+
+                    {common('actions.close')}
+                </Button>
+
+                <Button
+                    disabled={
+                        !dirty ||
+                        busy ||
+                        (scene.assetId !== null && !asset) ||
+                        imageFailed ||
+                        save.error instanceof SceneChangedError
+                    }
+                    onClick={() => {
+                        setConfirmClose(false)
+                        save.mutate(draft)
+                    }}
+                >
+                    <Save size={18} aria-hidden="true" />
+
+                    {t('visual.save')}
+                </Button>
+            </div>
+        </HudPanel>
+    )
+}

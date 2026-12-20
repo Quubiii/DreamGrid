@@ -34,5 +34,39 @@
     "SceneIllustration": "Scene illustration",
     "Handout": "Handout",
     "Ambient": "Ambient"
+  },
+  "visual": {
+    "configure": "Configure scene",
+    "preview": "Scene preview",
+    "previewHint": "Drag the image to adjust its position.",
+    "privatePreview": "GM preview - hidden from players",
+    "transform": "Transformation",
+    "appearance": "Appearance",
+    "scale": "Scale",
+    "offsetX": "Horizontal offset",
+    "offsetY": "Vertical offset",
+    "rotation": "Rotation",
+    "fit": "Image fitting",
+    "background": "Background color",
+    "customBackground": "Custom background color",
+    "frameColor": "Frame color",
+    "frameWidth": "Frame thickness",
+    "resetTransform": "Reset transformation",
+    "resetAppearance": "Reset appearance",
+    "save": "Save configuration",
+    "saved": "Configuration saved.",
+    "unsaved": "Unsaved changes",
+    "synchronized": "Configuration saved",
+    "discard": "Discard changes",
+    "discardWarning": "Unsaved changes will be lost.",
+    "continueEditing": "Continue editing",
+    "saveFailed": "Failed to save configuration.",
+    "conflict": "The scene configuration has changed. Close and reopen the editor.",
+    "imageFailed": "Failed to load the scene image.",
+    "fitModes": {
+      "Contain": "Fit entire image",
+      "Cover": "Fill screen",
+      "Stretch": "Stretch image"
+    }
   }
 }

@@ -1,0 +1,82 @@
+import { getAssetImageUrl } from '../../../api/assetApi'
+
+import type { Asset } from '../../../types/asset'
+import type { SceneConfiguration } from '../../../types/scene'
+
+import { DEFAULT_VIEWPORT, getImageRect, getSceneTransform } from './sceneGeometry'
+
+import type { SceneViewport } from './sceneGeometry'
+
+import styles from './SceneRenderer.module.css'
+
+interface SceneRendererProps {
+    asset: Pick<Asset, 'id' | 'width' | 'height'> | null
+
+    configuration: SceneConfiguration
+
+    viewport?: SceneViewport
+    label: string
+
+    onImageLoad?: () => void
+    onImageError?: () => void
+}
+
+export function SceneRenderer({
+    asset,
+    configuration,
+    viewport = DEFAULT_VIEWPORT,
+    label,
+    onImageLoad,
+    onImageError,
+}: SceneRendererProps) {
+    const { width, height } = viewport
+
+    const { transform, backgroundColor, frameColor, frameWidth } = configuration
+
+    const imageRect = asset
+        ? getImageRect(viewport, asset.width, asset.height, transform.fitMode)
+        : null
+
+    const frameThickness = Math.min(width, height) * (frameWidth ?? 0)
+
+    return (
+        <svg
+            className={styles.viewport}
+            viewBox={`0 0 ${width} ${height}`}
+            width={width}
+            height={height}
+            role="img"
+            aria-label={label}
+        >
+            <rect width={width} height={height} fill={backgroundColor ?? '#000000'} />
+
+            {asset && imageRect && (
+                <g transform={getSceneTransform(viewport, transform)}>
+                    <image
+                        href={getAssetImageUrl(asset.id)}
+                        x={imageRect.x}
+                        y={imageRect.y}
+                        width={imageRect.width}
+                        height={imageRect.height}
+                        preserveAspectRatio="none"
+                        onLoad={onImageLoad}
+                        onError={onImageError}
+                    />
+                </g>
+            )}
+
+            {frameThickness > 0 && (
+                <rect
+                    x={frameThickness / 2}
+                    y={frameThickness / 2}
+                    width={width - frameThickness}
+                    height={height - frameThickness}
+                    fill="none"
+                    stroke={frameColor ?? '#FFFFFF'}
+                    strokeWidth={frameThickness}
+                    pointerEvents="none"
+                />
+            )}
+        </svg>
+    )
+}

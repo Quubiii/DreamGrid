@@ -1,0 +1,207 @@
+/* Editor layout */
+
+.editorGrid {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(17rem, 21rem);
+
+    align-items: start;
+
+    gap: var(--space-5);
+}
+
+.previewColumn,
+.controls {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: var(--space-4);
+}
+
+.heading {
+    margin: 0;
+
+    color: var(--color-action-secondary);
+
+    font-family: var(--font-heading);
+    font-size: var(--font-size-md);
+}
+
+/* Scene viewport */
+
+.previewFrame {
+    min-width: 0;
+
+    overflow: hidden;
+
+    border: 1px solid var(--color-action-secondary);
+
+    background-color: #000;
+}
+
+.viewport {
+    min-width: 0;
+
+    user-select: none;
+}
+
+.viewport[data-interactive='true'] {
+    cursor: grab;
+
+    touch-action: none;
+}
+
+.viewport[data-interactive='true']:active {
+    cursor: grabbing;
+}
+
+.hint {
+    margin: 0;
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+}
+
+/* Configuration controls */
+
+.controlSection {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: var(--space-4);
+
+    margin: 0;
+    padding: var(--space-4);
+
+    border: 1px solid var(--color-border);
+
+    background-color: var(--color-surface);
+}
+
+.controlSection legend {
+    padding: 0 var(--space-2);
+
+    color: var(--color-action-secondary);
+
+    font-family: var(--font-heading);
+    font-size: var(--font-size-sm);
+}
+
+.controlSection:disabled {
+    opacity: 0.65;
+}
+
+.field,
+.rangeField {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: var(--space-2);
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+}
+
+.rangeHeading {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: var(--space-3);
+}
+
+.rangeHeading output {
+    color: var(--color-action-primary);
+
+    font-variant-numeric: tabular-nums;
+
+    white-space: nowrap;
+}
+
+.rangeField > input {
+    width: 100%;
+}
+
+/* Colors */
+
+.colorField {
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr) 3rem auto;
+
+    align-items: center;
+
+    gap: var(--space-2);
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+}
+
+.colorField input[type='color'] {
+    width: 100%;
+    height: var(--size-control-min);
+
+    min-width: 0;
+
+    padding: var(--space-1);
+
+    cursor: pointer;
+}
+
+.colorField output {
+    color: var(--color-text);
+
+    font-variant-numeric: tabular-nums;
+
+    white-space: nowrap;
+}
+
+/* Editor actions */
+
+.actions {
+    display: flex;
+
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: var(--space-3);
+}
+
+/* Responsive editor */
+
+@media (max-width: 1200px) {
+    .editorGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .controls {
+        display: grid;
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        align-items: start;
+    }
+}
+
+@media (max-width: 750px) {
+    .controls {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .actions > button {
+        flex: 1;
+    }
+}

@@ -1,0 +1,12 @@
+.viewport {
+    display: block;
+
+    width: 100%;
+    height: auto;
+
+    overflow: hidden;
+
+    background-color: #000;
+
+    user-select: none;
+}
