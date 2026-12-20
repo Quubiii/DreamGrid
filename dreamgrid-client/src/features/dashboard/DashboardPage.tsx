@@ -106,7 +106,7 @@ export function DashboardPage() {
                 <div className={styles.versionRow}>
                     <span>{t('backend.version')}</span>
 
-                    <span>{data?.version ?? '—'}</span>
+                    <span>{data?.version ?? '-'}</span>
                 </div>
             </HudPanel>
 

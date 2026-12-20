@@ -17,6 +17,8 @@ import { AssetPicker } from '../../assets/components/AssetPicker'
 
 import { presentationModes } from '../../../types/scene'
 
+import { useApiErrorMessage } from '../../../i18n/useApiErrorMessage'
+
 import type { Scene, PresentationMode } from '../../../types/scene'
 
 import styles from '../SceneManagementPage.module.css'
@@ -44,6 +46,8 @@ export function SceneEditor({ scene, onCancel, onSaved }: SceneEditorProps) {
     const [notes, setNotes] = useState(scene?.gmNotes ?? '')
 
     const [validationError, setValidationError] = useState<ValidationError | null>(null)
+
+    const getErrorMessage = useApiErrorMessage()
 
     const save = useMutation({
         mutationFn: async () => {
@@ -173,7 +177,7 @@ export function SceneEditor({ scene, onCancel, onSaved }: SceneEditorProps) {
 
                 {save.isError && (
                     <Alert tone="danger" title={t('saveFailed')} announce>
-                        {save.error.message}
+                        {getErrorMessage(save.error)}
                     </Alert>
                 )}
 

@@ -97,7 +97,7 @@ export function SystemStatusBar({ health }: SystemStatusBarProps) {
                 })}
             </div>
 
-            <span className={styles.version}>{data ? `v${data.version}` : '—'}</span>
+            <span className={styles.version}>{data ? `v${data.version}` : '-'}</span>
         </footer>
     )
 }

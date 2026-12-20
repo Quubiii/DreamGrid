@@ -25,7 +25,7 @@
     "title": "Import zasobów",
     "name": "Nazwa zasobu",
     "file": "Plik obrazu",
-    "hint": "PNG, JPEG, WebP — maksymalnie 10 MiB.",
+    "hint": "PNG, JPEG, WebP (maksymalnie 10 MiB).",
     "submit": "Wgraj zasób",
     "uploading": "Przesyłanie zasobu...",
     "success": "Zasób został dodany do biblioteki.",
