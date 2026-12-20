@@ -6,13 +6,15 @@ public sealed record SceneConfigurationResponse(
     ContentTransformResponse Transform,
     string? BackgroundColor,
     string? FrameColor,
-    double? FrameWidth
+    double? FrameWidth,
+    GridConfigurationResponse? Grid = null
 )
 {
     public static SceneConfigurationResponse FromConfiguration(
         SceneConfiguration configuration)
     {
         var transform = configuration.Transform;
+        var grid = configuration.Grid;
 
         return new SceneConfigurationResponse(
             new ContentTransformResponse(
@@ -24,7 +26,15 @@ public sealed record SceneConfigurationResponse(
             ),
             configuration.BackgroundColor,
             configuration.FrameColor,
-            configuration.FrameWidth
+            configuration.FrameWidth,
+            new GridConfigurationResponse(
+                grid.Visible,
+                grid.CellSize,
+                grid.OffsetX,
+                grid.OffsetY,
+                grid.Color,
+                grid.Opacity
+            )
         );
     }
 }
@@ -35,4 +45,13 @@ public sealed record ContentTransformResponse(
     double Scale,
     double RotationDegrees,
     string FitMode
+);
+
+public sealed record GridConfigurationResponse(
+    bool Visible,
+    double CellSize,
+    double OffsetX,
+    double OffsetY,
+    string Color,
+    double Opacity
 );

@@ -17,6 +17,10 @@ import { Alert, ProgressBar, StatusBadge } from '../../../components/feedback/Fe
 
 import { HudPanel } from '../../../components/layout/HudPanel'
 
+import { GridControls } from './GridControls'
+
+import { gridsEqual, resolveGrid } from '../rendering/gridGeometry'
+
 import type {
     Scene,
     SceneConfiguration,
@@ -31,6 +35,8 @@ import { clamp, contentFitModes, DEFAULT_TRANSFORM, SCENE_LIMITS } from '../rend
 import { SceneRangeField } from './SceneRangeField'
 
 import styles from './SceneVisualEditor.module.css'
+
+type EditorTool = 'transform' | 'appearance' | 'grid'
 
 interface SceneVisualEditorProps {
     scene: Scene
@@ -65,7 +71,8 @@ function configurationsEqual(a: SceneConfiguration, b: SceneConfiguration): bool
         a.transform.offsetY === b.transform.offsetY &&
         a.transform.scale === b.transform.scale &&
         a.transform.rotationDegrees === b.transform.rotationDegrees &&
-        a.transform.fitMode === b.transform.fitMode
+        a.transform.fitMode === b.transform.fitMode &&
+        gridsEqual(a.grid, b.grid)
     )
 }
 
@@ -90,6 +97,7 @@ export function SceneVisualEditor({
     const [imageFailed, setImageFailed] = useState(false)
     const [loadedAssetId, setLoadedAssetId] = useState<string | null>(null)
     const [confirmClose, setConfirmClose] = useState(false)
+    const [activeTool, setActiveTool] = useState<EditorTool>('transform')
 
     const dragRef = useRef<DragOrigin | null>(null)
 
@@ -313,167 +321,219 @@ export function SceneVisualEditor({
                     )}
                 </section>
 
-                <div className={styles.controls}>
-                    <fieldset className={styles.controlSection} disabled={busy || !asset}>
-                        <legend>{t('visual.transform')}</legend>
+                <div className={styles.toolPanel}>
+                    <div
+                        className={styles.toolTabs}
+                        role="group"
+                        aria-label={t('visual.tools.title')}
+                    >
+                        <Button
+                            size="sm"
+                            variant={activeTool === 'transform' ? 'primary' : 'secondary'}
+                            aria-pressed={activeTool === 'transform'}
+                            onClick={() => setActiveTool('transform')}
+                        >
+                            {t('visual.transform')}
+                        </Button>
 
-                        <label className={styles.field}>
-                            <span>{t('visual.fit')}</span>
+                        <Button
+                            size="sm"
+                            variant={activeTool === 'appearance' ? 'primary' : 'secondary'}
+                            aria-pressed={activeTool === 'appearance'}
+                            onClick={() => setActiveTool('appearance')}
+                        >
+                            {t('visual.appearance')}
+                        </Button>
 
-                            <Select
-                                value={draft.transform.fitMode}
-                                onChange={event => {
+                        <Button
+                            size="sm"
+                            variant={activeTool === 'grid' ? 'primary' : 'secondary'}
+                            aria-pressed={activeTool === 'grid'}
+                            onClick={() => setActiveTool('grid')}
+                        >
+                            {t('visual.tools.grid')}
+                        </Button>
+                    </div>
+
+                    <div className={styles.controls}>
+                        <fieldset
+                            className={styles.controlSection}
+                            disabled={busy || !asset}
+                            hidden={activeTool !== 'transform'}
+                        >
+                            <legend>{t('visual.transform')}</legend>
+
+                            <label className={styles.field}>
+                                <span>{t('visual.fit')}</span>
+
+                                <Select
+                                    value={draft.transform.fitMode}
+                                    onChange={event => {
+                                        changeTransform({
+                                            fitMode: event.target.value as ContentFitMode,
+                                        })
+                                    }}
+                                >
+                                    {contentFitModes.map(mode => (
+                                        <option key={mode} value={mode}>
+                                            {t(`visual.fitModes.${mode}`)}
+                                        </option>
+                                    ))}
+                                </Select>
+                            </label>
+
+                            <SceneRangeField
+                                label={t('visual.scale')}
+                                displayValue={percent(draft.transform.scale)}
+                                value={draft.transform.scale * 100}
+                                min={SCENE_LIMITS.minScale * 100}
+                                max={SCENE_LIMITS.maxScale * 100}
+                                step={1}
+                                onChange={value => {
                                     changeTransform({
-                                        fitMode: event.target.value as ContentFitMode,
+                                        scale: value / 100,
+                                    })
+                                }}
+                            />
+
+                            <SceneRangeField
+                                label={t('visual.offsetX')}
+                                displayValue={percent(draft.transform.offsetX)}
+                                value={draft.transform.offsetX * 100}
+                                min={-SCENE_LIMITS.maxOffset * 100}
+                                max={SCENE_LIMITS.maxOffset * 100}
+                                step={1}
+                                onChange={value => {
+                                    changeTransform({
+                                        offsetX: value / 100,
+                                    })
+                                }}
+                            />
+
+                            <SceneRangeField
+                                label={t('visual.offsetY')}
+                                displayValue={percent(draft.transform.offsetY)}
+                                value={draft.transform.offsetY * 100}
+                                min={-SCENE_LIMITS.maxOffset * 100}
+                                max={SCENE_LIMITS.maxOffset * 100}
+                                step={1}
+                                onChange={value => {
+                                    changeTransform({
+                                        offsetY: value / 100,
+                                    })
+                                }}
+                            />
+
+                            <SceneRangeField
+                                label={t('visual.rotation')}
+                                displayValue={`${draft.transform.rotationDegrees}°`}
+                                value={draft.transform.rotationDegrees}
+                                min={SCENE_LIMITS.minRotation}
+                                max={SCENE_LIMITS.maxRotation}
+                                step={1}
+                                onChange={value => {
+                                    changeTransform({
+                                        rotationDegrees: value,
+                                    })
+                                }}
+                            />
+
+                            <Button variant="ghost" size="sm" onClick={resetTransform}>
+                                <RotateCcw size={16} aria-hidden="true" />
+
+                                {t('visual.resetTransform')}
+                            </Button>
+                        </fieldset>
+
+                        <fieldset
+                            className={styles.controlSection}
+                            disabled={busy}
+                            hidden={activeTool !== 'appearance'}
+                        >
+                            <legend>{t('visual.appearance')}</legend>
+
+                            <Checkbox
+                                checked={draft.backgroundColor !== null}
+                                onChange={event => {
+                                    changeConfiguration({
+                                        backgroundColor: event.target.checked ? '#000000' : null,
                                     })
                                 }}
                             >
-                                {contentFitModes.map(mode => (
-                                    <option key={mode} value={mode}>
-                                        {t(`visual.fitModes.${mode}`)}
-                                    </option>
-                                ))}
-                            </Select>
-                        </label>
+                                {t('visual.customBackground')}
+                            </Checkbox>
 
-                        <SceneRangeField
-                            label={t('visual.scale')}
-                            displayValue={percent(draft.transform.scale)}
-                            value={draft.transform.scale * 100}
-                            min={SCENE_LIMITS.minScale * 100}
-                            max={SCENE_LIMITS.maxScale * 100}
-                            step={1}
-                            onChange={value => {
-                                changeTransform({
-                                    scale: value / 100,
-                                })
-                            }}
-                        />
+                            {draft.backgroundColor !== null && (
+                                <label className={styles.colorField}>
+                                    <span>{t('visual.background')}</span>
 
-                        <SceneRangeField
-                            label={t('visual.offsetX')}
-                            displayValue={percent(draft.transform.offsetX)}
-                            value={draft.transform.offsetX * 100}
-                            min={-SCENE_LIMITS.maxOffset * 100}
-                            max={SCENE_LIMITS.maxOffset * 100}
-                            step={1}
-                            onChange={value => {
-                                changeTransform({
-                                    offsetX: value / 100,
-                                })
-                            }}
-                        />
+                                    <Input
+                                        type="color"
+                                        value={draft.backgroundColor}
+                                        onChange={event => {
+                                            changeConfiguration({
+                                                backgroundColor: event.target.value,
+                                            })
+                                        }}
+                                    />
 
-                        <SceneRangeField
-                            label={t('visual.offsetY')}
-                            displayValue={percent(draft.transform.offsetY)}
-                            value={draft.transform.offsetY * 100}
-                            min={-SCENE_LIMITS.maxOffset * 100}
-                            max={SCENE_LIMITS.maxOffset * 100}
-                            step={1}
-                            onChange={value => {
-                                changeTransform({
-                                    offsetY: value / 100,
-                                })
-                            }}
-                        />
+                                    <output>{draft.backgroundColor.toUpperCase()}</output>
+                                </label>
+                            )}
 
-                        <SceneRangeField
-                            label={t('visual.rotation')}
-                            displayValue={`${draft.transform.rotationDegrees}°`}
-                            value={draft.transform.rotationDegrees}
-                            min={SCENE_LIMITS.minRotation}
-                            max={SCENE_LIMITS.maxRotation}
-                            step={1}
-                            onChange={value => {
-                                changeTransform({
-                                    rotationDegrees: value,
-                                })
-                            }}
-                        />
+                            <SceneRangeField
+                                label={t('visual.frameWidth')}
+                                displayValue={percent(draft.frameWidth ?? 0)}
+                                value={(draft.frameWidth ?? 0) * 100}
+                                min={0}
+                                max={SCENE_LIMITS.maxFrameWidth * 100}
+                                step={0.1}
+                                onChange={value => {
+                                    changeConfiguration({
+                                        frameWidth: value / 100,
+                                    })
+                                }}
+                            />
 
-                        <Button variant="ghost" size="sm" onClick={resetTransform}>
-                            <RotateCcw size={16} aria-hidden="true" />
+                            {(draft.frameWidth ?? 0) > 0 && (
+                                <label className={styles.colorField}>
+                                    <span>{t('visual.frameColor')}</span>
 
-                            {t('visual.resetTransform')}
-                        </Button>
-                    </fieldset>
+                                    <Input
+                                        type="color"
+                                        value={draft.frameColor ?? '#FFFFFF'}
+                                        onChange={event => {
+                                            changeConfiguration({
+                                                frameColor: event.target.value,
+                                            })
+                                        }}
+                                    />
 
-                    <fieldset className={styles.controlSection} disabled={busy}>
-                        <legend>{t('visual.appearance')}</legend>
+                                    <output>{(draft.frameColor ?? '#FFFFFF').toUpperCase()}</output>
+                                </label>
+                            )}
 
-                        <Checkbox
-                            checked={draft.backgroundColor !== null}
-                            onChange={event => {
-                                changeConfiguration({
-                                    backgroundColor: event.target.checked ? '#000000' : null,
-                                })
-                            }}
-                        >
-                            {t('visual.customBackground')}
-                        </Checkbox>
+                            <Button variant="ghost" size="sm" onClick={resetAppearance}>
+                                <RotateCcw size={16} aria-hidden="true" />
 
-                        {draft.backgroundColor !== null && (
-                            <label className={styles.colorField}>
-                                <span>{t('visual.background')}</span>
+                                {t('visual.resetAppearance')}
+                            </Button>
+                        </fieldset>
 
-                                <Input
-                                    type="color"
-                                    value={draft.backgroundColor}
-                                    onChange={event => {
-                                        changeConfiguration({
-                                            backgroundColor: event.target.value,
-                                        })
-                                    }}
-                                />
-
-                                <output>{draft.backgroundColor.toUpperCase()}</output>
-                            </label>
+                        {activeTool === 'grid' && (
+                            <GridControls
+                                grid={resolveGrid(draft.grid)}
+                                disabled={busy}
+                                onChange={grid => {
+                                    changeConfiguration({ grid })
+                                }}
+                            />
                         )}
-
-                        <SceneRangeField
-                            label={t('visual.frameWidth')}
-                            displayValue={percent(draft.frameWidth ?? 0)}
-                            value={(draft.frameWidth ?? 0) * 100}
-                            min={0}
-                            max={SCENE_LIMITS.maxFrameWidth * 100}
-                            step={0.1}
-                            onChange={value => {
-                                changeConfiguration({
-                                    frameWidth: value / 100,
-                                })
-                            }}
-                        />
-
-                        {(draft.frameWidth ?? 0) > 0 && (
-                            <label className={styles.colorField}>
-                                <span>{t('visual.frameColor')}</span>
-
-                                <Input
-                                    type="color"
-                                    value={draft.frameColor ?? '#FFFFFF'}
-                                    onChange={event => {
-                                        changeConfiguration({
-                                            frameColor: event.target.value,
-                                        })
-                                    }}
-                                />
-
-                                <output>{(draft.frameColor ?? '#FFFFFF').toUpperCase()}</output>
-                            </label>
-                        )}
-
-                        <Button variant="ghost" size="sm" onClick={resetAppearance}>
-                            <RotateCcw size={16} aria-hidden="true" />
-
-                            {t('visual.resetAppearance')}
-                        </Button>
-                    </fieldset>
+                    </div>
                 </div>
             </div>
 
             {save.isPending && <ProgressBar label={t('saving')} showValue={false} />}
-
             {save.isSuccess && !dirty && (
                 <Alert tone="success" title={t('visual.saved')} announce />
             )}

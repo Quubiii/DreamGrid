@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using DreamGrid.Api.Domain.Entities;
 using DreamGrid.Api.Domain.Enums;
 using DreamGrid.Api.Domain.ValueObjects;
@@ -23,7 +24,8 @@ public sealed class SqliteSceneRepository : ISceneRepository
         background_color,
         frame_color,
         frame_width,
-        gm_notes
+        gm_notes,
+        grid_json
         """;
 
     private readonly DreamGridDatabase _database;
@@ -106,7 +108,8 @@ public sealed class SqliteSceneRepository : ISceneRepository
                 $backgroundColor,
                 $frameColor,
                 $frameWidth,
-                $gmNotes
+                $gmNotes,
+                $gridJson
             );
             """;
 
@@ -144,7 +147,8 @@ public sealed class SqliteSceneRepository : ISceneRepository
                 background_color = $backgroundColor,
                 frame_color = $frameColor,
                 frame_width = $frameWidth,
-                gm_notes = $gmNotes
+                gm_notes = $gmNotes,
+                grid_json = $gridJson
             WHERE id = $id;
             """;
 
@@ -234,6 +238,11 @@ public sealed class SqliteSceneRepository : ISceneRepository
         command.Parameters.AddWithValue(
             "$gmNotes", scene.GmNotes
         );
+
+        command.Parameters.AddWithValue(
+            "$gridJson",
+            JsonSerializer.Serialize(configuration.Grid)
+        );
     }
 
     private static Scene ReadScene(SqliteDataReader reader)
@@ -259,6 +268,14 @@ public sealed class SqliteSceneRepository : ISceneRepository
             (ContentFitMode)reader.GetInt32(9)
         );
 
+        var grid = reader.IsDBNull(14)
+            ? GridConfiguration.Default
+            : JsonSerializer.Deserialize<GridConfiguration>(
+                reader.GetString(14)
+            ) ?? throw new InvalidOperationException(
+                "Invalid grid configuration."
+            );
+
         var configuration = new SceneConfiguration(
             transform,
             reader.IsDBNull(10)
@@ -269,7 +286,8 @@ public sealed class SqliteSceneRepository : ISceneRepository
                 : reader.GetString(11),
             reader.IsDBNull(12)
                 ? null
-                : reader.GetDouble(12)
+                : reader.GetDouble(12),
+            grid
         );
 
         scene.Configure(configuration);

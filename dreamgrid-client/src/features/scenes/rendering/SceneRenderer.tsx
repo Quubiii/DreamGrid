@@ -7,6 +7,9 @@ import { DEFAULT_VIEWPORT, getImageRect, getSceneTransform } from './sceneGeomet
 
 import type { SceneViewport } from './sceneGeometry'
 
+import { TacticalGrid } from './TacticalGrid'
+import { resolveGrid } from './gridGeometry'
+
 import styles from './SceneRenderer.module.css'
 
 interface SceneRendererProps {
@@ -32,6 +35,8 @@ export function SceneRenderer({
     const { width, height } = viewport
 
     const { transform, backgroundColor, frameColor, frameWidth } = configuration
+
+    const grid = resolveGrid(configuration.grid)
 
     const imageRect = asset
         ? getImageRect(viewport, asset.width, asset.height, transform.fitMode)
@@ -64,6 +69,8 @@ export function SceneRenderer({
                     />
                 </g>
             )}
+
+            <TacticalGrid grid={grid} viewport={viewport} />
 
             {frameThickness > 0 && (
                 <rect

@@ -32,6 +32,8 @@ import type { PresentationState } from '../../types/presentation'
 import layout from '../../admin/layout/AdminShell.module.css'
 import styles from './LiveControlPage.module.css'
 
+import { gridsEqual } from '../scenes/rendering/gridGeometry'
+
 type LiveOperation =
     | {
           kind: 'publish'
@@ -61,7 +63,8 @@ function matchesPreview(current: Scene, expected: Scene): boolean {
         a.transform.offsetY === b.transform.offsetY &&
         a.transform.scale === b.transform.scale &&
         a.transform.rotationDegrees === b.transform.rotationDegrees &&
-        a.transform.fitMode === b.transform.fitMode
+        a.transform.fitMode === b.transform.fitMode &&
+        gridsEqual(a.grid, b.grid)
     )
 }
 

@@ -11,11 +11,21 @@ export interface ContentTransform {
     fitMode: ContentFitMode
 }
 
+export interface GridConfiguration {
+    visible: boolean
+    cellSize: number
+    offsetX: number
+    offsetY: number
+    color: string
+    opacity: number
+}
+
 export interface SceneConfiguration {
     transform: ContentTransform
     backgroundColor: string | null
     frameColor: string | null
     frameWidth: number | null
+    grid?: GridConfiguration | null
 }
 
 export interface Scene {

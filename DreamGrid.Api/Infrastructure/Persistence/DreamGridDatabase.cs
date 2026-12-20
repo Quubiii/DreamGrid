@@ -5,7 +5,7 @@ namespace DreamGrid.Api.Infrastructure.Persistence;
 
 public sealed class DreamGridDatabase
 {
-    private const int SchemaVersion = 5;
+    private const int SchemaVersion = 6;
 
     private readonly string _connectionString;
 
@@ -261,12 +261,24 @@ public sealed class DreamGridDatabase
 
             schemaCommand.ExecuteNonQuery();
         }
+        if (currentVersion is 0 or 1 or 2 or 3 or 4 or 5)
+        {
+            schemaCommand.CommandText = """
+                                        ALTER TABLE scenes
+                                        ADD COLUMN grid_json TEXT NULL;
+
+                                        PRAGMA user_version = 6;
+                                        """;
+
+            schemaCommand.ExecuteNonQuery();
+        }
         else if (currentVersion != SchemaVersion)
         {
             throw new InvalidOperationException(
                 $"Unsupported database schema version: {currentVersion}."
             );
         }
+
 
         transaction.Commit();
     }
