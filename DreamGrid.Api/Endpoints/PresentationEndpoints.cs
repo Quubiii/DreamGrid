@@ -25,8 +25,6 @@ public static class PresentationEndpoints
         return app;
     }
 
-    // Read operations
-
     private static IResult GetState(
         PresentationService service,
         HttpContext context)
@@ -36,11 +34,10 @@ public static class PresentationEndpoints
         return Results.Ok(service.GetState());
     }
 
-    // Write operations
-
-    private static IResult Publish(
+    private static async Task<IResult> Publish(
         Guid sceneId,
-        PresentationService service)
+        PresentationService service,
+        PresentationNotifier notifier)
     {
         try
         {
@@ -54,6 +51,8 @@ public static class PresentationEndpoints
                 });
             }
 
+            await notifier.NotifyAsync(state);
+
             return Results.Ok(state);
         }
         catch (FileNotFoundException)
@@ -65,9 +64,10 @@ public static class PresentationEndpoints
         }
     }
 
-    private static IResult SetBlackout(
+    private static async Task<IResult> SetBlackout(
         BlackoutRequest request,
-        PresentationService service)
+        PresentationService service,
+        PresentationNotifier notifier)
     {
         if (request.Enabled is not bool enabled)
         {
@@ -77,16 +77,21 @@ public static class PresentationEndpoints
             });
         }
 
-        return Results.Ok(
-            service.SetBlackout(enabled)
-        );
+        var state = service.SetBlackout(enabled);
+
+        await notifier.NotifyAsync(state);
+
+        return Results.Ok(state);
     }
 
-    private static IResult ShowWelcome(
-        PresentationService service)
+    private static async Task<IResult> ShowWelcome(
+        PresentationService service,
+        PresentationNotifier notifier)
     {
-        return Results.Ok(
-            service.ShowWelcome()
-        );
+        var state = service.ShowWelcome();
+
+        await notifier.NotifyAsync(state);
+
+        return Results.Ok(state);
     }
 }

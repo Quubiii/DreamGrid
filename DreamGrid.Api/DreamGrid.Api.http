@@ -1495,3 +1495,7 @@ Accept: application/json
 ### 101. Get final presentation state
 GET {{host}}/api/presentation
 Accept: application/json
+
+### 105. SignalR negotiation
+POST {{host}}/hubs/presentation/negotiate?negotiateVersion=1
+Accept: application/json
