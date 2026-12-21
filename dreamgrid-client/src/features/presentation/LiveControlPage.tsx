@@ -40,6 +40,8 @@ import { CalibrationPanel } from '../calibration/CalibrationPanel'
 
 import { CalibrationOverlay } from '../calibration/CalibrationOverlay'
 
+import { fogsEqual } from '../scenes/rendering/fogGeometry'
+
 type LiveOperation =
     | {
           kind: 'publish'
@@ -70,7 +72,8 @@ function matchesPreview(current: Scene, expected: Scene): boolean {
         a.transform.scale === b.transform.scale &&
         a.transform.rotationDegrees === b.transform.rotationDegrees &&
         a.transform.fitMode === b.transform.fitMode &&
-        gridsEqual(a.grid, b.grid)
+        gridsEqual(a.grid, b.grid) &&
+        fogsEqual(a.fogOfWar, b.fogOfWar)
     )
 }
 
@@ -193,7 +196,12 @@ export function LiveControlPage() {
             if (error.status === 404) {
                 return t('sceneUnavailable')
             }
-
+            if (
+                error.status === 409 &&
+                error.message === 'Fog-of-war rendering is not available yet.'
+            ) {
+                return t('fogRenderingUnavailable')
+            }
             if (error.status === 409) {
                 return t('assetUnavailable')
             }

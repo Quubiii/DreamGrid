@@ -82,5 +82,6 @@
     "geometryChanged": "Display configuration has changed",
     "recalibrateHint": "The saved cell size may no longer match physical miniature dimensions. Recalibrate the display.",
     "geometryUnknown": "The physical display configuration cannot currently be verified."
-  }
+  },
+  "fogRenderingUnavailable": "Fog-of-war rendering is not available yet."
 }

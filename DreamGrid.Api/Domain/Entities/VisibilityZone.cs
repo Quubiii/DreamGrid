@@ -4,10 +4,14 @@ namespace DreamGrid.Api.Domain.Entities;
 
 public sealed class VisibilityZone
 {
+    public const int MaxNameLength = 100;
+    public const int MaxVertices = 64;
+
     public Guid Id
     {
         get;
     }
+
     public string Name
     {
         get;
@@ -20,54 +24,88 @@ public sealed class VisibilityZone
 
     public bool IsRevealed
     {
-        get; private set;
+        get;
     }
 
-    internal VisibilityZone(string name, IEnumerable<MapPoint> vertices)
+    public VisibilityZone(
+        Guid id,
+        string name,
+        IReadOnlyList<MapPoint> vertices,
+        bool isRevealed)
     {
+        if (id == Guid.Empty)
+        {
+            throw new ArgumentException(
+                "Invalid visibility zone ID.",
+                nameof(id)
+            );
+        }
+
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentNullException.ThrowIfNull(vertices);
 
+        name = name.Trim();
+
+        if (name.Length > MaxNameLength)
+        {
+            throw new ArgumentException(
+                "Visibility zone name is too long.",
+                nameof(name)
+            );
+        }
+
         var points = vertices.ToArray();
 
-        if (points.Length < 3)
+        if (points.Length < 3 || points.Length > MaxVertices)
         {
-            throw new ArgumentException("A visibility zone requires at least three vertices.", nameof(vertices));
+            throw new ArgumentException(
+                "Invalid number of visibility zone vertices.",
+                nameof(vertices)
+            );
         }
 
         if (points.Distinct().Count() != points.Length)
         {
-            throw new ArgumentException("Polygon vertices must be unique.", nameof(vertices));
+            throw new ArgumentException(
+                "Polygon vertices must be unique.",
+                nameof(vertices)
+            );
         }
 
         double area = 0;
 
-        for (int i = 0; i < points.Length; i++)
+        for (var i = 0; i < points.Length; i++)
         {
             var current = points[i];
             var next = points[(i + 1) % points.Length];
 
-            area += current.X * next.Y - next.X * current.Y;
+            area +=
+                current.X * next.Y -
+                next.X * current.Y;
         }
 
-        if (!double.IsFinite(area) || area == 0)
+        if (!double.IsFinite(area) ||
+            Math.Abs(area) < 0.0000000001)
         {
-            throw new ArgumentException("A visibility zone must have a non-zero area.", nameof(vertices));
+            throw new ArgumentException(
+                "A visibility zone must have a non-zero area.",
+                nameof(vertices)
+            );
         }
 
-        Id = Guid.NewGuid();
-        Name = name.Trim();
+        Id = id;
+        Name = name;
         Vertices = Array.AsReadOnly(points);
-        IsRevealed = false;
+        IsRevealed = isRevealed;
     }
 
-    internal void Reveal()
+    public VisibilityZone WithVisibility(bool isRevealed)
     {
-        IsRevealed = true;
-    }
-
-    internal void Conceal()
-    {
-        IsRevealed = false;
+        return new VisibilityZone(
+            Id,
+            Name,
+            Vertices,
+            isRevealed
+        );
     }
 }

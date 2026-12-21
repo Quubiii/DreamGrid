@@ -25,7 +25,8 @@ public sealed class SqliteSceneRepository : ISceneRepository
         frame_color,
         frame_width,
         gm_notes,
-        grid_json
+        grid_json,
+        fog_json
         """;
 
     private readonly DreamGridDatabase _database;
@@ -86,7 +87,7 @@ public sealed class SqliteSceneRepository : ISceneRepository
 
     public void Add(Scene scene)
     {
-        EnsureSupportedState(scene);
+        ArgumentNullException.ThrowIfNull(scene);
 
         using var connection = _database.OpenConnection();
         using var command = connection.CreateCommand();
@@ -109,7 +110,8 @@ public sealed class SqliteSceneRepository : ISceneRepository
                 $frameColor,
                 $frameWidth,
                 $gmNotes,
-                $gridJson
+                $gridJson,
+                $fogJson
             );
             """;
 
@@ -128,7 +130,7 @@ public sealed class SqliteSceneRepository : ISceneRepository
 
     public bool Update(Scene scene)
     {
-        EnsureSupportedState(scene);
+        ArgumentNullException.ThrowIfNull(scene);
 
         using var connection = _database.OpenConnection();
         using var command = connection.CreateCommand();
@@ -148,7 +150,8 @@ public sealed class SqliteSceneRepository : ISceneRepository
                 frame_color = $frameColor,
                 frame_width = $frameWidth,
                 gm_notes = $gmNotes,
-                grid_json = $gridJson
+                grid_json = $gridJson,
+                fog_json = $fogJson
             WHERE id = $id;
             """;
 
@@ -243,6 +246,11 @@ public sealed class SqliteSceneRepository : ISceneRepository
             "$gridJson",
             JsonSerializer.Serialize(configuration.Grid)
         );
+
+        command.Parameters.AddWithValue(
+            "$fogJson",
+            JsonSerializer.Serialize(configuration.FogOfWar)
+        );
     }
 
     private static Scene ReadScene(SqliteDataReader reader)
@@ -276,6 +284,14 @@ public sealed class SqliteSceneRepository : ISceneRepository
                 "Invalid grid configuration."
             );
 
+        var fogOfWar = reader.IsDBNull(15)
+            ? FogOfWarConfiguration.Default
+            : JsonSerializer.Deserialize<FogOfWarConfiguration>(
+                reader.GetString(15)
+            ) ?? throw new InvalidOperationException(
+                "Invalid fog-of-war configuration."
+            );
+
         var configuration = new SceneConfiguration(
             transform,
             reader.IsDBNull(10)
@@ -287,25 +303,13 @@ public sealed class SqliteSceneRepository : ISceneRepository
             reader.IsDBNull(12)
                 ? null
                 : reader.GetDouble(12),
-            grid
+            grid,
+            fogOfWar
         );
 
         scene.Configure(configuration);
         scene.UpdateGmNotes(reader.GetString(13));
 
         return scene;
-    }
-
-    private static void EnsureSupportedState(Scene scene)
-    {
-        ArgumentNullException.ThrowIfNull(scene);
-
-        if (scene.FogOfWarEnabled ||
-            scene.VisibilityZones.Count > 0)
-        {
-            throw new InvalidOperationException(
-                "Fog-of-war persistence is not implemented yet."
-            );
-        }
     }
 }

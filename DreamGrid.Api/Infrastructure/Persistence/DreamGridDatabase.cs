@@ -5,7 +5,7 @@ namespace DreamGrid.Api.Infrastructure.Persistence;
 
 public sealed class DreamGridDatabase
 {
-    private const int SchemaVersion = 7;
+    private const int SchemaVersion = 8;
 
     private readonly string _connectionString;
 
@@ -282,6 +282,17 @@ public sealed class DreamGridDatabase
                                         );
 
                                         PRAGMA user_version = 7;
+                                        """;
+
+            schemaCommand.ExecuteNonQuery();
+        }
+        if (currentVersion is 0 or 1 or 2 or 3 or 4 or 5 or 6 or 7)
+        {
+            schemaCommand.CommandText = """
+                                        ALTER TABLE scenes
+                                        ADD COLUMN fog_json TEXT NULL;
+
+                                        PRAGMA user_version = 8;
                                         """;
 
             schemaCommand.ExecuteNonQuery();

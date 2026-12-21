@@ -82,5 +82,6 @@
     "geometryChanged": "Konfiguracja ekranu uległa zmianie",
     "recalibrateHint": "Zapisany rozmiar pola może nie odpowiadać rzeczywistym wymiarom miniaturek. Wykonaj ponowną kalibrację.",
     "geometryUnknown": "Nie można obecnie zweryfikować konfiguracji fizycznego ekranu."
-  }
+  },
+  "fogRenderingUnavailable": "Wyświetlanie mgły wojny nie jest jeszcze dostępne."
 }

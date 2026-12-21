@@ -229,12 +229,16 @@ public static class SceneEndpoints
                 );
             }
 
+            var fogOfWar =
+                configuration.FogOfWar?.ToConfiguration();
+
             var sceneConfiguration = new SceneConfiguration(
                 contentTransform,
                 configuration.BackgroundColor,
                 configuration.FrameColor,
                 configuration.FrameWidth,
-                grid
+                grid,
+                fogOfWar
             );
 
             var scene = service.Update(
@@ -243,7 +247,8 @@ public static class SceneEndpoints
                 request.AssetId,
                 presentationMode,
                 sceneConfiguration,
-                request.GmNotes
+                request.GmNotes,
+                preserveFogOfWar: fogOfWar is null
             );
 
             if (scene is null)

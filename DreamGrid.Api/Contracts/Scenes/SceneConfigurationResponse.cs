@@ -7,11 +7,13 @@ public sealed record SceneConfigurationResponse(
     string? BackgroundColor,
     string? FrameColor,
     double? FrameWidth,
-    GridConfigurationResponse? Grid = null
+    GridConfigurationResponse? Grid = null,
+    FogOfWarResponse? FogOfWar = null
 )
 {
     public static SceneConfigurationResponse FromConfiguration(
-        SceneConfiguration configuration)
+        SceneConfiguration configuration,
+        bool includeZoneNames = true)
     {
         var transform = configuration.Transform;
         var grid = configuration.Grid;
@@ -34,6 +36,10 @@ public sealed record SceneConfigurationResponse(
                 grid.OffsetY,
                 grid.Color,
                 grid.Opacity
+            ),
+            FogOfWarResponse.FromConfiguration(
+                configuration.FogOfWar,
+                includeZoneNames
             )
         );
     }

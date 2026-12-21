@@ -25,6 +25,8 @@ import { getCalibration, sameDisplayGeometry } from '../../../api/calibrationApi
 
 import { getDisplays } from '../../../api/presentationApi'
 
+import { fogsEqual } from '../rendering/fogGeometry'
+
 import type {
     Scene,
     SceneConfiguration,
@@ -76,7 +78,8 @@ function configurationsEqual(a: SceneConfiguration, b: SceneConfiguration): bool
         a.transform.scale === b.transform.scale &&
         a.transform.rotationDegrees === b.transform.rotationDegrees &&
         a.transform.fitMode === b.transform.fitMode &&
-        gridsEqual(a.grid, b.grid)
+        gridsEqual(a.grid, b.grid) &&
+        fogsEqual(a.fogOfWar, b.fogOfWar)
     )
 }
 

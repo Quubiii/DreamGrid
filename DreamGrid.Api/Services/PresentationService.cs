@@ -1,6 +1,7 @@
 using System.Text.Json;
 using DreamGrid.Api.Contracts.Presentation;
 using DreamGrid.Api.Contracts.Scenes;
+using DreamGrid.Api.Domain.Enums;
 using DreamGrid.Api.Infrastructure.Persistence;
 using DreamGrid.Api.Infrastructure.Repositories;
 using DreamGrid.Api.Infrastructure.Storage;
@@ -95,6 +96,12 @@ public sealed class PresentationService
             return null;
         }
 
+        // Temporary guard until the fog renderer is implemented.
+        if (scene.Configuration.FogOfWar.Mode != FogOfWarMode.Disabled)
+        {
+            throw new FogOfWarRenderingUnavailableException();
+        }
+
         PresentationAssetResponse? assetResponse = null;
 
         if (scene.AssetId is Guid assetId)
@@ -121,7 +128,8 @@ public sealed class PresentationService
             scene.PresentationMode.ToString(),
             assetResponse,
             SceneConfigurationResponse.FromConfiguration(
-                scene.Configuration
+                scene.Configuration,
+                includeZoneNames: false
             )
         );
 
@@ -238,4 +246,9 @@ public sealed class PresentationService
 
         return GetState();
     }
+}
+
+public sealed class FogOfWarRenderingUnavailableException
+    : InvalidOperationException
+{
 }

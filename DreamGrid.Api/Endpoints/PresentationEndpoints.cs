@@ -55,6 +55,13 @@ public static class PresentationEndpoints
 
             return Results.Ok(state);
         }
+        catch (FogOfWarRenderingUnavailableException)
+        {
+            return Results.Conflict(new
+            {
+                Error = "Fog-of-war rendering is not available yet."
+            });
+        }
         catch (FileNotFoundException)
         {
             return Results.Conflict(new

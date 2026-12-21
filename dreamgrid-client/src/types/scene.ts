@@ -20,12 +20,32 @@ export interface GridConfiguration {
     opacity: number
 }
 
+export type FogOfWarMode = 'Disabled' | 'ConcealZones' | 'RevealZones'
+
+export interface MapPoint {
+    x: number
+    y: number
+}
+
+export interface VisibilityZone {
+    id: string
+    name?: string | null
+    vertices: MapPoint[]
+    isRevealed: boolean
+}
+
+export interface FogOfWarConfiguration {
+    mode: FogOfWarMode
+    zones: VisibilityZone[]
+}
+
 export interface SceneConfiguration {
     transform: ContentTransform
     backgroundColor: string | null
     frameColor: string | null
     frameWidth: number | null
     grid?: GridConfiguration | null
+    fogOfWar?: FogOfWarConfiguration | null
 }
 
 export interface Scene {

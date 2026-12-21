@@ -5,7 +5,8 @@ public sealed record SceneConfigurationRequest(
     string? BackgroundColor,
     string? FrameColor,
     double? FrameWidth,
-    GridConfigurationRequest? Grid = null
+    GridConfigurationRequest? Grid = null,
+    FogOfWarRequest? FogOfWar = null
 );
 
 public sealed record ContentTransformRequest(
