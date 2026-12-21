@@ -6,6 +6,8 @@ import { SceneRenderer } from '../../scenes/rendering/SceneRenderer'
 
 import { DisplayFeedbackReporter } from './DisplayFeedbackReporter'
 
+import { resolveFog } from '../../scenes/rendering/fogGeometry'
+
 import type { PublishedScene, DisplayRenderStatus } from '../../../types/presentation'
 
 import styles from './LiveSceneDisplay.module.css'
@@ -88,6 +90,7 @@ function SceneLayer({ entry, visible, onReady, onFailure }: SceneLayerProps) {
                 key={attempt}
                 asset={scene.asset}
                 configuration={scene.configuration}
+                audience="players"
                 label={t('display.scene')}
                 onImageLoad={handleImageLoad}
                 onImageError={handleImageError}
@@ -132,6 +135,11 @@ export function LiveSceneDisplay({
 
     const requestedSceneReady = requestedScene !== null && readyScene?.key === requestedScene.key
 
+    const waitingForFogScene =
+        requestedScene !== null &&
+        resolveFog(requestedScene.scene.configuration.fogOfWar).mode !== 'Disabled' &&
+        !requestedSceneReady
+
     const requestedSceneFailed = requestedScene !== null && failedSceneKey === requestedScene.key
 
     let renderStatus: DisplayRenderStatus = 'Loading'
@@ -153,7 +161,11 @@ export function LiveSceneDisplay({
             role={embedded ? 'region' : undefined}
             aria-label={blackout ? t('display.blackout') : t('display.title')}
         >
-            <div className={styles.presentation} aria-hidden={blackout}>
+            <div
+                className={styles.presentation}
+                data-waiting-for-fog={waitingForFogScene}
+                aria-hidden={blackout || waitingForFogScene}
+            >
                 {layers.map(entry => (
                     <SceneLayer
                         key={entry.key}

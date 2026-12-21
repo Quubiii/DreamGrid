@@ -10,6 +10,11 @@ import type { SceneViewport } from './sceneGeometry'
 import { TacticalGrid } from './TacticalGrid'
 import { resolveGrid } from './gridGeometry'
 
+import { FogOfWarLayer } from './FogOfWarLayer'
+import type { FogAudience } from './FogOfWarLayer'
+
+import { resolveFog } from './fogGeometry'
+
 import styles from './SceneRenderer.module.css'
 
 interface SceneRendererProps {
@@ -20,6 +25,8 @@ interface SceneRendererProps {
     viewport?: SceneViewport
     label: string
 
+    audience?: FogAudience
+
     onImageLoad?: () => void
     onImageError?: () => void
 }
@@ -29,6 +36,7 @@ export function SceneRenderer({
     configuration,
     viewport = DEFAULT_VIEWPORT,
     label,
+    audience = 'players',
     onImageLoad,
     onImageError,
 }: SceneRendererProps) {
@@ -37,6 +45,8 @@ export function SceneRenderer({
     const { transform, backgroundColor, frameColor, frameWidth } = configuration
 
     const grid = resolveGrid(configuration.grid)
+
+    const fog = resolveFog(configuration.fogOfWar)
 
     const imageRect = asset
         ? getImageRect(viewport, asset.width, asset.height, transform.fitMode)
@@ -50,6 +60,7 @@ export function SceneRenderer({
             viewBox={`0 0 ${width} ${height}`}
             width={width}
             height={height}
+            preserveAspectRatio="xMidYMid meet"
             role="img"
             aria-label={label}
         >
@@ -67,6 +78,8 @@ export function SceneRenderer({
                         onLoad={onImageLoad}
                         onError={onImageError}
                     />
+
+                    <FogOfWarLayer fog={fog} imageRect={imageRect} audience={audience} />
                 </g>
             )}
 

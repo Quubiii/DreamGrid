@@ -355,6 +355,7 @@ export function SceneVisualEditor({
                             <SceneRenderer
                                 asset={asset}
                                 configuration={draft}
+                                audience="gm"
                                 label={t('visual.preview')}
                                 onImageLoad={() => {
                                     setImageFailed(false)

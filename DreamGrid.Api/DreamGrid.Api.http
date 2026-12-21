@@ -1726,16 +1726,26 @@ Content-Type: application/json
     }
 %}
 
-### 125. Prevent publishing unrendered fog
+### 125. Publish scene with fog of war
 POST {{host}}/api/presentation/publish/{{fogSceneId}}
 
 > {%
-    client.test("Unrendered fog cannot be published", function () {
-        client.assert(response.status === 409);
+    client.test("Fog scene published", function () {
+        client.assert(response.status === 200);
+
+        const scene = response.body.scene;
+        const fog = scene.configuration.fogOfWar;
+
+        client.assert(fog.mode === "RevealZones");
+        client.assert(fog.zones.length === 2);
+        client.assert(fog.zones[0].isRevealed === true);
+        client.assert(fog.zones[1].isRevealed === false);
+
         client.assert(
-            response.body.error ===
-            "Fog-of-war rendering is not available yet."
+            fog.zones.every(zone => zone.name === undefined)
         );
+
+        client.assert(scene.gmNotes === undefined);
     });
 %}
 
@@ -1745,5 +1755,25 @@ DELETE {{host}}/api/scenes/{{fogDuplicateId}}
 > {%
     client.test("Fog scene deleted", function () {
         client.assert(response.status === 204);
+    });
+%}
+
+### 127. Verify published fog snapshot
+GET {{host}}/api/presentation
+Accept: application/json
+
+> {%
+    client.test("Published fog snapshot is available", function () {
+        client.assert(response.status === 200);
+
+        const fog =
+            response.body.scene.configuration.fogOfWar;
+
+        client.assert(fog.mode === "RevealZones");
+        client.assert(fog.zones.length === 2);
+
+        client.assert(
+            fog.zones.every(zone => zone.name === undefined)
+        );
     });
 %}

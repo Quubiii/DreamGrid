@@ -28,6 +28,13 @@ export interface SceneViewport {
     height: number
 }
 
+export interface SceneImageRect {
+    x: number
+    y: number
+    width: number
+    height: number
+}
+
 export const DEFAULT_VIEWPORT: SceneViewport = {
     width: 1920,
     height: 1080,
@@ -42,7 +49,7 @@ export function getImageRect(
     imageWidth: number,
     imageHeight: number,
     fitMode: ContentFitMode,
-) {
+): SceneImageRect {
     if (fitMode === 'Stretch') {
         return {
             x: 0,

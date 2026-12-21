@@ -196,12 +196,6 @@ export function LiveControlPage() {
             if (error.status === 404) {
                 return t('sceneUnavailable')
             }
-            if (
-                error.status === 409 &&
-                error.message === 'Fog-of-war rendering is not available yet.'
-            ) {
-                return t('fogRenderingUnavailable')
-            }
             if (error.status === 409) {
                 return t('assetUnavailable')
             }

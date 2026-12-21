@@ -1,4 +1,11 @@
-import type { FogOfWarConfiguration, FogOfWarMode, PresentationMode } from '../../../types/scene'
+import type {
+    FogOfWarConfiguration,
+    FogOfWarMode,
+    PresentationMode,
+    MapPoint,
+} from '../../../types/scene'
+
+import type { SceneImageRect } from './sceneGeometry'
 
 export const FOG_LIMITS = {
     maxZones: 128,
@@ -55,4 +62,43 @@ export function fogsEqual(
             return otherPoint !== undefined && point.x === otherPoint.x && point.y === otherPoint.y
         })
     })
+}
+
+export function mapPointToImagePoint(point: MapPoint, imageRect: SceneImageRect): MapPoint {
+    return {
+        x: imageRect.x + point.x * imageRect.width,
+        y: imageRect.y + point.y * imageRect.height,
+    }
+}
+
+export function toPolygonPoints(vertices: readonly MapPoint[], imageRect: SceneImageRect): string {
+    return vertices
+        .map(point => {
+            const mapped = mapPointToImagePoint(point, imageRect)
+
+            return `${mapped.x},${mapped.y}`
+        })
+        .join(' ')
+}
+
+export function getZoneCenter(vertices: readonly MapPoint[], imageRect: SceneImageRect): MapPoint {
+    if (vertices.length === 0) {
+        return mapPointToImagePoint({ x: 0.5, y: 0.5 }, imageRect)
+    }
+
+    const center = vertices.reduce(
+        (result, point) => ({
+            x: result.x + point.x,
+            y: result.y + point.y,
+        }),
+        { x: 0, y: 0 },
+    )
+
+    return mapPointToImagePoint(
+        {
+            x: center.x / vertices.length,
+            y: center.y / vertices.length,
+        },
+        imageRect,
+    )
 }

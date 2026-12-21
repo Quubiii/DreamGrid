@@ -71,3 +71,7 @@
 
     cursor: default;
 }
+
+.presentation[data-waiting-for-fog='true'] {
+    opacity: 0;
+}
