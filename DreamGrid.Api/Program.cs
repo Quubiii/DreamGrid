@@ -10,6 +10,8 @@ using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Infrastructure
+
 builder.Services.AddOpenApi();
 builder.Services.AddSignalR();
 
@@ -31,6 +33,8 @@ builder.WebHost.ConfigureKestrel(options =>
         StorageCapacity.MaxRequestSize;
 });
 
+// Rate limiting
+
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode =
@@ -45,6 +49,8 @@ builder.Services.AddRateLimiter(options =>
         }
     );
 });
+
+// Application services
 
 builder.Services.AddSingleton<AssetStorage>();
 builder.Services.AddSingleton<DreamGridDatabase>();
@@ -67,9 +73,14 @@ builder.Services.AddSingleton<GameSessionService>();
 
 var app = builder.Build();
 
-var database = app.Services.GetRequiredService<DreamGridDatabase>();
+// Database initialization
+
+var database = app.Services
+    .GetRequiredService<DreamGridDatabase>();
 
 database.Initialize();
+
+// Storage recovery
 
 var assetDeletion = app.Services
     .GetRequiredService<AssetDeletionService>();
@@ -81,14 +92,39 @@ var storageManagement = app.Services
 
 storageManagement.CleanupInterruptedUploads();
 
+// Development tools
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
+// Static frontend
+
+var staticFileOptions = new StaticFileOptions
+{
+    OnPrepareResponse = context =>
+    {
+        if (string.Equals(
+                context.File.Name,
+                "index.html",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            context.Context.Response.Headers.CacheControl =
+                "no-cache";
+        }
+    }
+};
+
+app.UseStaticFiles(staticFileOptions);
+
+// Middleware
+
 app.UseRouting();
 
 app.UseRateLimiter();
+
+// REST API
 
 app.MapHealthEndpoints();
 app.MapSceneEndpoints();
@@ -99,6 +135,24 @@ app.MapDisplayFeedbackEndpoints();
 app.MapCalibrationEndpoints();
 app.MapGameSessionEndpoints();
 
+// Real-time communication
+
 app.MapHub<PresentationHub>("/hubs/presentation");
+
+// SPA routing
+
+app.MapGet("/", () => Results.Redirect("/admin"));
+
+app.MapFallbackToFile(
+    "/admin/{*path:nonfile}",
+    "index.html",
+    staticFileOptions
+);
+
+app.MapFallbackToFile(
+    "/display/{*path:nonfile}",
+    "index.html",
+    staticFileOptions
+);
 
 app.Run();

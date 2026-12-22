@@ -87,3 +87,8 @@ Desktop.ini
 # Other
 # ==========================
 /DreamGrid.Api/Data/
+
+# ==========================
+# Frontend production build
+# ==========================
+/DreamGrid.Api/wwwroot/
