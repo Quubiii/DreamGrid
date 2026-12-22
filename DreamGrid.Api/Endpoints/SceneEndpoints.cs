@@ -4,6 +4,7 @@ using DreamGrid.Api.Domain.Enums;
 using DreamGrid.Api.Domain.ValueObjects;
 using DreamGrid.Api.Infrastructure.Repositories;
 using DreamGrid.Api.Services;
+using Microsoft.Data.Sqlite;
 
 namespace DreamGrid.Api.Endpoints;
 
@@ -290,15 +291,27 @@ public static class SceneEndpoints
             });
         }
 
-        if (!repository.Remove(id))
+        try
         {
-            return Results.NotFound(new
+            if (!repository.Remove(id))
             {
-                Error = "Scene not found."
+                return Results.NotFound(new
+                {
+                    Error = "Scene not found."
+                });
+            }
+
+            return Results.NoContent();
+        }
+        catch (SqliteException exception)
+            when (exception.SqliteErrorCode == 19)
+        {
+            return Results.Conflict(new
+            {
+                Error = "The scene is referenced by retained session or presentation data."
             });
         }
 
-        return Results.NoContent();
     }
 
     private static IResult DuplicateScene(

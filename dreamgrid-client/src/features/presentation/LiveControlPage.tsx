@@ -3,9 +3,18 @@ import { useState } from 'react'
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 
-import { Eye, EyeOff, House, RefreshCw, Monitor } from 'lucide-react'
+import {
+    Eye,
+    EyeOff,
+    House,
+    RefreshCw,
+    Monitor,
+    Maximize,
+    Minimize,
+    Map as MapIcon,
+} from 'lucide-react'
 
 import { getScene, getScenes } from '../../api/sceneApi'
 
@@ -31,9 +40,14 @@ import { LiveSceneDisplay } from './components/LiveSceneDisplay'
 import { usePresentation } from './hooks/usePresentation'
 
 import { DisplayFeedbackPanel } from './components/DisplayFeedbackPanel'
+import { PresentationWorkspace } from './components/PresentationWorkspace'
 
 import type { Scene } from '../../types/scene'
-import type { PresentationState, LiveFogOfWarInput } from '../../types/presentation'
+import type {
+    PresentationState,
+    LiveFogOfWarInput,
+    LiveFogOfWarOperation,
+} from '../../types/presentation'
 
 import layout from '../../admin/layout/AdminShell.module.css'
 import styles from './LiveControlPage.module.css'
@@ -50,6 +64,11 @@ import { fogsEqual } from '../scenes/rendering/fogGeometry'
 
 import { LiveFogOfWarPanel } from './components/LiveFogOfWarPanel'
 
+import { useGameSessions } from '../sessions/useGameSessions'
+import { isOpenSession } from '../../types/session'
+
+import { LiveGmMap } from './components/LiveGmMap'
+
 type LiveOperation =
     | {
           kind: 'publish'
@@ -65,6 +84,10 @@ type LiveOperation =
     | {
           kind: 'fog'
           input: LiveFogOfWarInput
+      }
+    | {
+          kind: 'present'
+          sceneId: string
       }
 
 class PreviewChangedError extends Error {}
@@ -92,9 +115,33 @@ function matchesPreview(current: Scene, expected: Scene): boolean {
 export function LiveControlPage() {
     const { t } = useTranslation('live')
     const { t: common } = useTranslation('common')
-    const { t: navigation } = useTranslation('navigation')
     const { t: sceneText } = useTranslation('scenes')
     const { t: system } = useTranslation('system')
+    const { t: sessionText } = useTranslation('sessions')
+
+    const [searchParams, setSearchParams] = useSearchParams()
+
+    const focusMode = searchParams.get('focus') === '1'
+
+    function toggleFocusMode() {
+        if (!focusMode && (editorBlocked || busy || calibrationActive)) {
+            return
+        }
+
+        const next = new URLSearchParams(searchParams)
+
+        if (focusMode) {
+            next.delete('focus')
+        } else {
+            next.set('focus', '1')
+        }
+
+        setSearchParams(next, { replace: true })
+    }
+
+    const sessionsQuery = useGameSessions()
+
+    const activeSession = sessionsQuery.data?.find(isOpenSession) ?? null
 
     const queryClient = useQueryClient()
 
@@ -124,6 +171,16 @@ export function LiveControlPage() {
 
     const scenes = scenesQuery.data ?? []
 
+    const queueOrder = new Map(
+        (activeSession?.sceneIds ?? []).map((id, index) => [id, index] as const),
+    )
+
+    const orderedScenes = [...scenes].sort(
+        (first, second) =>
+            (queueOrder.get(first.id) ?? Number.MAX_SAFE_INTEGER) -
+            (queueOrder.get(second.id) ?? Number.MAX_SAFE_INTEGER),
+    )
+
     const selectedScene = scenes.find(scene => scene.id === selectedId) ?? null
 
     const receivedState = presentation.state
@@ -151,6 +208,9 @@ export function LiveControlPage() {
                     return publishScene(input.scene.id)
                 }
 
+                case 'present':
+                    return publishScene(input.sceneId)
+
                 case 'blackout':
                     return setBlackout(input.enabled)
 
@@ -172,6 +232,15 @@ export function LiveControlPage() {
             if (input.kind !== 'fog') {
                 void queryClient.invalidateQueries({
                     queryKey: ['assets'],
+                })
+            }
+
+            if (input.kind === 'publish' || input.kind === 'present') {
+                setSelectedId('')
+                setEditorBlocked(false)
+
+                void queryClient.invalidateQueries({
+                    queryKey: ['sessions'],
                 })
             }
         },
@@ -216,9 +285,54 @@ export function LiveControlPage() {
         setSelectedId(id)
     }
 
+    function changeFog(input: LiveFogOfWarOperation) {
+        if (!canControl || !state?.scene) {
+            return
+        }
+
+        operation.mutate({
+            kind: 'fog',
+            input: {
+                ...input,
+                sceneId: state.scene.sceneId,
+                expectedRevision: state.revision,
+            },
+        })
+    }
+
     function closeEditor() {
         setSelectedId('')
         setEditorBlocked(false)
+    }
+
+    function presentScene(sceneId: string) {
+        if (
+            !canControl ||
+            editorBlocked ||
+            !sessionsQuery.isSuccess ||
+            !scenesQuery.isSuccess ||
+            !activeSession?.sceneIds.includes(sceneId) ||
+            !scenes.some(scene => scene.id === sceneId) ||
+            state?.scene?.sceneId === sceneId
+        ) {
+            return
+        }
+
+        operation.mutate({
+            kind: 'present',
+            sceneId,
+        })
+    }
+
+    function toggleBlackout() {
+        if (!canControl) {
+            return
+        }
+
+        operation.mutate({
+            kind: 'blackout',
+            enabled: !blackout,
+        })
     }
 
     function getOperationError(error: unknown): string | null {
@@ -244,14 +358,58 @@ export function LiveControlPage() {
         return null
     }
 
+    if (focusMode && !editorBlocked) {
+        return (
+            <PresentationWorkspace
+                state={state}
+                sourceScene={publishedScene}
+                session={activeSession}
+                scenes={scenes}
+                queueReady={sessionsQuery.isSuccess && scenesQuery.isSuccess}
+                connectionStatus={presentation.connectionStatus}
+                canControl={canControl}
+                busy={busy}
+                calibrationDiameter={
+                    calibrationActive ? (calibration.data?.diameter ?? null) : null
+                }
+                error={
+                    operation.isError
+                        ? (getOperationError(operation.error) ?? t('operationFailed'))
+                        : null
+                }
+                onPublish={presentScene}
+                onFogChange={changeFog}
+                onBlackout={toggleBlackout}
+                onExit={toggleFocusMode}
+            />
+        )
+    }
+
     return (
-        <section className={layout.page}>
-            <header className={layout.pageHeader}>
-                <span className={layout.pageEyebrow}>DG // {navigation('operations')}</span>
+        <section className={`${layout.page} ${styles.commandPage}`} data-focus={focusMode}>
+            <header className={styles.commandHeader}>
+                <div className={styles.commandIdentity}>
+                    <span className={layout.pageEyebrow}>DREAM//GRID // GM COMMAND</span>
 
-                <h1 className={layout.pageTitle}>{t('title')}</h1>
+                    <h1 className={styles.commandTitle}>{t('command.title')}</h1>
 
-                <p className={layout.pageDescription}>{t('description')}</p>
+                    <p className={layout.pageDescription}>{t('description')}</p>
+                </div>
+
+                <Button
+                    variant="secondary"
+                    aria-pressed={focusMode}
+                    onClick={toggleFocusMode}
+                    disabled={!focusMode && (editorBlocked || busy || calibrationActive)}
+                >
+                    {focusMode ? (
+                        <Minimize size={18} aria-hidden="true" />
+                    ) : (
+                        <Maximize size={18} aria-hidden="true" />
+                    )}
+
+                    {focusMode ? t('command.exitFocus') : t('command.enterFocus')}
+                </Button>
             </header>
 
             <div className={styles.connectionBar}>
@@ -264,6 +422,40 @@ export function LiveControlPage() {
                         {t('revision')}: {state.revision}
                     </span>
                 )}
+                <div className={styles.liveActions}>
+                    <Button
+                        variant={blackout ? 'primary' : 'danger'}
+                        disabled={!canControl}
+                        onClick={() => {
+                            operation.mutate({
+                                kind: 'blackout',
+                                enabled: !blackout,
+                            })
+                        }}
+                    >
+                        {blackout ? (
+                            <Eye size={18} aria-hidden="true" />
+                        ) : (
+                            <EyeOff size={18} aria-hidden="true" />
+                        )}
+
+                        {blackout ? t('restore') : t('blackout')}
+                    </Button>
+
+                    <Button
+                        variant="secondary"
+                        disabled={!canControl || state?.mode === 'Welcome'}
+                        onClick={() => {
+                            operation.mutate({
+                                kind: 'welcome',
+                            })
+                        }}
+                    >
+                        <House size={18} aria-hidden="true" />
+
+                        {t('welcome')}
+                    </Button>
+                </div>
             </div>
 
             {!presentation.isConnected && (
@@ -287,6 +479,75 @@ export function LiveControlPage() {
             {operation.isSuccess && <Alert tone="success" title={t('published')} announce />}
 
             <HudPanel title={t('selectScene')} accent="neutral" animateIn={false}>
+                {activeSession && (
+                    <div className={styles.queueSection}>
+                        <div className={styles.queueHeader}>
+                            <div className={styles.queueIdentity}>
+                                <span className={styles.hint}>{sessionText('active')}</span>
+
+                                <strong>{activeSession.name}</strong>
+                            </div>
+
+                            <StatusBadge
+                                tone={activeSession.status === 'Paused' ? 'warning' : 'success'}
+                            >
+                                {sessionText(`status.${activeSession.status}`)}
+                            </StatusBadge>
+                        </div>
+
+                        {activeSession.sceneIds.length === 0 ? (
+                            <p className={styles.hint}>{sessionText('queue.empty')}</p>
+                        ) : (
+                            <div
+                                className={styles.queueStrip}
+                                role="group"
+                                aria-label={sessionText('queue.title')}
+                            >
+                                {activeSession.sceneIds.map((id, index) => {
+                                    const queuedScene = scenes.find(scene => scene.id === id)
+
+                                    const isLive = state?.scene?.sceneId === id
+                                    const isSelected = selectedId === id
+
+                                    return (
+                                        <button
+                                            key={id}
+                                            type="button"
+                                            className={styles.queueCard}
+                                            data-live={isLive}
+                                            aria-pressed={isSelected}
+                                            disabled={editorBlocked || busy || !queuedScene}
+                                            onClick={() => selectScene(id)}
+                                        >
+                                            <span className={styles.queueIndex}>
+                                                SCN // {String(index + 1).padStart(2, '0')}
+                                            </span>
+
+                                            <strong>{queuedScene?.name ?? id}</strong>
+
+                                            <span className={styles.queueStatus}>
+                                                {isLive
+                                                    ? 'LIVE'
+                                                    : isSelected
+                                                      ? 'PREVIEW'
+                                                      : 'STANDBY'}
+                                            </span>
+                                        </button>
+                                    )
+                                })}
+                            </div>
+                        )}
+
+                        <p className={styles.hint}>{sessionText('queue.restoreHint')}</p>
+
+                        {!editorBlocked && !busy && (
+                            <Link className={styles.navigationLink} to="/admin/sessions">
+                                {sessionText('queue.title')}
+                            </Link>
+                        )}
+                    </div>
+                )}
+
                 <div className={styles.selectionToolbar}>
                     <label className={styles.sceneField}>
                         <span>{t('selectScene')}</span>
@@ -305,8 +566,15 @@ export function LiveControlPage() {
                         >
                             <option value="">{t('selectPlaceholder')}</option>
 
-                            {scenes.map(scene => (
+                            {orderedScenes.map(scene => (
                                 <option key={scene.id} value={scene.id}>
+                                    {queueOrder.has(scene.id)
+                                        ? `${String((queueOrder.get(scene.id) ?? 0) + 1).padStart(
+                                              2,
+                                              '0',
+                                          )} // `
+                                        : ''}
+
                                     {scene.name}
                                 </option>
                             ))}
@@ -359,11 +627,28 @@ export function LiveControlPage() {
 
             <div className={styles.columns}>
                 <div className={styles.privateColumn}>
-                    <h2 className={styles.columnHeading}>
-                        <EyeOff size={18} aria-hidden="true" />
+                    <div className={styles.workspaceHeading}>
+                        <h2 className={styles.columnHeading}>
+                            {selectedScene ? (
+                                <EyeOff size={18} aria-hidden="true" />
+                            ) : (
+                                <MapIcon size={18} aria-hidden="true" />
+                            )}
 
-                        {t('privatePreview')}
-                    </h2>
+                            {selectedScene ? t('privatePreview') : t('command.gmMap')}
+                        </h2>
+
+                        {selectedScene && (
+                            <Button
+                                variant="secondary"
+                                size="sm"
+                                disabled={editorBlocked || busy}
+                                onClick={closeEditor}
+                            >
+                                {t('command.backToLive')}
+                            </Button>
+                        )}
+                    </div>
 
                     {selectedScene ? (
                         <SceneVisualEditor
@@ -382,20 +667,33 @@ export function LiveControlPage() {
                                 }
                             }}
                         />
+                    ) : state?.scene ? (
+                        <LiveGmMap
+                            scene={state.scene}
+                            sourceScene={publishedScene}
+                            disabled={!canControl}
+                            onChange={changeFog}
+                        />
                     ) : (
-                        <HudPanel title={t('privatePreview')} accent="secondary" animateIn={false}>
+                        <HudPanel title={t('command.gmMap')} accent="secondary" animateIn={false}>
                             <div className={styles.placeholder}>
-                                <EyeOff size={36} aria-hidden="true" />
+                                <MapIcon size={40} aria-hidden="true" />
 
                                 <p>{t('noSelection')}</p>
                             </div>
                         </HudPanel>
                     )}
 
-                    {selectedScene && (
-                        <HudPanel title={t('notes')} accent="neutral" animateIn={false}>
+                    {(selectedScene ?? publishedScene) && (
+                        <HudPanel
+                            title={t('notes')}
+                            accent="neutral"
+                            animateIn={false}
+                            actions={<StatusBadge tone="info">{t('command.private')}</StatusBadge>}
+                        >
                             <p className={styles.notes}>
-                                {selectedScene.gmNotes.trim() || t('notesEmpty')}
+                                {(selectedScene ?? publishedScene)?.gmNotes.trim() ||
+                                    t('notesEmpty')}
                             </p>
                         </HudPanel>
                     )}
@@ -485,41 +783,6 @@ export function LiveControlPage() {
                                 {t('blackoutHint')}
                             </Alert>
                         )}
-
-                        <div className={styles.liveActions}>
-                            <Button
-                                variant={blackout ? 'primary' : 'danger'}
-                                disabled={!canControl}
-                                onClick={() => {
-                                    operation.mutate({
-                                        kind: 'blackout',
-                                        enabled: !blackout,
-                                    })
-                                }}
-                            >
-                                {blackout ? (
-                                    <Eye size={18} aria-hidden="true" />
-                                ) : (
-                                    <EyeOff size={18} aria-hidden="true" />
-                                )}
-
-                                {blackout ? t('restore') : t('blackout')}
-                            </Button>
-
-                            <Button
-                                variant="secondary"
-                                disabled={!canControl || state?.mode === 'Welcome'}
-                                onClick={() => {
-                                    operation.mutate({
-                                        kind: 'welcome',
-                                    })
-                                }}
-                            >
-                                <House size={18} aria-hidden="true" />
-
-                                {t('welcome')}
-                            </Button>
-                        </div>
                     </HudPanel>
 
                     {state?.scene && (
@@ -527,20 +790,7 @@ export function LiveControlPage() {
                             scene={state.scene}
                             sourceScene={publishedScene}
                             disabled={!canControl}
-                            onChange={input => {
-                                if (!canControl || !state.scene) {
-                                    return
-                                }
-
-                                operation.mutate({
-                                    kind: 'fog',
-                                    input: {
-                                        ...input,
-                                        sceneId: state.scene.sceneId,
-                                        expectedRevision: state.revision,
-                                    },
-                                })
-                            }}
+                            onChange={changeFog}
                         />
                     )}
 

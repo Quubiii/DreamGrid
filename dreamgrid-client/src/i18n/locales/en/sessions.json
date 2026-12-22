@@ -1,0 +1,40 @@
+{
+  "title": "Game Sessions",
+  "description": "Prepare operations, organize scenes and manage gameplay.",
+  "library": "Session Library",
+  "name": "Session name",
+  "create": "Create session",
+  "active": "Active game session",
+  "empty": "No game sessions have been prepared.",
+  "loading": "Loading sessions...",
+  "failed": "The operation could not be completed.",
+  "openLive": "Open presentation",
+  "confirmEnd": "End this session? The display will return to the welcome screen.",
+  "confirmDelete": "Delete the session and its saved progress? Scenes and assets will remain in the library.",
+  "status": {
+    "Draft": "Draft",
+    "Running": "Running",
+    "Paused": "Paused",
+    "Ended": "Ended"
+  },
+  "actions": {
+    "start": "Start",
+    "pause": "Pause",
+    "resume": "Resume",
+    "end": "End",
+    "delete": "Delete"
+  },
+  "queue": {
+    "title": "Scene Queue",
+    "description": "Organize the scenes used during the game session.",
+    "select": "Select a scene...",
+    "add": "Add",
+    "remove": "Remove from queue",
+    "up": "Move up",
+    "down": "Move down",
+    "empty": "The scene queue is empty.",
+    "confirmRemove": "Remove this scene from the queue and discard its saved fog state?",
+    "fogHint": "During gameplay, fog-of-war state is saved independently for each scene.",
+    "restoreHint": "Republishing a scene restores its saved session fog, which may differ from the private template preview."
+  }
+}

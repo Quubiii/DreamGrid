@@ -1,0 +1,40 @@
+{
+  "title": "Sesje gry",
+  "description": "Przygotuj operacje, organizuj sceny i zarządzaj przebiegiem rozgrywki.",
+  "library": "Biblioteka sesji",
+  "name": "Nazwa sesji",
+  "create": "Utwórz sesję",
+  "active": "Aktywna sesja gry",
+  "empty": "Nie przygotowano jeszcze żadnych sesji.",
+  "loading": "Ładowanie sesji...",
+  "failed": "Nie udało się wykonać operacji.",
+  "openLive": "Przejdź do prezentowania",
+  "confirmEnd": "Zakończyć sesję? Wyświetlacz powróci do ekranu powitalnego.",
+  "confirmDelete": "Usunąć sesję i zapisany postęp? Sceny i zasoby pozostaną w bibliotece.",
+  "status": {
+    "Draft": "Przygotowanie",
+    "Running": "W trakcie",
+    "Paused": "Wstrzymana",
+    "Ended": "Zakończona"
+  },
+  "actions": {
+    "start": "Rozpocznij",
+    "pause": "Wstrzymaj",
+    "resume": "Wznów",
+    "end": "Zakończ",
+    "delete": "Usuń"
+  },
+  "queue": {
+    "title": "Kolejka scen",
+    "description": "Przygotuj kolejność scen wykorzystywanych podczas sesji.",
+    "select": "Wybierz scenę...",
+    "add": "Dodaj",
+    "remove": "Usuń z kolejki",
+    "up": "Przesuń wyżej",
+    "down": "Przesuń niżej",
+    "empty": "Kolejka scen jest pusta.",
+    "confirmRemove": "Usunąć scenę z kolejki wraz z jej zapisanym postępem mgły?",
+    "fogHint": "Podczas sesji stan mgły jest zapisywany niezależnie dla każdej sceny.",
+    "restoreHint": "Ponowna publikacja sceny przywróci mgłę zapisaną w sesji, która może różnić się od prywatnego podglądu szablonu."
+  }
+}

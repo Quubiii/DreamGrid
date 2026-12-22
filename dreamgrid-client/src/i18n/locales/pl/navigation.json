@@ -8,11 +8,11 @@
   "configuration": "Konfiguracja",
   "workspace": "Przestrzeń robocza",
   "modules": {
-    "dashboard": "Centrum dowodzenia",
+    "dashboard": "Stan systemu",
     "assets": "Biblioteka zasobów",
     "scenes": "Sceny",
     "sessions": "Sesje gry",
-    "live": "Sterowanie Live",
+    "live": "Centrum dowodzenia",
     "storage": "Magazyn danych",
     "settings": "Ustawienia"
   },
@@ -20,7 +20,11 @@
     "description": "Stan operacyjny urządzenia DREAM//GRID.",
     "displayDescription": "Otwórz interfejs wyświetlacza stołowego w osobnej karcie.",
     "settingsDescription": "Zarządzaj motywami, językiem, neonami i animacjami.",
-    "openSettings": "Przejdź do ustawień"
+    "openSettings": "Przejdź do ustawień",
+    "commandDescription": "Steruj scenami, widocznością map i fizycznym wyświetlaczem podczas rozgrywki.",
+    "openCommand": "Otwórz centrum dowodzenia",
+    "sessionsDescription": "Przygotuj operację, uporządkuj sceny i zarządzaj postępem sesji.",
+    "openSessions": "Zarządzaj sesjami"
   },
   "settings": {
     "description": "Konfiguracja wyglądu i preferencji urządzenia."

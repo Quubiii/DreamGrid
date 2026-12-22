@@ -136,9 +136,29 @@ public sealed class PresentationService
             SET
                 scene_id = $sceneId,
                 asset_id = $assetId,
-                snapshot_json = $snapshot,
+
+                snapshot_json = COALESCE(
+                    (
+                        SELECT json_set(
+                            $snapshot,
+                            '$.Configuration.FogOfWar',
+                            json(q.fog_json)
+                        )
+                        FROM game_session_scenes q
+                        JOIN game_sessions s
+                            ON s.id = q.session_id
+                        WHERE s.status IN ('Running', 'Paused')
+                            AND q.scene_id = $sceneId
+                            AND q.fog_asset_id IS $assetId
+                            AND q.fog_presentation_mode = $presentationMode
+                            AND q.fog_json IS NOT NULL
+                    ),
+                    $snapshot
+                ),
+
                 revision = revision + 1
             WHERE id = 1;
+
             """,
             command =>
             {
@@ -156,6 +176,11 @@ public sealed class PresentationService
                 command.Parameters.AddWithValue(
                     "$snapshot",
                     snapshotJson
+                );
+
+                command.Parameters.AddWithValue(
+                    "$presentationMode",
+                    scene.PresentationMode.ToString()
                 );
             }
         );

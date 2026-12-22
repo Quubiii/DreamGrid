@@ -1,0 +1,225 @@
+.columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+
+    align-items: start;
+    gap: var(--space-4);
+}
+
+.workspace,
+.createForm,
+.sessionList,
+.field {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: var(--space-3);
+}
+
+.field {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.sessionCard {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: var(--space-2);
+
+    width: 100%;
+    padding: var(--space-3);
+
+    border: 1px solid var(--color-control-border);
+
+    background: var(--color-surface);
+    color: var(--color-text);
+
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+
+    cursor: pointer;
+}
+
+.sessionCard:hover,
+.sessionCard[aria-pressed='true'] {
+    border-color: var(--color-action-secondary);
+}
+
+.sessionCard:focus-visible {
+    outline: 2px solid var(--color-action-secondary);
+    outline-offset: 3px;
+}
+
+.sessionCard:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.actions,
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    gap: var(--space-2);
+}
+
+.toolbar > :first-child {
+    flex: 1;
+    min-width: 10rem;
+}
+
+.queue {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--space-2);
+
+    padding: 0;
+    margin: 0;
+
+    list-style: none;
+}
+
+.queueItem {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: var(--space-3);
+
+    padding: var(--space-3);
+
+    border: 1px solid var(--color-control-border);
+
+    background: var(--color-surface);
+}
+
+.sceneName {
+    flex: 1;
+    min-width: 6rem;
+    overflow-wrap: anywhere;
+}
+
+.index {
+    color: var(--color-action-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.hint {
+    margin: 0;
+
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+}
+
+.liveLink {
+    display: inline-flex;
+
+    color: var(--color-action-secondary);
+    font-weight: 600;
+}
+
+@media (max-width: 900px) {
+    .columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Operation records */
+
+.sessionCard {
+    position: relative;
+
+    min-height: 5rem;
+
+    border-inline-start: 3px solid var(--color-border);
+
+    border-radius: var(--radius-control);
+
+    transition:
+        border-color var(--duration-fast),
+        background-color var(--duration-fast);
+}
+
+.sessionCard strong {
+    font-family: var(--font-heading);
+    font-size: var(--font-size-md);
+}
+
+.sessionCard[aria-pressed='true'] {
+    border-inline-start-color: var(--color-action-primary);
+
+    background: color-mix(in srgb, var(--color-action-primary) 7%, var(--color-surface));
+}
+
+.queueItem {
+    min-height: 4rem;
+
+    border-radius: var(--radius-control);
+}
+
+.queueItem:hover {
+    border-color: var(--color-action-secondary);
+}
+
+.index {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 2.5rem;
+    height: 2.5rem;
+
+    flex-shrink: 0;
+
+    border: 1px solid var(--color-border);
+
+    background: var(--color-background);
+
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-semibold);
+}
+
+.sceneName {
+    font-family: var(--font-heading);
+}
+
+.liveLink {
+    align-items: center;
+
+    min-height: var(--size-control-min);
+
+    padding: var(--space-3);
+
+    border: 1px solid var(--color-action-secondary);
+
+    border-radius: var(--radius-control);
+
+    text-decoration: none;
+}
+
+.liveLink:hover {
+    background: color-mix(in srgb, var(--color-action-secondary) 8%, var(--color-surface));
+}
+
+@media (max-width: 480px) {
+    .toolbar > :first-child {
+        min-width: 0;
+
+        flex-basis: 100%;
+    }
+
+    .queueItem .actions {
+        flex-basis: 100%;
+
+        justify-content: flex-end;
+    }
+}
