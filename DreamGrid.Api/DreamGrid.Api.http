@@ -1777,3 +1777,318 @@ Accept: application/json
         );
     });
 %}
+
+### 128. Publish scene for live fog control
+POST {{host}}/api/presentation/publish/{{fogSceneId}}
+
+> {%
+    client.test("Live fog scene published", function () {
+        client.assert(response.status === 200);
+
+        client.assert(
+            response.body.scene.configuration.fogOfWar.mode
+            === "RevealZones"
+        );
+    });
+
+    if (response.status === 200) {
+        client.global.set(
+            "liveFogRevision",
+            String(response.body.revision)
+        );
+    }
+%}
+
+### 129. Reveal a single visibility zone
+PATCH {{host}}/api/presentation/fog-of-war
+Content-Type: application/json
+
+{
+  "sceneId": "{{fogSceneId}}",
+  "expectedRevision": {{liveFogRevision}},
+  "zoneId": "22222222-2222-4222-8222-222222222222",
+  "isRevealed": true
+}
+
+> {%
+    client.test("Visibility zone revealed live", function () {
+        client.assert(response.status === 200);
+
+        const fog = response.body.scene.configuration.fogOfWar;
+
+        client.assert(fog.zones[1].isRevealed === true);
+        client.assert(fog.zones[0].isRevealed === true);
+
+        client.assert(
+            response.body.revision ===
+            Number(client.global.get("liveFogRevision")) + 1
+        );
+
+        client.assert(
+            fog.zones.every(zone => zone.name === undefined)
+        );
+    });
+
+    if (response.status === 200) {
+        client.global.set(
+            "staleFogRevision",
+            client.global.get("liveFogRevision")
+        );
+
+        client.global.set(
+            "liveFogRevision",
+            String(response.body.revision)
+        );
+    }
+%}
+
+### 130. Reject stale fog operation
+PATCH {{host}}/api/presentation/fog-of-war
+Content-Type: application/json
+
+{
+  "sceneId": "{{fogSceneId}}",
+  "expectedRevision": {{staleFogRevision}},
+  "isRevealed": false
+}
+
+> {%
+    client.test("Stale revision rejected", function () {
+        client.assert(response.status === 409);
+    });
+%}
+
+### 131. Conceal all visibility zones
+PATCH {{host}}/api/presentation/fog-of-war
+Content-Type: application/json
+
+{
+  "sceneId": "{{fogSceneId}}",
+  "expectedRevision": {{liveFogRevision}},
+  "isRevealed": false
+}
+
+> {%
+    client.test("All visibility zones concealed", function () {
+        client.assert(response.status === 200);
+
+        const fog = response.body.scene.configuration.fogOfWar;
+
+        client.assert(
+            fog.zones.every(zone => zone.isRevealed === false)
+        );
+
+        client.assert(fog.zones.length === 2);
+    });
+
+    if (response.status === 200) {
+        client.global.set(
+            "liveFogRevision",
+            String(response.body.revision)
+        );
+    }
+%}
+
+### 132. Change live fog mode
+PATCH {{host}}/api/presentation/fog-of-war
+Content-Type: application/json
+
+{
+  "sceneId": "{{fogSceneId}}",
+  "expectedRevision": {{liveFogRevision}},
+  "mode": "ConcealZones"
+}
+
+> {%
+    client.test("Fog mode changed without losing zones", function () {
+        client.assert(response.status === 200);
+
+        const fog = response.body.scene.configuration.fogOfWar;
+
+        client.assert(fog.mode === "ConcealZones");
+        client.assert(fog.zones.length === 2);
+
+        client.assert(
+            fog.zones.every(zone => zone.isRevealed === false)
+        );
+
+        client.assert(fog.zones[0].vertices[0].x === 0.1);
+    });
+
+    if (response.status === 200) {
+        client.global.set(
+            "liveFogRevision",
+            String(response.body.revision)
+        );
+    }
+%}
+
+### 133. Disable live fog of war
+PATCH {{host}}/api/presentation/fog-of-war
+Content-Type: application/json
+
+{
+  "sceneId": "{{fogSceneId}}",
+  "expectedRevision": {{liveFogRevision}},
+  "mode": "Disabled"
+}
+
+> {%
+    client.test("Fog disabled while preserving configuration", function () {
+        client.assert(response.status === 200);
+
+        const fog = response.body.scene.configuration.fogOfWar;
+
+        client.assert(fog.mode === "Disabled");
+        client.assert(fog.zones.length === 2);
+
+        client.assert(
+            fog.zones.every(zone => zone.isRevealed === false)
+        );
+    });
+
+    if (response.status === 200) {
+        client.global.set(
+            "liveFogRevision",
+            String(response.body.revision)
+        );
+    }
+%}
+
+### 134. Reject unknown visibility zone
+PATCH {{host}}/api/presentation/fog-of-war
+Content-Type: application/json
+
+{
+  "sceneId": "{{fogSceneId}}",
+  "expectedRevision": {{liveFogRevision}},
+  "zoneId": "99999999-9999-4999-8999-999999999999",
+  "isRevealed": true
+}
+
+> {%
+    client.test("Unknown zone rejected", function () {
+        client.assert(response.status === 400);
+    });
+%}
+
+### 135. Reject invalid fog mode
+PATCH {{host}}/api/presentation/fog-of-war
+Content-Type: application/json
+
+{
+  "sceneId": "{{fogSceneId}}",
+  "expectedRevision": {{liveFogRevision}},
+  "mode": "InvalidMode"
+}
+
+> {%
+    client.test("Invalid mode rejected", function () {
+        client.assert(response.status === 400);
+    });
+%}
+
+### 136. Verify original scene configuration is unchanged
+GET {{host}}/api/scenes/{{fogSceneId}}
+Accept: application/json
+
+> {%
+    client.test("Live fog does not modify the source scene", function () {
+        client.assert(response.status === 200);
+
+        const fog = response.body.configuration.fogOfWar;
+
+        client.assert(fog.mode === "RevealZones");
+        client.assert(fog.zones.length === 2);
+        client.assert(fog.zones[0].isRevealed === true);
+        client.assert(fog.zones[1].isRevealed === false);
+        client.assert(fog.zones[1].name === "Secret chamber");
+    });
+%}
+
+### 137. Verify persisted live fog snapshot
+GET {{host}}/api/presentation
+Accept: application/json
+
+> {%
+    client.test("Live fog snapshot persisted", function () {
+        client.assert(response.status === 200);
+
+        const fog = response.body.scene.configuration.fogOfWar;
+
+        client.assert(fog.mode === "Disabled");
+        client.assert(fog.zones.length === 2);
+
+        client.assert(
+            fog.zones.every(zone => zone.isRevealed === false)
+        );
+
+        client.assert(
+            fog.zones.every(zone => zone.name === undefined)
+        );
+
+        client.assert(
+            response.body.revision ===
+            Number(client.global.get("liveFogRevision"))
+        );
+    });
+%}
+
+### 138. Restore live fog mode
+PATCH {{host}}/api/presentation/fog-of-war
+Content-Type: application/json
+
+{
+  "sceneId": "{{fogSceneId}}",
+  "expectedRevision": {{liveFogRevision}},
+  "mode": "RevealZones"
+}
+
+> {%
+    client.test("Live fog mode restored", function () {
+        client.assert(response.status === 200);
+
+        client.assert(
+            response.body.scene.configuration.fogOfWar.mode
+            === "RevealZones"
+        );
+    });
+
+    if (response.status === 200) {
+        client.global.set(
+            "liveFogRevision",
+            String(response.body.revision)
+        );
+    }
+%}
+
+### 139. Reveal all visibility zones
+PATCH {{host}}/api/presentation/fog-of-war
+Content-Type: application/json
+
+{
+  "sceneId": "{{fogSceneId}}",
+  "expectedRevision": {{liveFogRevision}},
+  "isRevealed": true
+}
+
+> {%
+    client.test("All zones revealed live", function () {
+        client.assert(response.status === 200);
+
+        const fog = response.body.scene.configuration.fogOfWar;
+
+        client.assert(fog.mode === "RevealZones");
+
+        client.assert(
+            fog.zones.every(zone => zone.isRevealed === true)
+        );
+    });
+
+    if (response.status === 200) {
+        client.global.set(
+            "liveFogRevision",
+            String(response.body.revision)
+        );
+    }
+%}

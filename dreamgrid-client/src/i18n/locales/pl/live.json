@@ -83,5 +83,14 @@
     "recalibrateHint": "Zapisany rozmiar pola może nie odpowiadać rzeczywistym wymiarom miniaturek. Wykonaj ponowną kalibrację.",
     "geometryUnknown": "Nie można obecnie zweryfikować konfiguracji fizycznego ekranu."
   },
+  "fog": {
+    "title": "Sterowanie mgłą na żywo",
+    "description": "Zarządzaj widocznością aktualnie opublikowanej sceny.",
+    "revealed": "Odkryta",
+    "concealed": "Zakryta",
+    "summary": "Odkryte strefy: {{revealed}} / {{total}}",
+    "snapshotHint": "Zmiany dotyczą aktywnej prezentacji i nie modyfikują zapisanej konfiguracji sceny.",
+    "conflict": "Stan prezentacji uległ zmianie. Sprawdź aktualną konfigurację i ponów operację."
+  },
   "fogRenderingUnavailable": "Wyświetlanie mgły wojny nie jest jeszcze dostępne."
 }

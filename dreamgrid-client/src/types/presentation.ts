@@ -1,4 +1,4 @@
-import type { PresentationMode, SceneConfiguration } from './scene'
+import type { FogOfWarMode, PresentationMode, SceneConfiguration } from './scene'
 
 export type DisplayMode = 'Welcome' | 'Scene' | 'Blackout'
 
@@ -23,6 +23,23 @@ export interface PresentationState {
     mode: DisplayMode
     scene: PublishedScene | null
 }
+
+export type LiveFogOfWarOperation =
+    | {
+          mode: FogOfWarMode
+          zoneId?: never
+          isRevealed?: never
+      }
+    | {
+          mode?: never
+          zoneId?: string
+          isRevealed: boolean
+      }
+
+export type LiveFogOfWarInput = {
+    sceneId: string
+    expectedRevision: number
+} & LiveFogOfWarOperation
 
 export type DisplayRenderStatus = 'Loading' | 'Ready' | 'Error' | 'Calibration'
 

@@ -83,5 +83,14 @@
     "recalibrateHint": "The saved cell size may no longer match physical miniature dimensions. Recalibrate the display.",
     "geometryUnknown": "The physical display configuration cannot currently be verified."
   },
+  "fog": {
+    "title": "Live Fog of War",
+    "description": "Control the visibility of the currently published scene.",
+    "revealed": "Revealed",
+    "concealed": "Concealed",
+    "summary": "Revealed zones: {{revealed}} / {{total}}",
+    "snapshotHint": "Changes affect the active presentation without modifying the saved scene configuration.",
+    "conflict": "The presentation state has changed. Review the current configuration and retry the operation."
+  },
   "fogRenderingUnavailable": "Fog-of-war rendering is not available yet."
 }

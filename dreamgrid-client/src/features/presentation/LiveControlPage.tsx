@@ -9,7 +9,13 @@ import { Eye, EyeOff, House, RefreshCw, Monitor } from 'lucide-react'
 
 import { getScene, getScenes } from '../../api/sceneApi'
 
-import { publishScene, setBlackout, showWelcome } from '../../api/presentationApi'
+import {
+    getPresentation,
+    publishScene,
+    setBlackout,
+    showWelcome,
+    updateLiveFogOfWar,
+} from '../../api/presentationApi'
 
 import { ApiError } from '../../api/httpClient'
 
@@ -27,7 +33,7 @@ import { usePresentation } from './hooks/usePresentation'
 import { DisplayFeedbackPanel } from './components/DisplayFeedbackPanel'
 
 import type { Scene } from '../../types/scene'
-import type { PresentationState } from '../../types/presentation'
+import type { PresentationState, LiveFogOfWarInput } from '../../types/presentation'
 
 import layout from '../../admin/layout/AdminShell.module.css'
 import styles from './LiveControlPage.module.css'
@@ -42,6 +48,8 @@ import { CalibrationOverlay } from '../calibration/CalibrationOverlay'
 
 import { fogsEqual } from '../scenes/rendering/fogGeometry'
 
+import { LiveFogOfWarPanel } from './components/LiveFogOfWarPanel'
+
 type LiveOperation =
     | {
           kind: 'publish'
@@ -53,6 +61,10 @@ type LiveOperation =
       }
     | {
           kind: 'welcome'
+      }
+    | {
+          kind: 'fog'
+          input: LiveFogOfWarInput
       }
 
 class PreviewChangedError extends Error {}
@@ -144,19 +156,41 @@ export function LiveControlPage() {
 
                 case 'welcome':
                     return showWelcome()
+
+                case 'fog':
+                    return updateLiveFogOfWar(input.input)
             }
         },
 
         retry: false,
 
-        onSuccess: result => {
+        onSuccess: (result, input) => {
             setAcknowledgedState(previous =>
                 !previous || result.revision > previous.revision ? result : previous,
             )
 
-            void queryClient.invalidateQueries({
-                queryKey: ['assets'],
-            })
+            if (input.kind !== 'fog') {
+                void queryClient.invalidateQueries({
+                    queryKey: ['assets'],
+                })
+            }
+        },
+
+        onError: async (error, input) => {
+            if (input.kind !== 'fog' || !(error instanceof ApiError) || error.status !== 409) {
+                return
+            }
+
+            try {
+                const current = await getPresentation(AbortSignal.timeout(5000))
+
+                setAcknowledgedState(previous =>
+                    !previous || current.revision > previous.revision ? current : previous,
+                )
+            } catch {
+                // The existing presentation connection will
+                // attempt to synchronize the state again.
+            }
         },
     })
 
@@ -197,7 +231,9 @@ export function LiveControlPage() {
                 return t('sceneUnavailable')
             }
             if (error.status === 409) {
-                return t('assetUnavailable')
+                return operation.variables?.kind === 'fog'
+                    ? t('fog.conflict')
+                    : t('assetUnavailable')
             }
 
             if (error.status === 503 && error.message === 'Backend unavailable') {
@@ -485,6 +521,28 @@ export function LiveControlPage() {
                             </Button>
                         </div>
                     </HudPanel>
+
+                    {state?.scene && (
+                        <LiveFogOfWarPanel
+                            scene={state.scene}
+                            sourceScene={publishedScene}
+                            disabled={!canControl}
+                            onChange={input => {
+                                if (!canControl || !state.scene) {
+                                    return
+                                }
+
+                                operation.mutate({
+                                    kind: 'fog',
+                                    input: {
+                                        ...input,
+                                        sceneId: state.scene.sceneId,
+                                        expectedRevision: state.revision,
+                                    },
+                                })
+                            }}
+                        />
+                    )}
 
                     <DisplayFeedbackPanel revision={state?.revision ?? null} />
                 </div>

@@ -1,10 +1,12 @@
 using System.Text.Json;
 using DreamGrid.Api.Contracts.Presentation;
 using DreamGrid.Api.Contracts.Scenes;
+using DreamGrid.Api.Domain.Enums;
 using DreamGrid.Api.Infrastructure.Persistence;
 using DreamGrid.Api.Infrastructure.Repositories;
 using DreamGrid.Api.Infrastructure.Storage;
 using Microsoft.Data.Sqlite;
+
 
 namespace DreamGrid.Api.Services;
 
@@ -166,6 +168,137 @@ public sealed class PresentationService
 
         return state;
     }
+
+    public PresentationResponse? UpdateFogOfWar(
+    Guid sceneId,
+    long expectedRevision,
+    FogOfWarMode? mode,
+    Guid? zoneId,
+    bool? isRevealed)
+    {
+        var state = GetState();
+
+        if (
+            state.Revision != expectedRevision ||
+            state.Scene is not { } scene ||
+            scene.SceneId != sceneId
+        )
+        {
+            return null;
+        }
+
+        if (
+            scene.PresentationMode is not (
+                nameof(PresentationMode.Battlemap) or
+                nameof(PresentationMode.WorldMap)
+            )
+        )
+        {
+            throw new ArgumentException(
+                "Fog of war is not supported by this scene."
+            );
+        }
+
+        var fog = scene.Configuration.FogOfWar
+            ?? new FogOfWarResponse(
+                nameof(FogOfWarMode.Disabled),
+                Array.Empty<VisibilityZoneResponse>()
+            );
+
+        if (
+            zoneId is Guid targetZoneId &&
+            !fog.Zones.Any(zone => zone.Id == targetZoneId)
+        )
+        {
+            throw new ArgumentException(
+                "Visibility zone not found in the published scene."
+            );
+        }
+
+        if (mode is FogOfWarMode requestedMode)
+        {
+            fog = fog with
+            {
+                Mode = requestedMode.ToString()
+            };
+        }
+
+        if (isRevealed is bool revealed)
+        {
+            fog = fog with
+            {
+                Zones = fog.Zones
+                    .Select(zone =>
+                        zoneId is null || zone.Id == zoneId
+                            ? zone with
+                            {
+                                IsRevealed = revealed
+                            }
+                            : zone
+                    )
+                    .ToArray()
+            };
+        }
+
+        var snapshot = scene with
+        {
+            Configuration = scene.Configuration with
+            {
+                FogOfWar = fog
+            }
+        };
+
+        var snapshotJson = JsonSerializer.Serialize(snapshot);
+
+        using var connection = _database.OpenConnection();
+        using var command = connection.CreateCommand();
+
+        command.CommandText = """
+            UPDATE presentation_state
+            SET
+                snapshot_json = $snapshot,
+                revision = revision + 1
+            WHERE
+                id = 1 AND
+                scene_id = $sceneId AND
+                revision = $expectedRevision;
+            """;
+
+        command.Parameters.AddWithValue(
+            "$snapshot",
+            snapshotJson
+        );
+
+        command.Parameters.AddWithValue(
+            "$sceneId",
+            sceneId.ToString("N")
+        );
+
+        command.Parameters.AddWithValue(
+            "$expectedRevision",
+            expectedRevision
+        );
+
+        if (command.ExecuteNonQuery() != 1)
+        {
+            return null;
+        }
+
+        var updatedState = state with
+        {
+            Revision = state.Revision + 1,
+            Scene = snapshot
+        };
+
+        _logger.LogInformation(
+            "Fog of war updated for scene {SceneId} at revision {Revision}.",
+            sceneId,
+            updatedState.Revision
+        );
+
+        return updatedState;
+    }
+
 
     public PresentationResponse SetBlackout(bool enabled)
     {
