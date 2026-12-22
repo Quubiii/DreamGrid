@@ -27,6 +27,11 @@ public sealed record SceneConfiguration
         get;
     }
 
+    public FogOfWarConfiguration FogOfWar
+    {
+        get;
+    }
+
     public static SceneConfiguration Default
     {
         get;
@@ -42,7 +47,8 @@ public sealed record SceneConfiguration
         string? backgroundColor,
         string? frameColor,
         double? frameWidth,
-        GridConfiguration? grid = null)
+        GridConfiguration? grid = null,
+        FogOfWarConfiguration? fogOfWar = null)
     {
         ArgumentNullException.ThrowIfNull(transform);
 
@@ -71,6 +77,8 @@ public sealed record SceneConfiguration
         FrameWidth = frameWidth;
 
         Grid = grid ?? GridConfiguration.Default;
+
+        FogOfWar = fogOfWar ?? FogOfWarConfiguration.Default;
     }
 
     private static string? ValidateColor(

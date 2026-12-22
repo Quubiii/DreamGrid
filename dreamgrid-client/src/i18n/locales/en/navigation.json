@@ -8,11 +8,11 @@
   "configuration": "Configuration",
   "workspace": "Workspace",
   "modules": {
-    "dashboard": "Command Center",
+    "dashboard": "System Overview",
     "assets": "Asset Library",
     "scenes": "Scenes",
     "sessions": "Game Sessions",
-    "live": "Live Control",
+    "live": "Command Center",
     "storage": "Storage Management",
     "settings": "Settings"
   },
@@ -20,7 +20,11 @@
     "description": "Operational status of the DREAM//GRID device.",
     "displayDescription": "Open the tabletop display interface in a separate tab.",
     "settingsDescription": "Manage themes, languages, neon intensity and animations.",
-    "openSettings": "Open settings"
+    "openSettings": "Open settings",
+    "commandDescription": "Control scenes, map visibility and the physical display during gameplay.",
+    "openCommand": "Open command center",
+    "sessionsDescription": "Prepare an operation, organize scenes and manage session progress.",
+    "openSessions": "Manage sessions"
   },
   "settings": {
     "description": "Configure device appearance and preferences."

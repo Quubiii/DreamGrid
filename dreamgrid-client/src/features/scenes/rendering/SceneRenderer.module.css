@@ -10,3 +10,48 @@
 
     user-select: none;
 }
+
+/* Interactive GM visibility zones */
+
+.liveFogZone {
+    --zone-color: #f87171;
+
+    fill: var(--zone-color);
+    fill-opacity: 0;
+
+    stroke: var(--zone-color);
+    stroke-opacity: 0;
+    stroke-width: 2px;
+
+    vector-effect: non-scaling-stroke;
+
+    cursor: pointer;
+
+    transition:
+        fill-opacity 120ms ease,
+        stroke-opacity 120ms ease;
+}
+
+.liveFogZone[data-revealed='true'] {
+    --zone-color: #4ade80;
+}
+
+.liveFogZone:hover {
+    fill-opacity: 0.18;
+    stroke-opacity: 1;
+}
+
+.liveFogZone:focus-visible {
+    fill-opacity: 0.24;
+    stroke-opacity: 1;
+
+    stroke-width: 3px;
+
+    outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .liveFogZone {
+        transition: none;
+    }
+}

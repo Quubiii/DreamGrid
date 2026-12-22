@@ -6,7 +6,7 @@ import { LocaleProvider } from '../i18n/LocaleProvider'
 import { ThemeProvider } from '../themes/ThemeProvider'
 
 import { AdminShell } from '../admin/layout/AdminShell'
-import { PendingModulePage } from '../admin/screens/PendingModulePage'
+import { GameSessionsPage } from '../features/sessions/GameSessionsPage'
 
 import { DashboardPage } from '../features/dashboard/DashboardPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
@@ -64,7 +64,7 @@ export function AppRouter() {
 
                 <Route path="scenes" element={<SceneManagementPage />} />
 
-                <Route path="sessions" element={<PendingModulePage module="sessions" />} />
+                <Route path="sessions" element={<GameSessionsPage />} />
 
                 <Route path="live" element={<LiveControlPage />} />
 

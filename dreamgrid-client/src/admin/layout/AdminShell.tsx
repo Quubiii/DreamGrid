@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -76,6 +76,12 @@ export interface AdminOutletContext {
 export function AdminShell() {
     const { t } = useTranslation('navigation')
 
+    const location = useLocation()
+
+    const focusMode =
+        location.pathname.replace(/\/$/, '') === '/admin/live' &&
+        new URLSearchParams(location.search).get('focus') === '1'
+
     const health = useSystemHealth()
 
     const outletContext: AdminOutletContext = {
@@ -83,7 +89,7 @@ export function AdminShell() {
     }
 
     return (
-        <div className={styles.shell}>
+        <div className={styles.shell} data-focus={focusMode}>
             <a href="#gm-workspace" className={styles.skipLink}>
                 {t('skipToWorkspace')}
             </a>

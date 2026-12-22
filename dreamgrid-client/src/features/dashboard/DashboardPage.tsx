@@ -1,7 +1,7 @@
 import { Link, useOutletContext } from 'react-router'
 import { useTranslation } from 'react-i18next'
 
-import { ExternalLink, Monitor, RefreshCw, Settings } from 'lucide-react'
+import { ExternalLink, Monitor, RefreshCw, Settings, Radio, Swords, ArrowRight } from 'lucide-react'
 import { resolveSystemScreen } from '../system/resolveSystemScreen'
 
 import { HudPanel } from '../../components/layout/HudPanel'
@@ -111,6 +111,37 @@ export function DashboardPage() {
             </HudPanel>
 
             <div className={styles.quickActions}>
+                <HudPanel title={navigation('modules.live')} accent="primary" animateIn={false}>
+                    <Radio className={styles.moduleIcon} size={32} aria-hidden="true" />
+
+                    <p className={styles.description}>
+                        {navigation('dashboard.commandDescription')}
+                    </p>
+
+                    <Link to="/admin/live" className={styles.actionLink}>
+                        {navigation('dashboard.openCommand')}
+
+                        <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
+                </HudPanel>
+
+                <HudPanel
+                    title={navigation('modules.sessions')}
+                    accent="secondary"
+                    animateIn={false}
+                >
+                    <Swords className={styles.moduleIcon} size={32} aria-hidden="true" />
+
+                    <p className={styles.description}>
+                        {navigation('dashboard.sessionsDescription')}
+                    </p>
+
+                    <Link to="/admin/sessions" className={styles.actionLink}>
+                        {navigation('dashboard.openSessions')}
+
+                        <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
+                </HudPanel>
                 <HudPanel title={t('display.title')} accent="primary" animateIn={false}>
                     <Monitor className={styles.moduleIcon} size={32} aria-hidden="true" />
 

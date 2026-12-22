@@ -470,3 +470,215 @@
         border-color: Highlight;
     }
 }
+
+/* Command Center — Focus Mode */
+
+.shell[data-focus='true'] {
+    grid-template-columns: minmax(0, 1fr);
+
+    grid-template-rows: minmax(0, 1fr) auto;
+
+    grid-template-areas:
+        'workspace'
+        'status';
+
+    height: 100dvh;
+    min-height: 0;
+}
+
+.shell[data-focus='true'] .header,
+.shell[data-focus='true'] .sidebar {
+    display: none;
+}
+
+.shell[data-focus='true'] .workspace {
+    min-height: 0;
+
+    padding: clamp(0.75rem, 2vw, 1.5rem);
+
+    overflow: auto;
+}
+
+/* =========================================================
+   12D — OPERATIONAL INTERFACE
+   ========================================================= */
+
+.header {
+    position: relative;
+
+    min-height: 4rem;
+
+    gap: var(--space-4);
+}
+
+.sidebar {
+    background-image: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--color-action-primary) 3%, var(--color-surface)),
+        var(--color-surface) 35%
+    );
+}
+
+.navigation {
+    gap: var(--space-5);
+}
+
+.navGroupLabel {
+    display: flex;
+    align-items: center;
+
+    gap: var(--space-2);
+
+    padding-inline: var(--space-2);
+}
+
+.navGroupLabel::after {
+    content: '';
+
+    flex: 1;
+    height: 1px;
+
+    background: var(--color-border);
+}
+
+.navLink {
+    gap: var(--space-2);
+
+    min-height: var(--size-control-min);
+
+    padding: var(--space-2) var(--space-3);
+
+    font-size: var(--font-size-sm);
+}
+
+.navLink span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.navLink[aria-current='page']::after {
+    content: '';
+
+    position: absolute;
+
+    inset-inline-end: 0;
+    top: 25%;
+
+    width: 2px;
+    height: 50%;
+
+    background: var(--color-action-primary);
+}
+
+.workspace {
+    padding: clamp(1rem, 2vw, 2rem);
+}
+
+.page {
+    gap: var(--space-5);
+}
+
+.pageHeader {
+    position: relative;
+
+    gap: var(--space-2);
+
+    padding-bottom: var(--space-4);
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+.pageTitle {
+    font-family: var(--font-heading);
+
+    font-size: clamp(1.75rem, 3vw, 2.75rem);
+
+    font-weight: var(--font-weight-bold);
+
+    line-height: var(--line-height-heading);
+}
+
+.pageDescription {
+    max-width: 75ch;
+
+    line-height: 1.65;
+}
+
+.statusBar {
+    min-height: 2.5rem;
+
+    font-size: 0.75rem;
+
+    gap: var(--space-2);
+}
+
+@media (min-width: 761px) {
+    .shell:not([data-focus='true']) {
+        grid-template-columns: 13.5rem minmax(0, 1fr);
+    }
+
+    .sidebar {
+        padding: var(--space-4) var(--space-2);
+    }
+}
+
+@media (max-width: 760px) {
+    .header {
+        gap: var(--space-2);
+    }
+
+    .navigation {
+        gap: var(--space-3);
+    }
+
+    .navGroup {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+
+        gap: var(--space-1);
+    }
+
+    .navGroupLabel {
+        flex-basis: 100%;
+    }
+
+    .navLink {
+        flex: 1 1 9rem;
+
+        font-size: 0.8125rem;
+    }
+
+    .workspace {
+        padding: var(--space-3);
+    }
+}
+
+/* Neutral interface */
+
+:global(:root[data-theme='cloud']) .sidebar {
+    background-image: none;
+}
+
+:global(:root[data-theme='cloud']) .navLink[aria-current='page']::after {
+    display: none;
+}
+/* Dedicated presentation mode */
+
+.shell[data-focus='true'] {
+    grid-template-areas: 'workspace';
+    grid-template-rows: minmax(0, 1fr);
+}
+
+.shell[data-focus='true'] .statusBar {
+    display: none;
+}
+
+.shell[data-focus='true'] .workspace {
+    padding: clamp(0.5rem, 1.2vw, 1.25rem);
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow: auto;
+}

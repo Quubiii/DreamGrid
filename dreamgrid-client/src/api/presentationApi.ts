@@ -4,6 +4,7 @@ import type {
     PresentationState,
     DisplayFeedback,
     DisplayFeedbackInput,
+    LiveFogOfWarInput,
 } from '../types/presentation'
 
 export function getPresentation(signal?: AbortSignal): Promise<PresentationState> {
@@ -16,6 +17,16 @@ export function getPresentation(signal?: AbortSignal): Promise<PresentationState
 export function publishScene(sceneId: string): Promise<PresentationState> {
     return apiJson<PresentationState>(`/api/presentation/publish/${encodeURIComponent(sceneId)}`, {
         method: 'POST',
+    })
+}
+
+export function updateLiveFogOfWar(input: LiveFogOfWarInput): Promise<PresentationState> {
+    return apiJson<PresentationState>('/api/presentation/fog-of-war', {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(input),
     })
 }
 

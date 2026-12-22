@@ -27,7 +27,8 @@ public sealed class SceneService
         Guid? assetId,
         PresentationMode presentationMode,
         SceneConfiguration configuration,
-        string? gmNotes)
+        string? gmNotes,
+        bool preserveFogOfWar = true)
     {
         var scene = _sceneRepository.GetById(id);
 
@@ -38,9 +39,26 @@ public sealed class SceneService
 
         EnsureAssetExists(assetId);
 
+        if (preserveFogOfWar)
+        {
+            configuration = new SceneConfiguration(
+                configuration.Transform,
+                configuration.BackgroundColor,
+                configuration.FrameColor,
+                configuration.FrameWidth,
+                configuration.Grid,
+                scene.Configuration.FogOfWar
+            );
+        }
+
         scene.Rename(name);
-        scene.ChangePresentation(assetId, presentationMode);
-        scene.Configure(configuration);
+
+        scene.ChangePresentation(
+            assetId,
+            presentationMode,
+            configuration
+        );
+
         scene.UpdateGmNotes(gmNotes);
 
         if (!_sceneRepository.Update(scene))

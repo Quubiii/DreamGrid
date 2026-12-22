@@ -63,6 +63,7 @@ builder.Services.AddSingleton<CalibrationProfileRepository>();
 builder.Services.AddSingleton<AssetDeletionRepository>();
 builder.Services.AddSingleton<AssetDeletionService>();
 builder.Services.AddSingleton<SystemHealthService>();
+builder.Services.AddSingleton<GameSessionService>();
 
 var app = builder.Build();
 
@@ -96,6 +97,7 @@ app.MapStorageEndpoints();
 app.MapPresentationEndpoints();
 app.MapDisplayFeedbackEndpoints();
 app.MapCalibrationEndpoints();
+app.MapGameSessionEndpoints();
 
 app.MapHub<PresentationHub>("/hubs/presentation");
 

@@ -402,3 +402,19 @@
 .calibrationBox > button {
     width: 100%;
 }
+
+/* Fog of war interaction */
+
+.viewport[data-interactive='true'][data-fog-tool='select'] {
+    cursor: default;
+}
+
+.viewport[data-interactive='true'][data-fog-tool='rectangle'],
+.viewport[data-interactive='true'][data-fog-tool='polygon'] {
+    cursor: crosshair;
+}
+
+.viewport[data-interactive='true'][data-fog-tool='rectangle']:active,
+.viewport[data-interactive='true'][data-fog-tool='polygon']:active {
+    cursor: crosshair;
+}

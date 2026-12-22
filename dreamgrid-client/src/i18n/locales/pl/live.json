@@ -82,5 +82,41 @@
     "geometryChanged": "Konfiguracja ekranu uległa zmianie",
     "recalibrateHint": "Zapisany rozmiar pola może nie odpowiadać rzeczywistym wymiarom miniaturek. Wykonaj ponowną kalibrację.",
     "geometryUnknown": "Nie można obecnie zweryfikować konfiguracji fizycznego ekranu."
+  },
+  "command": {
+    "title": "Centrum dowodzenia",
+    "enterFocus": "Rozpocznij prezentowanie",
+    "exitFocus": "Wyjdź z prezentowania",
+    "gmMap": "Mapa taktyczna MG",
+    "private": "Tylko MG",
+    "backToLive": "Wróć do rozgrywki",
+    "mapHint": "Kliknij strefę na mapie, aby odkryć lub zakryć ją przed graczami.",
+    "mapLocked": "Sterowanie mapą jest chwilowo niedostępne."
+  },
+  "fog": {
+    "title": "Sterowanie mgłą na żywo",
+    "description": "Zarządzaj widocznością aktualnie opublikowanej sceny.",
+    "revealed": "Odkryta",
+    "concealed": "Zakryta",
+    "summary": "Odkryte strefy: {{revealed}} / {{total}}",
+    "snapshotHint": "Zmiany dotyczą aktywnej prezentacji i nie modyfikują zapisanej konfiguracji sceny.",
+    "conflict": "Stan prezentacji uległ zmianie. Sprawdź aktualną konfigurację i ponów operację."
+  },
+  "fogRenderingUnavailable": "Wyświetlanie mgły wojny nie jest jeszcze dostępne.",
+  "presenter": {
+    "title": "Tryb prezentowania",
+    "exit": "Wyjdź z prezentowania",
+    "playerView": "Widok graczy",
+    "ready": "Gotowy do rozpoczęcia",
+    "readyHint": "Wybierz przygotowaną scenę z kolejki, aby wyświetlić ją na stole.",
+    "first": "Pokaż pierwszą scenę",
+    "previous": "Poprzednia scena",
+    "next": "Następna scena",
+    "upNext": "Następna: {{name}}",
+    "noNext": "Brak następnej sceny",
+    "noSession": "Nie rozpoczęto sesji gry.",
+    "queueUnavailable": "Kolejka scen jest chwilowo niedostępna.",
+    "advancedFog": "Zaawansowane sterowanie mgłą",
+    "calibrationHint": "Zakończ kalibrację w standardowym centrum dowodzenia, aby kontynuować rozgrywkę."
   }
 }

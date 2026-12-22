@@ -82,5 +82,41 @@
     "geometryChanged": "Display configuration has changed",
     "recalibrateHint": "The saved cell size may no longer match physical miniature dimensions. Recalibrate the display.",
     "geometryUnknown": "The physical display configuration cannot currently be verified."
+  },
+  "command": {
+    "title": "Command Center",
+    "enterFocus": "Enter presentation",
+    "exitFocus": "Exit presentation",
+    "gmMap": "GM Tactical View",
+    "private": "GM Only",
+    "backToLive": "Return to gameplay",
+    "mapHint": "Select a visibility zone on the map to reveal or conceal it.",
+    "mapLocked": "Interactive map controls are temporarily unavailable."
+  },
+  "fog": {
+    "title": "Live Fog of War",
+    "description": "Control the visibility of the currently published scene.",
+    "revealed": "Revealed",
+    "concealed": "Concealed",
+    "summary": "Revealed zones: {{revealed}} / {{total}}",
+    "snapshotHint": "Changes affect the active presentation without modifying the saved scene configuration.",
+    "conflict": "The presentation state has changed. Review the current configuration and retry the operation."
+  },
+  "fogRenderingUnavailable": "Fog-of-war rendering is not available yet.",
+  "presenter": {
+    "title": "Presentation Mode",
+    "exit": "Exit presentation",
+    "playerView": "Player View",
+    "ready": "Ready to begin",
+    "readyHint": "Select a prepared scene from the queue to display it on the tabletop.",
+    "first": "Show first scene",
+    "previous": "Previous scene",
+    "next": "Next scene",
+    "upNext": "Up next: {{name}}",
+    "noNext": "No next scene",
+    "noSession": "No game session is active.",
+    "queueUnavailable": "The scene queue is temporarily unavailable.",
+    "advancedFog": "Advanced fog controls",
+    "calibrationHint": "Finish calibration in the standard command center to continue gameplay."
   }
 }

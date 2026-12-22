@@ -282,3 +282,323 @@
     overscroll-behavior-y: contain;
     scrollbar-gutter: stable;
 }
+
+/* =========================================================
+   COMMAND CENTER
+   ========================================================= */
+
+.commandPage {
+    container-type: inline-size;
+
+    gap: var(--space-4);
+}
+
+.commandHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: var(--space-4);
+
+    padding-bottom: var(--space-3);
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+.commandIdentity {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--space-2);
+
+    min-width: 0;
+}
+
+.commandTitle {
+    margin: 0;
+
+    color: var(--color-text);
+
+    font-family: var(--font-heading);
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    font-weight: var(--font-weight-semibold);
+
+    line-height: 1.15;
+}
+
+/* Operational command bar */
+
+.commandPage .connectionBar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+
+    padding: var(--space-3);
+
+    border: 1px solid var(--color-border);
+
+    background: var(--color-surface);
+}
+
+.commandPage .liveActions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+
+    gap: var(--space-2);
+
+    margin-inline-start: auto;
+}
+
+.commandPage .liveActions > button {
+    width: auto;
+    min-height: var(--size-control-min);
+}
+
+/* Session command strip */
+
+.queueSection {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--space-3);
+
+    min-width: 0;
+
+    padding-bottom: var(--space-3);
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+.queueHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: var(--space-2);
+}
+
+.queueIdentity {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--space-1);
+
+    min-width: 0;
+}
+
+.queueIdentity strong {
+    color: var(--color-text);
+
+    font-family: var(--font-heading);
+    font-size: var(--font-size-lg);
+
+    overflow-wrap: anywhere;
+}
+
+.queueStrip {
+    display: grid;
+
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(10rem, 14rem);
+
+    gap: var(--space-2);
+
+    min-width: 0;
+
+    padding-block: var(--space-1);
+
+    overflow-x: auto;
+
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+}
+
+.queueCard {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: var(--space-2);
+
+    min-height: 6rem;
+    min-width: 0;
+
+    padding: var(--space-3);
+
+    border: 1px solid var(--color-border);
+    border-inline-start: 3px solid var(--color-border);
+
+    background: var(--color-surface);
+
+    color: var(--color-text);
+
+    font: inherit;
+    text-align: left;
+
+    cursor: pointer;
+
+    scroll-snap-align: start;
+
+    transition:
+        border-color var(--duration-fast),
+        background-color var(--duration-fast);
+}
+
+.queueCard:hover {
+    border-color: var(--color-action-secondary);
+}
+
+.queueCard[aria-pressed='true'] {
+    border-color: var(--color-action-secondary);
+
+    background: color-mix(in srgb, var(--color-action-secondary) 10%, var(--color-surface));
+}
+
+.queueCard[data-live='true'] {
+    border-inline-start-color: var(--color-action-primary);
+}
+
+.queueCard:focus-visible {
+    outline: 2px solid var(--color-action-secondary);
+    outline-offset: -2px;
+}
+
+.queueCard:disabled {
+    cursor: not-allowed;
+
+    opacity: 0.6;
+}
+
+.queueCard strong {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-md);
+
+    overflow-wrap: anywhere;
+}
+
+.queueIndex,
+.queueStatus {
+    color: var(--color-text-muted);
+
+    font-size: 0.6875rem;
+
+    letter-spacing: 0.09em;
+    font-variant-numeric: tabular-nums;
+}
+
+.queueStatus {
+    margin-top: auto;
+}
+
+.queueCard[data-live='true'] .queueStatus {
+    color: var(--color-action-primary);
+
+    font-weight: var(--font-weight-semibold);
+}
+
+.queueCard[aria-pressed='true'] .queueIndex {
+    color: var(--color-action-secondary);
+}
+
+/* Main operational workspace */
+
+.commandPage .columns {
+    grid-template-columns:
+        minmax(0, 1.8fr)
+        minmax(18rem, 1fr);
+
+    gap: var(--space-4);
+}
+
+.commandPage .privateColumn,
+.commandPage .liveColumn {
+    gap: var(--space-3);
+
+    min-width: 0;
+}
+
+.commandPage .liveColumn {
+    position: static;
+}
+
+.workspaceHeading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: var(--space-2);
+}
+
+.commandPage .columnHeading {
+    min-height: 2rem;
+
+    font-size: var(--font-size-md);
+
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.commandPage[data-focus='true'] .columns {
+    grid-template-columns:
+        minmax(0, 2.2fr)
+        minmax(18rem, 1fr);
+}
+
+.commandPage[data-focus='true'] .commandTitle {
+    font-size: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+/* Container-based responsiveness */
+
+@container (max-width: 760px) {
+    .commandPage .columns,
+    .commandPage[data-focus='true'] .columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .commandPage .connectionBar {
+        position: static;
+    }
+
+    .commandPage .liveActions {
+        margin-inline-start: 0;
+    }
+}
+
+@container (max-width: 480px) {
+    .commandHeader {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .commandPage .liveActions {
+        width: 100%;
+    }
+
+    .commandPage .liveActions > button {
+        flex: 1 1 100%;
+    }
+
+    .queueStrip {
+        grid-auto-columns: minmax(9rem, 11rem);
+    }
+
+    .workspaceHeading {
+        align-items: flex-start;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .queueCard {
+        transition: none;
+    }
+}
