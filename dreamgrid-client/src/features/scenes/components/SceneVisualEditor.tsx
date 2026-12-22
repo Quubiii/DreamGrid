@@ -10,22 +10,14 @@ import { RotateCcw, Save, X, Monitor, Ruler } from 'lucide-react'
 
 import { getAsset } from '../../../api/assetApi'
 import { getScene, updateScene } from '../../../api/sceneApi'
+import { getCalibration, sameDisplayGeometry } from '../../../api/calibrationApi'
+import { getDisplays } from '../../../api/presentationApi'
 
 import { Button, Checkbox, Input, Select } from '../../../components/ui/Controls'
 
 import { Alert, ProgressBar, StatusBadge } from '../../../components/feedback/Feedback'
 
 import { HudPanel } from '../../../components/layout/HudPanel'
-
-import { GridControls } from './GridControls'
-
-import { gridsEqual, resolveGrid } from '../rendering/gridGeometry'
-
-import { getCalibration, sameDisplayGeometry } from '../../../api/calibrationApi'
-
-import { getDisplays } from '../../../api/presentationApi'
-
-import { fogsEqual } from '../rendering/fogGeometry'
 
 import type {
     Scene,
@@ -36,13 +28,27 @@ import type {
 
 import { SceneRenderer } from '../rendering/SceneRenderer'
 
-import { clamp, contentFitModes, DEFAULT_TRANSFORM, SCENE_LIMITS } from '../rendering/sceneGeometry'
+import {
+    clamp,
+    contentFitModes,
+    DEFAULT_TRANSFORM,
+    DEFAULT_VIEWPORT,
+    getImageRect,
+    SCENE_LIMITS,
+} from '../rendering/sceneGeometry'
 
+import { gridsEqual, resolveGrid } from '../rendering/gridGeometry'
+
+import { clientToMapPoint, fogsEqual, resolveFog, supportsFog } from '../rendering/fogGeometry'
+
+import { GridControls } from './GridControls'
+import { FogControls } from './FogControls'
+import { useFogEditor } from './useFogEditor'
 import { SceneRangeField } from './SceneRangeField'
 
 import styles from './SceneVisualEditor.module.css'
 
-type EditorTool = 'transform' | 'appearance' | 'grid'
+type EditorTool = 'transform' | 'appearance' | 'grid' | 'fog'
 
 interface SceneVisualEditorProps {
     scene: Scene
@@ -102,9 +108,18 @@ export function SceneVisualEditor({
     const [draft, setDraft] = useState<SceneConfiguration>(scene.configuration)
 
     const [imageFailed, setImageFailed] = useState(false)
+
     const [loadedAssetId, setLoadedAssetId] = useState<string | null>(null)
+
     const [confirmClose, setConfirmClose] = useState(false)
+
     const [activeTool, setActiveTool] = useState<EditorTool>('transform')
+
+    const dragRef = useRef<DragOrigin | null>(null)
+
+    const mapGroupRef = useRef<SVGGElement | null>(null)
+
+    // Calibration
 
     const calibrationQuery = useQuery({
         queryKey: ['calibration'],
@@ -144,7 +159,7 @@ export function SceneVisualEditor({
         currentGeometry != null &&
         !sameDisplayGeometry(calibrationProfile.geometry, currentGeometry)
 
-    const dragRef = useRef<DragOrigin | null>(null)
+    // Scene asset
 
     const assetQuery = useQuery({
         queryKey: ['assets', 'detail', scene.assetId],
@@ -152,12 +167,15 @@ export function SceneVisualEditor({
         queryFn: ({ signal }) => getAsset(scene.assetId ?? '', signal),
 
         enabled: scene.assetId !== null,
+
         retry: false,
     })
 
     const asset = assetQuery.data ?? null
 
     const dirty = !configurationsEqual(original.configuration, draft)
+
+    // Scene persistence
 
     const save = useMutation({
         mutationFn: async (configuration: SceneConfiguration) => {
@@ -198,11 +216,37 @@ export function SceneVisualEditor({
 
     const imageReady = original.assetId === null || loadedAssetId === original.assetId
 
-    useEffect(() => {
-        onEditingChange?.(dirty || busy)
-    }, [dirty, busy, onEditingChange])
-
     const interactive = asset !== null && !busy && !imageFailed
+
+    // Fog of war
+
+    const fogSupported = supportsFog(scene.presentationMode) && scene.assetId !== null
+
+    const fogActive = fogSupported && activeTool === 'fog'
+
+    const fogInteractive = fogActive && interactive && imageReady
+
+    const fogEditor = useFogEditor({
+        fog: resolveFog(draft.fogOfWar),
+
+        onChange: fogOfWar => {
+            changeConfiguration({ fogOfWar })
+        },
+
+        makeZoneName: number => t('fog.defaultZoneName', { number }),
+    })
+
+    const editing = dirty || fogEditor.hasDraft
+
+    const fogImageRect = asset
+        ? getImageRect(DEFAULT_VIEWPORT, asset.width, asset.height, draft.transform.fitMode)
+        : null
+
+    useEffect(() => {
+        onEditingChange?.(editing || busy)
+    }, [editing, busy, onEditingChange])
+
+    // Formatting
 
     const numberFormat = new Intl.NumberFormat(i18n.resolvedLanguage, {
         maximumFractionDigits: 2,
@@ -211,6 +255,8 @@ export function SceneVisualEditor({
     function percent(value: number) {
         return `${numberFormat.format(value * 100)}%`
     }
+
+    // Configuration
 
     function changeConfiguration(changes: Partial<SceneConfiguration>) {
         setConfirmClose(false)
@@ -226,6 +272,7 @@ export function SceneVisualEditor({
 
         setDraft(previous => ({
             ...previous,
+
             transform: {
                 ...previous.transform,
                 ...changes,
@@ -260,8 +307,58 @@ export function SceneVisualEditor({
         })
     }
 
+    // Editor tools
+
+    function changeTool(tool: EditorTool) {
+        if (fogEditor.hasDraft) {
+            return
+        }
+
+        if (tool !== 'fog') {
+            fogEditor.cancel()
+        }
+
+        dragRef.current = null
+
+        setActiveTool(tool)
+    }
+
+    function getFogPoint(event: PointerEvent<HTMLDivElement>, clampToImage = false) {
+        return clientToMapPoint(
+            event.clientX,
+            event.clientY,
+            mapGroupRef.current,
+            fogImageRect,
+            clampToImage,
+        )
+    }
+
+    // Pointer interaction
+
     function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
         if (!interactive || !event.isPrimary || event.button !== 0) {
+            return
+        }
+
+        if (fogActive) {
+            if (!fogInteractive) {
+                return
+            }
+
+            const point = getFogPoint(event)
+
+            if (!point) {
+                return
+            }
+
+            const capture = fogEditor.pointerDown(point, event.pointerId)
+
+            if (capture) {
+                event.currentTarget.setPointerCapture(event.pointerId)
+            }
+
+            event.preventDefault()
+
             return
         }
 
@@ -290,6 +387,20 @@ export function SceneVisualEditor({
     }
 
     function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
+        if (fogActive) {
+            if (!fogInteractive) {
+                return
+            }
+
+            const point = getFogPoint(event, true)
+
+            if (point) {
+                fogEditor.pointerMove(point, event.pointerId)
+            }
+
+            return
+        }
+
         const drag = dragRef.current
 
         if (!interactive || !drag || drag.pointerId !== event.pointerId) {
@@ -308,17 +419,33 @@ export function SceneVisualEditor({
     }
 
     function handlePointerEnd(event: PointerEvent<HTMLDivElement>) {
+        fogEditor.cancelPointer(event.pointerId)
+
         if (dragRef.current?.pointerId === event.pointerId) {
             dragRef.current = null
         }
     }
+
+    function handlePointerUp(event: PointerEvent<HTMLDivElement>) {
+        if (fogInteractive) {
+            const point = getFogPoint(event, true)
+
+            if (point) {
+                fogEditor.pointerUp(point, event.pointerId)
+            }
+        }
+
+        handlePointerEnd(event)
+    }
+
+    // Closing
 
     function requestClose() {
         if (busy) {
             return
         }
 
-        if (dirty) {
+        if (editing) {
             setConfirmClose(true)
             return
         }
@@ -333,8 +460,8 @@ export function SceneVisualEditor({
             accent="primary"
             animateIn={false}
             actions={
-                <StatusBadge tone={dirty ? 'warning' : 'success'}>
-                    {dirty ? t('visual.unsaved') : t('visual.synchronized')}
+                <StatusBadge tone={editing ? 'warning' : 'success'}>
+                    {editing ? t('visual.unsaved') : t('visual.synchronized')}
                 </StatusBadge>
             }
         >
@@ -345,10 +472,11 @@ export function SceneVisualEditor({
                     <div className={styles.previewFrame}>
                         <div
                             className={styles.viewport}
-                            data-interactive={interactive}
+                            data-interactive={interactive && (!fogActive || imageReady)}
+                            data-fog-tool={fogActive ? fogEditor.tool : undefined}
                             onPointerDown={handlePointerDown}
                             onPointerMove={handlePointerMove}
-                            onPointerUp={handlePointerEnd}
+                            onPointerUp={handlePointerUp}
                             onPointerCancel={handlePointerEnd}
                             onLostPointerCapture={handlePointerEnd}
                         >
@@ -356,9 +484,12 @@ export function SceneVisualEditor({
                                 asset={asset}
                                 configuration={draft}
                                 audience="gm"
+                                mapGroupRef={mapGroupRef}
+                                fogEditing={fogActive ? fogEditor.editing : undefined}
                                 label={t('visual.preview')}
                                 onImageLoad={() => {
                                     setImageFailed(false)
+
                                     setLoadedAssetId(asset?.id ?? null)
                                 }}
                                 onImageError={() => {
@@ -369,7 +500,13 @@ export function SceneVisualEditor({
                         </div>
                     </div>
 
-                    {asset && <p className={styles.hint}>{t('visual.previewHint')}</p>}
+                    {asset && (
+                        <p className={styles.hint}>
+                            {fogActive
+                                ? t(`fog.toolHints.${fogEditor.tool}`)
+                                : t('visual.previewHint')}
+                        </p>
+                    )}
 
                     {scene.assetId && assetQuery.isPending && (
                         <ProgressBar label={t('loading')} showValue={false} />
@@ -390,7 +527,8 @@ export function SceneVisualEditor({
                             size="sm"
                             variant={activeTool === 'transform' ? 'primary' : 'secondary'}
                             aria-pressed={activeTool === 'transform'}
-                            onClick={() => setActiveTool('transform')}
+                            disabled={fogEditor.hasDraft}
+                            onClick={() => changeTool('transform')}
                         >
                             {t('visual.transform')}
                         </Button>
@@ -399,7 +537,8 @@ export function SceneVisualEditor({
                             size="sm"
                             variant={activeTool === 'appearance' ? 'primary' : 'secondary'}
                             aria-pressed={activeTool === 'appearance'}
-                            onClick={() => setActiveTool('appearance')}
+                            disabled={fogEditor.hasDraft}
+                            onClick={() => changeTool('appearance')}
                         >
                             {t('visual.appearance')}
                         </Button>
@@ -408,13 +547,27 @@ export function SceneVisualEditor({
                             size="sm"
                             variant={activeTool === 'grid' ? 'primary' : 'secondary'}
                             aria-pressed={activeTool === 'grid'}
-                            onClick={() => setActiveTool('grid')}
+                            disabled={fogEditor.hasDraft}
+                            onClick={() => changeTool('grid')}
                         >
                             {t('visual.tools.grid')}
                         </Button>
+
+                        {fogSupported && (
+                            <Button
+                                size="sm"
+                                variant={activeTool === 'fog' ? 'primary' : 'secondary'}
+                                aria-pressed={activeTool === 'fog'}
+                                onClick={() => changeTool('fog')}
+                            >
+                                {t('fog.title')}
+                            </Button>
+                        )}
                     </div>
 
                     <div className={styles.controls}>
+                        {/* Transformation */}
+
                         <fieldset
                             className={styles.controlSection}
                             disabled={busy || !asset}
@@ -504,6 +657,8 @@ export function SceneVisualEditor({
                             </Button>
                         </fieldset>
 
+                        {/* Appearance */}
+
                         <fieldset
                             className={styles.controlSection}
                             disabled={busy}
@@ -579,6 +734,8 @@ export function SceneVisualEditor({
                             </Button>
                         </fieldset>
 
+                        {/* Tactical grid and calibration */}
+
                         {activeTool === 'grid' && (
                             <>
                                 {calibrationProfile && (
@@ -630,12 +787,19 @@ export function SceneVisualEditor({
                                 />
                             </>
                         )}
+
+                        {/* Fog of war */}
+
+                        {fogActive && <FogControls editor={fogEditor} disabled={!fogInteractive} />}
                     </div>
                 </div>
             </div>
 
+            {/* Save feedback */}
+
             {save.isPending && <ProgressBar label={t('saving')} showValue={false} />}
-            {save.isSuccess && !dirty && (
+
+            {save.isSuccess && !editing && (
                 <Alert tone="success" title={t('visual.saved')} announce />
             )}
 
@@ -650,6 +814,8 @@ export function SceneVisualEditor({
                     announce
                 />
             )}
+
+            {/* Discard confirmation */}
 
             {confirmClose && (
                 <Alert tone="warning" title={t('visual.discardWarning')} announce>
@@ -671,6 +837,8 @@ export function SceneVisualEditor({
                 </Alert>
             )}
 
+            {/* Editor actions */}
+
             <div className={styles.actions}>
                 <Button variant="ghost" disabled={busy} onClick={requestClose}>
                     <X size={18} aria-hidden="true" />
@@ -682,6 +850,7 @@ export function SceneVisualEditor({
                     disabled={
                         !dirty ||
                         busy ||
+                        fogEditor.hasDraft ||
                         (scene.assetId !== null && !asset) ||
                         imageFailed ||
                         save.error instanceof SceneChangedError
@@ -696,14 +865,23 @@ export function SceneVisualEditor({
                     {t('visual.save')}
                 </Button>
             </div>
+
+            {/* Live presentation */}
+
             {onPublish && (
                 <div className={styles.publishSection}>
-                    {dirty && <p className={styles.hint}>{live('saveBeforePublish')}</p>}
+                    {editing && (
+                        <p className={styles.hint}>
+                            {fogEditor.hasDraft
+                                ? t('fog.finishBeforeSave')
+                                : live('saveBeforePublish')}
+                        </p>
+                    )}
 
                     <Button
                         disabled={
                             busy ||
-                            dirty ||
+                            editing ||
                             publishDisabled ||
                             imageFailed ||
                             !imageReady ||

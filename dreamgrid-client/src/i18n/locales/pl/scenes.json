@@ -85,5 +85,54 @@
     "reset": "Resetuj siatkę",
     "unit": "j.",
     "hint": "Siatka jest niezależna od skali, położenia i obrotu obrazu."
+  },
+  "fog": {
+    "title": "Mgła wojny",
+    "mode": "Tryb mgły",
+    "modes": {
+      "Disabled": "Wyłączona",
+      "ConcealZones": "Ukrywanie stref",
+      "RevealZones": "Odkrywanie stref"
+    },
+    "modeHints": {
+      "Disabled": "Cała mapa jest widoczna dla graczy. Zdefiniowane strefy pozostają zapisane.",
+      "ConcealZones": "Ukryte są wyłącznie zakryte strefy.",
+      "RevealZones": "Widoczne są wyłącznie odkryte strefy."
+    },
+    "tools": {
+      "title": "Narzędzia mgły wojny",
+      "select": "Zaznacz",
+      "rectangle": "Prostokąt",
+      "polygon": "Wielokąt",
+      "undo": "Cofnij"
+    },
+    "toolHints": {
+      "select": "Kliknij strefę na mapie lub wybierz ją z listy.",
+      "rectangle": "Kliknij i przeciągnij kursor na mapie, aby narysować prostokąt.",
+      "polygon": "Klikaj kolejne wierzchołki na mapie, a następnie zakończ wielokąt."
+    },
+    "defaultZoneName": "Strefa {{number}}",
+    "vertices": "Wierzchołki: {{count}} / {{max}}",
+    "finishPolygon": "Zakończ wielokąt",
+    "cancelDrawing": "Anuluj rysowanie",
+    "finishBeforeSave": "Zakończ lub anuluj rysowanie przed zapisaniem sceny.",
+    "zones": "Strefy widoczności",
+    "empty": "Nie utworzono jeszcze żadnych stref.",
+    "selectedZone": "Wybrana strefa",
+    "zoneName": "Nazwa strefy",
+    "rename": "Zapisz nazwę",
+    "reveal": "Odkryj strefę",
+    "conceal": "Zakryj strefę",
+    "revealAll": "Odkryj wszystkie",
+    "concealAll": "Zakryj wszystkie",
+    "redrawRectangle": "Narysuj prostokąt ponownie",
+    "redrawPolygon": "Narysuj wielokąt ponownie",
+    "deleteZone": "Usuń strefę",
+    "errors": {
+      "invalidShape": "Nieprawidłowy kształt. Strefa musi mieć dodatnią powierzchnię, unikalne wierzchołki i nie może się samoprzecinać.",
+      "zoneLimit": "Osiągnięto maksymalną liczbę stref.",
+      "vertexLimit": "Osiągnięto maksymalną liczbę wierzchołków.",
+      "invalidName": "Wprowadź poprawną nazwę strefy."
+    }
   }
 }

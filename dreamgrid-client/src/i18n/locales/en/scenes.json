@@ -85,5 +85,54 @@
     "reset": "Reset grid",
     "unit": "units",
     "hint": "The grid remains independent of image scale, position and rotation."
+  },
+  "fog": {
+    "title": "Fog of War",
+    "mode": "Fog mode",
+    "modes": {
+      "Disabled": "Disabled",
+      "ConcealZones": "Conceal zones",
+      "RevealZones": "Reveal zones"
+    },
+    "modeHints": {
+      "Disabled": "The entire map is visible to players. Defined zones are preserved.",
+      "ConcealZones": "Only concealed zones are hidden.",
+      "RevealZones": "Only revealed zones are visible."
+    },
+    "tools": {
+      "title": "Fog-of-war tools",
+      "select": "Select",
+      "rectangle": "Rectangle",
+      "polygon": "Polygon",
+      "undo": "Undo"
+    },
+    "toolHints": {
+      "select": "Click a zone on the map or select it from the list.",
+      "rectangle": "Click and drag on the map to draw a rectangle.",
+      "polygon": "Click successive vertices on the map, then finish the polygon."
+    },
+    "defaultZoneName": "Zone {{number}}",
+    "vertices": "Vertices: {{count}} / {{max}}",
+    "finishPolygon": "Finish polygon",
+    "cancelDrawing": "Cancel drawing",
+    "finishBeforeSave": "Finish or cancel drawing before saving the scene.",
+    "zones": "Visibility zones",
+    "empty": "No visibility zones have been created.",
+    "selectedZone": "Selected zone",
+    "zoneName": "Zone name",
+    "rename": "Save name",
+    "reveal": "Reveal zone",
+    "conceal": "Conceal zone",
+    "revealAll": "Reveal all",
+    "concealAll": "Conceal all",
+    "redrawRectangle": "Redraw rectangle",
+    "redrawPolygon": "Redraw polygon",
+    "deleteZone": "Delete zone",
+    "errors": {
+      "invalidShape": "Invalid shape. A zone must have a positive area, unique vertices and no self-intersections.",
+      "zoneLimit": "The maximum number of zones has been reached.",
+      "vertexLimit": "The maximum number of vertices has been reached.",
+      "invalidName": "Enter a valid zone name."
+    }
   }
 }

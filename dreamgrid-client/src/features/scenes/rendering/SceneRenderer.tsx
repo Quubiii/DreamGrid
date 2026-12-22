@@ -15,6 +15,10 @@ import type { FogAudience } from './FogOfWarLayer'
 
 import { resolveFog } from './fogGeometry'
 
+import type { Ref } from 'react'
+
+import { FogEditingLayer, type FogEditingState } from './FogEditingLayer'
+
 import styles from './SceneRenderer.module.css'
 
 interface SceneRendererProps {
@@ -27,6 +31,9 @@ interface SceneRendererProps {
 
     audience?: FogAudience
 
+    mapGroupRef?: Ref<SVGGElement>
+    fogEditing?: FogEditingState
+
     onImageLoad?: () => void
     onImageError?: () => void
 }
@@ -37,6 +44,8 @@ export function SceneRenderer({
     viewport = DEFAULT_VIEWPORT,
     label,
     audience = 'players',
+    mapGroupRef,
+    fogEditing,
     onImageLoad,
     onImageError,
 }: SceneRendererProps) {
@@ -67,7 +76,7 @@ export function SceneRenderer({
             <rect width={width} height={height} fill={backgroundColor ?? '#000000'} />
 
             {asset && imageRect && (
-                <g transform={getSceneTransform(viewport, transform)}>
+                <g ref={mapGroupRef} transform={getSceneTransform(viewport, transform)}>
                     <image
                         href={getAssetImageUrl(asset.id)}
                         x={imageRect.x}
@@ -80,6 +89,13 @@ export function SceneRenderer({
                     />
 
                     <FogOfWarLayer fog={fog} imageRect={imageRect} audience={audience} />
+                    {audience === 'gm' && fogEditing && (
+                        <FogEditingLayer
+                            editing={fogEditing}
+                            zones={fog.zones}
+                            imageRect={imageRect}
+                        />
+                    )}
                 </g>
             )}
 
