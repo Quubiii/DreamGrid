@@ -1,4 +1,5 @@
 using DreamGrid.Api.Contracts.Presentation;
+using DreamGrid.Api.Security;
 using DreamGrid.Api.Services;
 
 namespace DreamGrid.Api.Endpoints;
@@ -12,7 +13,10 @@ public static class CalibrationEndpoints
             .MapGroup("/api/calibration")
             .WithTags("Calibration");
 
-        group.MapGet("/", GetState);
+        group.MapGet("/", GetState)
+            .RequireAuthorization(
+                DeviceAccess.DisplayOrGmPolicy
+            );
         group.MapPost("/start", Start);
         group.MapPost("/adjust/{delta:int}", Adjust);
         group.MapPost("/stop", Stop);

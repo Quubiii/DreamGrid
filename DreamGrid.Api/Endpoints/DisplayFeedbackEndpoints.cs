@@ -1,4 +1,5 @@
 using DreamGrid.Api.Contracts.Presentation;
+using DreamGrid.Api.Security;
 using DreamGrid.Api.Services;
 
 namespace DreamGrid.Api.Endpoints;
@@ -12,8 +13,13 @@ public static class DisplayFeedbackEndpoints
             .MapGroup("/api/presentation/displays")
             .WithTags("Display Feedback");
 
-        group.MapGet("/", GetDisplays);
-        group.MapPost("/", Report);
+        group.MapGet("/", GetDisplays)
+            .RequireAuthorization();
+
+        group.MapPost("/", Report)
+            .RequireAuthorization(
+                DeviceAccess.LocalDisplayPolicy
+            );
 
         return app;
     }

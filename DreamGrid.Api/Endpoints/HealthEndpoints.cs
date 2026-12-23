@@ -1,3 +1,4 @@
+using DreamGrid.Api.Security;
 using DreamGrid.Api.Services;
 
 namespace DreamGrid.Api.Endpoints;
@@ -10,7 +11,10 @@ public static class HealthEndpoints
         var group = app.MapGroup("/api/health")
             .WithTags("System");
 
-        group.MapGet("", GetHealth);
+        group.MapGet("", GetHealth)
+            .RequireAuthorization(
+                DeviceAccess.DisplayOrGmPolicy
+            );
 
         return app;
     }
