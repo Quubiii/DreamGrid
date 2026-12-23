@@ -1,17 +1,22 @@
+using System.Net;
 using DreamGrid.Api.Endpoints;
 using DreamGrid.Api.Hubs;
 using DreamGrid.Api.Infrastructure.Imaging;
 using DreamGrid.Api.Infrastructure.Persistence;
 using DreamGrid.Api.Infrastructure.Repositories;
 using DreamGrid.Api.Infrastructure.Storage;
+using DreamGrid.Api.Security;
 using DreamGrid.Api.Services;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Infrastructure
+
 builder.Services.AddOpenApi();
 builder.Services.AddSignalR();
+builder.Services.AddDeviceAccess();
 
 builder.Services.Configure<FormOptions>(options =>
 {
@@ -29,7 +34,18 @@ builder.WebHost.ConfigureKestrel(options =>
 {
     options.Limits.MaxRequestBodySize =
         StorageCapacity.MaxRequestSize;
+
+    options.ListenLocalhost(
+        DeviceAccess.GmPort
+    );
+
+    options.Listen(
+        IPAddress.Loopback,
+        DeviceAccess.DisplayPort
+    );
 });
+
+// Rate limiting
 
 builder.Services.AddRateLimiter(options =>
 {
@@ -44,7 +60,24 @@ builder.Services.AddRateLimiter(options =>
             limiter.QueueLimit = 0;
         }
     );
+
+    options.AddFixedWindowLimiter(
+        "auth-login",
+        limiter =>
+        {
+            limiter.PermitLimit = 8;
+
+            limiter.Window =
+                TimeSpan.FromMinutes(1);
+
+            limiter.QueueLimit = 0;
+
+            limiter.AutoReplenishment = true;
+        }
+    );
 });
+
+// Application services
 
 builder.Services.AddSingleton<AssetStorage>();
 builder.Services.AddSingleton<DreamGridDatabase>();
@@ -67,9 +100,16 @@ builder.Services.AddSingleton<GameSessionService>();
 
 var app = builder.Build();
 
-var database = app.Services.GetRequiredService<DreamGridDatabase>();
+app.Services.GetRequiredService<AccessSessionService>();
+
+// Database initialization
+
+var database = app.Services
+    .GetRequiredService<DreamGridDatabase>();
 
 database.Initialize();
+
+// Storage recovery
 
 var assetDeletion = app.Services
     .GetRequiredService<AssetDeletionService>();
@@ -81,14 +121,44 @@ var storageManagement = app.Services
 
 storageManagement.CleanupInterruptedUploads();
 
+// Development tools
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
+// Static frontend
+
+var staticFileOptions = new StaticFileOptions
+{
+    OnPrepareResponse = context =>
+    {
+        if (string.Equals(
+                context.File.Name,
+                "index.html",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            context.Context.Response.Headers.CacheControl =
+                "no-cache";
+        }
+    }
+};
+
+app.UseDeviceRequestProtection();
+app.UseStaticFiles(staticFileOptions);
+
+// Middleware
+
 app.UseRouting();
 
+app.UseAuthentication();
+
+app.UseAuthorization();
+
 app.UseRateLimiter();
+
+// REST API
 
 app.MapHealthEndpoints();
 app.MapSceneEndpoints();
@@ -98,7 +168,43 @@ app.MapPresentationEndpoints();
 app.MapDisplayFeedbackEndpoints();
 app.MapCalibrationEndpoints();
 app.MapGameSessionEndpoints();
+app.MapAuthEndpoints();
 
-app.MapHub<PresentationHub>("/hubs/presentation");
+// Real-time communication
+
+app.MapHub<PresentationHub>(
+    "/hubs/presentation",
+    options =>
+    {
+        options.CloseOnAuthenticationExpiration =
+            true;
+    }
+).RequireAuthorization(
+    DeviceAccess.DisplayOrGmPolicy
+);
+// SPA routing
+
+app.MapGet("/", (HttpContext context) =>
+{
+    var destination = DeviceAccess.IsLocalDisplay(context)
+        ? "/display"
+        : "/admin";
+
+    return Results.Redirect(destination);
+}).AllowAnonymous();
+
+app.MapFallbackToFile(
+    "/admin/{*path:nonfile}",
+    "index.html",
+    staticFileOptions
+).AllowAnonymous();
+
+app.MapFallbackToFile(
+    "/display/{*path:nonfile}",
+    "index.html",
+    staticFileOptions
+).RequireAuthorization(
+    DeviceAccess.LocalDisplayPolicy
+);
 
 app.Run();

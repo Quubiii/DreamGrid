@@ -1,5 +1,5 @@
 {
-  "openDisplay": "Otwórz wyświetlacz stołowy",
+  "openDisplay": "Otwórz tryb prezentowania",
   "returnToDashboard": "Wróć do panelu mistrza gry",
   "skipToWorkspace": "Przejdź do przestrzeni roboczej",
   "navigationLabel": "Nawigacja panelu mistrza gry",
@@ -18,7 +18,7 @@
   },
   "dashboard": {
     "description": "Stan operacyjny urządzenia DREAM//GRID.",
-    "displayDescription": "Otwórz interfejs wyświetlacza stołowego w osobnej karcie.",
+    "displayDescription": "Prowadź rozgrywkę z dużą mapą GM, kolejką scen i podglądem fizycznego wyświetlacza.",
     "settingsDescription": "Zarządzaj motywami, językiem, neonami i animacjami.",
     "openSettings": "Przejdź do ustawień",
     "commandDescription": "Steruj scenami, widocznością map i fizycznym wyświetlaczem podczas rozgrywki.",

@@ -1,17 +1,9 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
 
-import {
-    Database,
-    ExternalLink,
-    Images,
-    LayoutDashboard,
-    Layers,
-    Monitor,
-    Radio,
-    Settings,
-    Swords,
-} from 'lucide-react'
+import { Database, Images, LayoutDashboard, Layers, Radio, Settings, Swords } from 'lucide-react'
+
+import { LogoutButton } from '../../features/auth/LogoutButton'
 
 import { BrandLogo } from '../../components/branding/BrandLogo'
 
@@ -101,18 +93,9 @@ export function AdminShell() {
 
                 <span className={styles.commandLabel}>GM // {t('commandInterface')}</span>
 
-                <Link
-                    to="/display"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.displayLink}
-                >
-                    <Monitor size={18} aria-hidden="true" />
-
-                    <span>{t('openDisplay')}</span>
-
-                    <ExternalLink size={14} aria-hidden="true" />
-                </Link>
+                <div className={styles.headerActions}>
+                    <LogoutButton />
+                </div>
             </header>
 
             <aside className={styles.sidebar}>

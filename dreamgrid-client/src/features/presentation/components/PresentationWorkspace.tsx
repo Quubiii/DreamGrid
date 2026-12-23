@@ -35,6 +35,8 @@ import type {
     LiveFogOfWarOperation,
 } from '../../../types/presentation'
 
+import { LogoutButton } from '../../auth/LogoutButton'
+
 import styles from './PresentationWorkspace.module.css'
 
 interface PresentationWorkspaceProps {
@@ -205,6 +207,7 @@ export function PresentationWorkspace({
 
                         {t('presenter.exit')}
                     </Button>
+                    <LogoutButton />
                 </div>
             </header>
 

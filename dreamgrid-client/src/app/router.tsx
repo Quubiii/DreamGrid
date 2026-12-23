@@ -21,6 +21,10 @@ import { StorageManagementPage } from '../features/storage/StorageManagementPage
 
 import { LiveControlPage } from '../features/presentation/LiveControlPage'
 
+import { AuthGuard } from '../features/auth/AuthGuard'
+
+import { DisplayAccessGate } from '../features/auth/DisplayAccessGate'
+
 function NotFoundPage() {
     const { t } = useTranslation(['system', 'navigation'])
 
@@ -44,16 +48,23 @@ function NotFoundPage() {
 }
 
 export function AppRouter() {
+    const isDisplayPort =
+        window.location.hostname === '127.0.0.1' && window.location.port === '5081'
+
+    const defaultRoute = isDisplayPort ? '/display' : '/admin'
+
     return (
         <Routes>
-            <Route path="/" element={<Navigate to="/admin" replace />} />
+            <Route path="/" element={<Navigate to={defaultRoute} replace />} />
 
             <Route
                 path="/admin"
                 element={
                     <ThemeProvider scope="admin">
                         <LocaleProvider scope="admin">
-                            <AdminShell />
+                            <AuthGuard>
+                                <AdminShell />
+                            </AuthGuard>
                         </LocaleProvider>
                     </ThemeProvider>
                 }
@@ -78,7 +89,9 @@ export function AppRouter() {
                 element={
                     <ThemeProvider scope="display">
                         <LocaleProvider scope="display">
-                            <DisplayPage />
+                            <DisplayAccessGate>
+                                <DisplayPage skipStartup />
+                            </DisplayAccessGate>
                         </LocaleProvider>
                     </ThemeProvider>
                 }

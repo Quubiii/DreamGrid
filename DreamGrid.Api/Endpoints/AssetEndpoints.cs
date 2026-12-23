@@ -2,6 +2,7 @@ using DreamGrid.Api.Contracts.Assets;
 using DreamGrid.Api.Domain.Enums;
 using DreamGrid.Api.Infrastructure.Repositories;
 using DreamGrid.Api.Infrastructure.Storage;
+using DreamGrid.Api.Security;
 using DreamGrid.Api.Services;
 
 namespace DreamGrid.Api.Endpoints;
@@ -21,7 +22,10 @@ public static class AssetEndpoints
 
         group.MapGet("/", GetAssets);
         group.MapGet("/{id:guid}", GetAssetById);
-        group.MapGet("/{id:guid}/image", GetImage);
+        group.MapGet("/{id:guid}/image", GetImage)
+            .RequireAuthorization(
+                DeviceAccess.DisplayOrGmPolicy
+            );
         group.MapGet("/{id:guid}/thumbnail", GetThumbnail);
         group.MapGet("/{id:guid}/download", DownloadAsset);
 
@@ -164,8 +168,21 @@ public static class AssetEndpoints
     private static IResult GetImage(
         Guid id,
         IAssetRepository repository,
-        AssetStorage storage)
+        AssetStorage storage,
+        PresentationService presentation,
+        HttpContext context)
     {
+        if (!context.User.IsInRole(DeviceAccess.GmRole))
+        {
+            var currentAssetId =
+                presentation.GetState().Scene?.Asset?.Id;
+
+            if (currentAssetId != id)
+            {
+                return Results.NotFound();
+            }
+        }
+
         var asset = repository.GetById(id);
 
         if (asset is null)

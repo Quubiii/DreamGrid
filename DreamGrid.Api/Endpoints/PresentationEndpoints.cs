@@ -1,5 +1,6 @@
 using DreamGrid.Api.Contracts.Presentation;
 using DreamGrid.Api.Domain.Enums;
+using DreamGrid.Api.Security;
 using DreamGrid.Api.Services;
 
 
@@ -13,7 +14,10 @@ public static class PresentationEndpoints
         var group = app.MapGroup("/api/presentation")
             .WithTags("Presentation");
 
-        group.MapGet("/", GetState);
+        group.MapGet("/", GetState)
+            .RequireAuthorization(
+                DeviceAccess.DisplayOrGmPolicy
+            );
 
         group.MapPost("/publish/{sceneId:guid}", Publish)
             .RequireRateLimiting("asset-upload");

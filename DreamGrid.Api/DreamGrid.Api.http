@@ -2343,3 +2343,127 @@ DELETE {{host}}/api/scenes/{{sessionAmbientId}}
         client.assert(response.status === 204);
     });
 %}
+
+### 157. Production SPA root redirect
+GET {{host}}/
+
+> {%
+    client.test("Root resolves to the administration SPA", function () {
+        client.assert(response.status === 200);
+
+        client.assert(
+            response.body.includes("DREAM//GRID"),
+            "Application HTML not found"
+        );
+    });
+%}
+
+### 158. Administration SPA
+GET {{host}}/admin
+Accept: text/html
+
+> {%
+    client.test("Administration SPA served", function () {
+        client.assert(response.status === 200);
+
+        client.assert(
+            response.body.includes('id="root"')
+        );
+    });
+%}
+
+### 159. Deep SPA route
+GET {{host}}/admin/live?focus=1
+Accept: text/html
+
+> {%
+    client.test("Presentation deep link works", function () {
+        client.assert(response.status === 200);
+
+        client.assert(
+            response.body.includes('id="root"')
+        );
+    });
+%}
+
+### 160. Physical display SPA
+GET {{host}}/display
+Accept: text/html
+
+> {%
+    client.test("Physical display SPA served", function () {
+        client.assert(response.status === 200);
+
+        client.assert(
+            response.body.includes('id="root"')
+        );
+    });
+%}
+
+### 161. API remains available
+GET {{host}}/api/health
+Accept: application/json
+
+> {%
+    client.test("Production API online", function () {
+        client.assert(response.status === 200);
+
+        client.assert(
+            response.body.status === "Online"
+        );
+    });
+%}
+
+### 162. Invalid API route does not return SPA
+GET {{host}}/api/nonexistent
+Accept: application/json
+
+> {%
+    client.test("Invalid API route returns 404", function () {
+        client.assert(response.status === 404);
+    });
+%}
+
+### 163. Missing static file
+GET {{host}}/assets/nonexistent.js
+
+> {%
+    client.test("Missing static file returns 404", function () {
+        client.assert(response.status === 404);
+    });
+%}
+
+### 164. Runtime database is not publicly accessible
+GET {{host}}/Data/dreamgrid.db
+
+> {%
+    client.test("Runtime database is not a static asset", function () {
+        client.assert(response.status === 404);
+    });
+%}
+
+### 165. SignalR negotiation
+POST {{host}}/hubs/presentation/negotiate?negotiateVersion=1
+
+> {%
+    client.test("SignalR negotiation available", function () {
+        client.assert(response.status === 200);
+
+        client.assert(
+            response.body.connectionToken
+        );
+
+        client.assert(
+            response.body.availableTransports.length > 0
+        );
+    });
+%}
+
+### 166. OpenAPI disabled in production
+GET {{host}}/openapi/v1.json
+
+> {%
+    client.test("Development OpenAPI is disabled", function () {
+        client.assert(response.status === 404);
+    });
+%}

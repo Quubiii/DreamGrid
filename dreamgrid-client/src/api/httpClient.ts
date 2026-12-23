@@ -16,12 +16,22 @@ export async function apiFetch(path: string, options: RequestInit = {}): Promise
         headers.set('Accept', 'application/json')
     }
 
+    const method = (options.method ?? 'GET').toUpperCase()
+
+    if (method !== 'GET' && method !== 'HEAD') {
+        headers.set('X-DreamGrid-Request', '1')
+    }
+
     const response = await fetch(path, {
         ...options,
+        credentials: 'same-origin',
         headers,
     })
 
     if (!response.ok) {
+        if (response.status === 401 && !path.startsWith('/api/auth/')) {
+            window.dispatchEvent(new Event('dreamgrid:unauthorized'))
+        }
         let message = `Request failed (${response.status}).`
 
         try {
