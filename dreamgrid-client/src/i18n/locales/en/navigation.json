@@ -1,5 +1,5 @@
 {
-  "openDisplay": "Open tabletop display",
+  "openDisplay": "Open presentation mode",
   "returnToDashboard": "Return to dashboard",
   "skipToWorkspace": "Skip to workspace",
   "navigationLabel": "Game Master navigation",
@@ -18,7 +18,7 @@
   },
   "dashboard": {
     "description": "Operational status of the DREAM//GRID device.",
-    "displayDescription": "Open the tabletop display interface in a separate tab.",
+    "displayDescription": "Run the game with a large GM map, scene queue and physical display preview.",
     "settingsDescription": "Manage themes, languages, neon intensity and animations.",
     "openSettings": "Open settings",
     "commandDescription": "Control scenes, map visibility and the physical display during gameplay.",

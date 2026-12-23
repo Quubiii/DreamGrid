@@ -1,7 +1,7 @@
 import { Link, useOutletContext } from 'react-router'
 import { useTranslation } from 'react-i18next'
 
-import { ExternalLink, Monitor, RefreshCw, Settings, Radio, Swords, ArrowRight } from 'lucide-react'
+import { Monitor, RefreshCw, Settings, Radio, Swords, ArrowRight } from 'lucide-react'
 import { resolveSystemScreen } from '../system/resolveSystemScreen'
 
 import { HudPanel } from '../../components/layout/HudPanel'
@@ -149,15 +149,10 @@ export function DashboardPage() {
                         {navigation('dashboard.displayDescription')}
                     </p>
 
-                    <Link
-                        to="/display"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={styles.actionLink}
-                    >
+                    <Link to="/admin/live?focus=1" className={styles.actionLink}>
                         {navigation('openDisplay')}
 
-                        <ExternalLink size={16} aria-hidden="true" />
+                        <ArrowRight size={16} aria-hidden="true" />
                     </Link>
                 </HudPanel>
 

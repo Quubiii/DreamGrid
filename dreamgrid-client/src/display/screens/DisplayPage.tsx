@@ -20,7 +20,7 @@ const DIAGNOSTICS_STEP_DURATION = 500
 const DIAGNOSTICS_RESULT_DURATION = 1300
 const DIAGNOSTICS_SERVICE_COUNT = 3
 
-export function DisplayPage() {
+export function DisplayPage({ skipStartup = false }: { skipStartup?: boolean }) {
     const health = useSystemHealth()
     const presentation = usePresentation()
 
@@ -35,6 +35,8 @@ export function DisplayPage() {
     const [revealedServiceCount, setRevealedServiceCount] = useState(0)
 
     const playStartupSequence =
+        !skipStartup &&
+        appearance.animationsEnabled &&
         appearance.animationsEnabled &&
         appearance.neonIntensity > 0 &&
         appearance.theme !== 'cloud' &&

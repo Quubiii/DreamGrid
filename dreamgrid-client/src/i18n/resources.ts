@@ -18,6 +18,9 @@ import enLive from './locales/en/live.json'
 import plSessions from './locales/pl/sessions.json'
 import enSessions from './locales/en/sessions.json'
 
+import plAuth from './locales/pl/auth.json'
+import enAuth from './locales/en/auth.json'
+
 const en = {
     common: enCommon,
     system: enSystem,
@@ -27,6 +30,7 @@ const en = {
     storage: enStorage,
     live: enLive,
     sessions: enSessions,
+    auth: enAuth,
 }
 
 const pl = {
@@ -38,6 +42,7 @@ const pl = {
     storage: plStorage,
     live: plLive,
     sessions: plSessions,
+    auth: plAuth,
 } satisfies typeof en
 
 export const resources = {
@@ -56,4 +61,5 @@ export const namespaces = [
     'storage',
     'live',
     'sessions',
+    'auth',
 ] as const

@@ -184,8 +184,14 @@ app.MapHub<PresentationHub>(
 );
 // SPA routing
 
-app.MapGet("/", () => Results.Redirect("/admin"))
-    .AllowAnonymous();
+app.MapGet("/", (HttpContext context) =>
+{
+    var destination = DeviceAccess.IsLocalDisplay(context)
+        ? "/display"
+        : "/admin";
+
+    return Results.Redirect(destination);
+}).AllowAnonymous();
 
 app.MapFallbackToFile(
     "/admin/{*path:nonfile}",

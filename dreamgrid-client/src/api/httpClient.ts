@@ -29,6 +29,9 @@ export async function apiFetch(path: string, options: RequestInit = {}): Promise
     })
 
     if (!response.ok) {
+        if (response.status === 401 && !path.startsWith('/api/auth/')) {
+            window.dispatchEvent(new Event('dreamgrid:unauthorized'))
+        }
         let message = `Request failed (${response.status}).`
 
         try {
