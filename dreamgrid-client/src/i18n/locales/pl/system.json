@@ -60,6 +60,19 @@
   "preferences": {
     "title": "Ustawienia języka"
   },
+  "deviceSettings": {
+    "description": "Trwała konfiguracja fizycznego wyświetlacza DREAM//GRID.",
+    "loading": "Odczytywanie ustawień urządzenia...",
+    "loadFailed": "Nie udało się odczytać ustawień urządzenia.",
+    "retry": "Ponów próbę",
+    "save": "Zapisz ustawienia",
+    "saving": "Zapisywanie ustawień...",
+    "saved": "Ustawienia urządzenia zostały zapisane.",
+    "saveFailed": "Nie udało się zapisać ustawień urządzenia.",
+    "discard": "Odrzuć zmiany",
+    "unsaved": "Masz niezapisane zmiany.",
+    "persistenceHint": "Ustawienia zostaną zastosowane na fizycznym ekranie i zachowane po ponownym uruchomieniu urządzenia."
+  },
   "appearance": {
     "title": "Wygląd i efekty wizualne",
     "admin": "Panel mistrza gry",

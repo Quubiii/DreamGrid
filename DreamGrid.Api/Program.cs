@@ -97,6 +97,7 @@ builder.Services.AddSingleton<AssetDeletionRepository>();
 builder.Services.AddSingleton<AssetDeletionService>();
 builder.Services.AddSingleton<SystemHealthService>();
 builder.Services.AddSingleton<GameSessionService>();
+builder.Services.AddSingleton<DeviceSettingsService>();
 
 var app = builder.Build();
 
@@ -169,6 +170,7 @@ app.MapDisplayFeedbackEndpoints();
 app.MapCalibrationEndpoints();
 app.MapGameSessionEndpoints();
 app.MapAuthEndpoints();
+app.MapDeviceSettingsEndpoints();
 
 // Real-time communication
 
