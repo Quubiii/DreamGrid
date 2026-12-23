@@ -5,7 +5,7 @@ namespace DreamGrid.Api.Infrastructure.Persistence;
 
 public sealed class DreamGridDatabase
 {
-    private const int SchemaVersion = 9;
+    private const int SchemaVersion = 10;
 
     private readonly string _connectionString;
 
@@ -393,6 +393,39 @@ public sealed class DreamGridDatabase
             schemaCommand.ExecuteNonQuery();
         }
 
+        if (currentVersion is >= 0 and <= 9)
+        {
+            schemaCommand.CommandText = """
+                                        CREATE TABLE device_settings
+                                        (
+                                            id INTEGER PRIMARY KEY
+                                                CHECK (id = 1),
+
+                                            theme TEXT NOT NULL DEFAULT 'overdrive'
+                                                CHECK (theme IN (
+                                                    'overdrive',
+                                                    'blackout',
+                                                    'cloud'
+                                                )),
+
+                                            neon_intensity INTEGER NOT NULL DEFAULT 100
+                                                CHECK (neon_intensity BETWEEN 0 AND 100),
+
+                                            animations_enabled INTEGER NOT NULL DEFAULT 1
+                                                CHECK (animations_enabled IN (0, 1)),
+
+                                            language TEXT NOT NULL DEFAULT 'pl'
+                                                CHECK (language IN ('pl', 'en'))
+                                        );
+
+                                        INSERT INTO device_settings (id)
+                                        VALUES (1);
+
+                                        PRAGMA user_version = 10;
+                                        """;
+
+            schemaCommand.ExecuteNonQuery();
+        }
         else if (currentVersion != SchemaVersion)
         {
             throw new InvalidOperationException(

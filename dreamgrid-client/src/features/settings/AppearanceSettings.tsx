@@ -112,19 +112,9 @@ function AppearanceControls({ scope }: AppearanceControlsProps) {
 export function AppearanceSettings() {
     const { t } = useTranslation('system')
 
-    const resetAll = useAppearanceStore(state => state.resetAll)
-
     return (
         <HudPanel title={t('appearance.title')} accent="secondary">
-            <div className={styles.content}>
-                <AppearanceControls scope="admin" />
-
-                <AppearanceControls scope="display" />
-
-                <Button variant="ghost" className={styles.resetButton} onClick={resetAll}>
-                    {t('appearance.resetAll')}
-                </Button>
-            </div>
+            <AppearanceControls scope="admin" />
         </HudPanel>
     )
 }

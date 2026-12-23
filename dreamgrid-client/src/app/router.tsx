@@ -25,6 +25,8 @@ import { AuthGuard } from '../features/auth/AuthGuard'
 
 import { DisplayAccessGate } from '../features/auth/DisplayAccessGate'
 
+import { DisplaySettingsSync } from '../features/settings/DisplaySettingsSync'
+
 function NotFoundPage() {
     const { t } = useTranslation(['system', 'navigation'])
 
@@ -89,6 +91,8 @@ export function AppRouter() {
                 element={
                     <ThemeProvider scope="display">
                         <LocaleProvider scope="display">
+                            <DisplaySettingsSync />
+
                             <DisplayAccessGate>
                                 <DisplayPage skipStartup />
                             </DisplayAccessGate>

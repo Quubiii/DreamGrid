@@ -60,6 +60,19 @@
   "preferences": {
     "title": "Language preferences"
   },
+  "deviceSettings": {
+    "description": "Persistent configuration of the physical DREAM//GRID display.",
+    "loading": "Reading device settings...",
+    "loadFailed": "Unable to load device settings.",
+    "retry": "Retry",
+    "save": "Save settings",
+    "saving": "Saving settings...",
+    "saved": "Device settings have been saved.",
+    "saveFailed": "Unable to save device settings.",
+    "discard": "Discard changes",
+    "unsaved": "You have unsaved changes.",
+    "persistenceHint": "Settings will be applied to the physical display and preserved after restarting the device."
+  },
   "appearance": {
     "title": "Appearance and visual effects",
     "admin": "Game Master Panel",
