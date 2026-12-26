@@ -54,11 +54,23 @@ public static class AuthEndpoints
     }
 
     private static IResult GetDisplayState(
-        AccessSessionService access)
+        AccessSessionService access,
+        IConfiguration configuration)
     {
-        return Results.Ok(
-            access.GetLocalState()
-        );
+        var state = access.GetLocalState();
+
+        return Results.Ok(new
+        {
+            state.Authenticated,
+            state.Username,
+            state.Password,
+
+            NetworkName =
+                configuration["Device:NetworkName"],
+
+            AdminUrl =
+                configuration["Kestrel:Endpoints:Hotspot:Url"]
+        });
     }
 
     private static async Task<IResult> Login(

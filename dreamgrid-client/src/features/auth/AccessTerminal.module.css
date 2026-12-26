@@ -225,3 +225,69 @@
 
     font-size: var(--font-size-sm);
 }
+
+.networkInfo {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--space-3);
+}
+
+.networkRow {
+    display: grid;
+
+    grid-template-columns: auto minmax(0, 1fr);
+
+    align-items: center;
+
+    gap: var(--space-4);
+    padding: var(--space-3);
+
+    border: 1px solid var(--color-border);
+
+    background: var(--color-background);
+}
+
+.networkRow > svg {
+    color: var(--color-action-secondary);
+}
+
+.networkRow > div {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--space-1);
+
+    min-width: 0;
+}
+
+.networkLabel {
+    margin: 0;
+
+    color: var(--color-action-secondary);
+
+    font-family: var(--font-heading);
+    font-size: var(--font-size-sm);
+
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.networkValue {
+    color: var(--color-text);
+
+    font-family: var(--font-terminal);
+    font-size: clamp(1.25rem, 3vw, 2.25rem);
+
+    overflow-wrap: anywhere;
+}
+
+.screen[data-display='true'] {
+    gap: clamp(0.75rem, 1.5vh, 1.5rem);
+
+    padding: clamp(0.75rem, 2vw, 2rem);
+}
+
+.screen[data-display='true'] .brand h1 > span {
+    font-size: clamp(2rem, 6vw, 5rem);
+}

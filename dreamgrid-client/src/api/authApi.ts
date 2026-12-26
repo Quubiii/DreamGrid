@@ -7,6 +7,8 @@ export interface AuthStatus {
 export interface LocalAccessState extends AuthStatus {
     username: string | null
     password: string | null
+    networkName: string | null
+    adminUrl: string | null
 }
 
 export interface LoginInput {

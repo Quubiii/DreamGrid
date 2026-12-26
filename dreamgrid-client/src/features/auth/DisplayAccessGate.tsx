@@ -137,7 +137,14 @@ export function DisplayAccessGate({ children }: DisplayAccessGateProps) {
     }
 
     if (access.data.username && access.data.password) {
-        return <ConnectionScreen username={access.data.username} password={access.data.password} />
+        return (
+            <ConnectionScreen
+                username={access.data.username}
+                password={access.data.password}
+                networkName={access.data.networkName}
+                adminUrl={access.data.adminUrl}
+            />
+        )
     }
 
     return (
