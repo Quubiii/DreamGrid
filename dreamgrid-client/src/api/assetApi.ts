@@ -33,7 +33,7 @@ export const assetCategories = [
     'Background',
 ] as const satisfies readonly AssetCategory[]
 
-export const MAX_ASSET_FILE_SIZE = 10 * 1024 * 1024
+export const MAX_ASSET_FILE_SIZE = 32 * 1024 * 1024
 
 export async function getAssets(params: AssetListParams, signal?: AbortSignal): Promise<Asset[]> {
     const query = new URLSearchParams({

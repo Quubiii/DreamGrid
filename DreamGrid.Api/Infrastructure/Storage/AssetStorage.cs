@@ -2,7 +2,7 @@ namespace DreamGrid.Api.Infrastructure.Storage;
 
 public sealed class AssetStorage
 {
-    public const long MaxFileSize = 10L * 1024 * 1024;
+    public const long MaxFileSize = 32L * 1024 * 1024;
 
     private const int CopyBufferSize = 64 * 1024;
 

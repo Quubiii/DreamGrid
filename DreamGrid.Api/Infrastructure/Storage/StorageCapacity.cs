@@ -2,7 +2,7 @@ namespace DreamGrid.Api.Infrastructure.Storage;
 
 public sealed class StorageCapacity
 {
-    public const long MaxRequestSize = 11L * 1024 * 1024;
+    public const long MaxRequestSize = AssetStorage.MaxFileSize + 1024L * 1024;
 
     private const long ProcessingReserve = 4L * 1024 * 1024;
 
